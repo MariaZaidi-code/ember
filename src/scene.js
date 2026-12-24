@@ -1,4 +1,4 @@
-// Three.js rendering layer — urban city view of the rescue simulation.
+// Three.js rendering layer — cozy low-poly rescue town diorama.
 // It only visualises Simulation state; no decisions live here.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -294,13 +294,12 @@ export class SceneView {
     this.onSelect = onSelect || (() => {});
     this.onSelectIncident = onSelectIncident || (() => {});
     this.scene = new THREE.Scene();
-    this.nightMode = false;
-    this.scene.background = new THREE.Color(0x87ceeb);
-    this.scene.fog = new THREE.Fog(0xbfdff5, 420, 1100);
+    this.scene.background = new THREE.Color(0x2a3531);
+    this.scene.fog = new THREE.Fog(0x2a3531, 250, 520);
 
-    this.camera = new THREE.PerspectiveCamera(30, container.clientWidth / container.clientHeight, 0.5, 2200);
-    this.cameraStart = new THREE.Vector3(80, 420, 480);
-    this.cameraHome = new THREE.Vector3(80, 280, 360);
+    this.camera = new THREE.PerspectiveCamera(34, container.clientWidth / container.clientHeight, 0.5, 900);
+    this.cameraStart = new THREE.Vector3(50, 215, 250);
+    this.cameraHome = new THREE.Vector3(50, 138, 176);
     this.camera.position.copy(this.cameraStart);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -317,9 +316,9 @@ export class SceneView {
     this.controls.target.set(50, 2, 50);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.075;
-    this.controls.maxPolarAngle = 1.3;
-    this.controls.minDistance = 60;
-    this.controls.maxDistance = 900;
+    this.controls.maxPolarAngle = 1.25;
+    this.controls.minDistance = 42;
+    this.controls.maxDistance = 280;
 
     this.agentMeshes = new Map();
     this.incidentMeshes = new Map();
@@ -339,9 +338,9 @@ export class SceneView {
     this.truck = null;
     this.viewGoal = null;
     this.views = {
-      overview: { pos: [80, 280, 360], tgt: [50, 2, 50] },
+      overview: { pos: [50, 138, 176], tgt: [50, 2, 50] },
       street: { pos: [47, 44, 116], tgt: [49, 5, 54] },
-      top: { pos: [50, 360, 66], tgt: [50, 0, 50] },
+      top: { pos: [50, 186, 66], tgt: [50, 0, 50] },
     };
 
     this.buildEnvironment();
@@ -352,78 +351,59 @@ export class SceneView {
   // -------------------------------------------------------------------------
   // static world
   // -------------------------------------------------------------------------
-  setNightMode(on) {
-    this.nightMode = !!on;
-    if (on) {
-      this.scene.background = new THREE.Color(0x0a0f1a);
-      this.scene.fog = new THREE.Fog(0x0a0f1a, 220, 620);
-      if (this.sun) { this.sun.intensity = 0.15; this.sun.color.setHex(0x6677aa); }
-      if (this.hemi) { this.hemi.intensity = 0.25; }
-      if (this.fill) { this.fill.intensity = 0.4; }
-    } else {
-      this.scene.background = new THREE.Color(0x87ceeb);
-      this.scene.fog = new THREE.Fog(0xbfdff5, 420, 1100);
-      if (this.sun) { this.sun.intensity = 1.05; this.sun.color.setHex(0xfff2d6); }
-      if (this.hemi) { this.hemi.intensity = 0.55; }
-      if (this.fill) { this.fill.intensity = 0.5; }
-    }
-  }
-
   buildEnvironment() {
     const { scene } = this;
 
     // Soft daylight
-    this.hemi = new THREE.HemisphereLight(0xfff6e6, 0x7f9a6a, 1.15);
-    scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xfff0d8, 2.0);
-    this.sun.position.set(78, 120, 38);
-    this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    this.sun.shadow.camera.left = -320;
-    this.sun.shadow.camera.right = 320;
-    this.sun.shadow.camera.top = 320;
-    this.sun.shadow.camera.bottom = -320;
-    this.sun.shadow.camera.near = 20;
-    this.sun.shadow.camera.far = 900;
-    this.sun.shadow.bias = -0.0005;
-    this.sun.shadow.normalBias = 0.04;
-    scene.add(this.sun);
-    this.fill = new THREE.DirectionalLight(0xbfd8ff, 0.45);
-    this.fill.position.set(-70, 50, -60);
-    scene.add(this.fill);
+    scene.add(new THREE.HemisphereLight(0xfff6e6, 0x7f9a6a, 1.15));
+    const sun = new THREE.DirectionalLight(0xfff0d8, 2.0);
+    sun.position.set(78, 120, 38);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -88;
+    sun.shadow.camera.right = 88;
+    sun.shadow.camera.top = 88;
+    sun.shadow.camera.bottom = -88;
+    sun.shadow.camera.near = 20;
+    sun.shadow.camera.far = 320;
+    sun.shadow.bias = -0.0005;
+    sun.shadow.normalBias = 0.04;
+    scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xbfd8ff, 0.45);
+    fill.position.set(-70, 50, -60);
+    scene.add(fill);
 
-    // City ground: one large asphalt base covering the whole city
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(1200, 1200),
-      new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.95 }),
+    // Dark outer table + grass lawn + town plaza
+    const outer = new THREE.Mesh(
+      new THREE.PlaneGeometry(500, 500),
+      new THREE.MeshStandardMaterial({ color: 0x2a3531, roughness: 1 }),
     );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.set(50, -2.8, 50);
-    ground.receiveShadow = true;
-    scene.add(ground);
+    outer.rotation.x = -Math.PI / 2;
+    outer.position.set(50, -2.6, 50);
+    outer.receiveShadow = true;
+    scene.add(outer);
 
-    // faint block grid over a wide area
-    const gridMat = new THREE.MeshBasicMaterial({ color: 0x8a9096, transparent: true, opacity: 0.35 });
-    for (let i = -500; i <= 600; i += 60) {
-      const h = new THREE.Mesh(new THREE.PlaneGeometry(1200, 0.5), gridMat);
-      h.rotation.x = -Math.PI / 2;
-      h.position.set(50, -2.78, 50 + i);
-      scene.add(h);
-      const v = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1200), gridMat);
-      v.rotation.x = -Math.PI / 2;
-      v.position.set(50 + i, -2.78, 50);
-      scene.add(v);
-    }
+    const lawn = roundedSlab(122, 122, 15, 2.2, new THREE.MeshStandardMaterial({ color: 0x7fa869, roughness: 0.95 }));
+    lawn.position.set(50, -2.2, 50);
+    scene.add(lawn);
 
-    this.buildCityBackdrop();
-    this.buildCityRoads();
+    // darker grass edge lip
+    const lawnLip = roundedSlab(124, 124, 16, 0.5, new THREE.MeshStandardMaterial({ color: 0x6a9257, roughness: 0.95 }));
+    lawnLip.position.set(50, -2.75, 50);
+    scene.add(lawnLip);
+
+    const plaza = roundedSlab(104, 104, 7, 0.34, new THREE.MeshStandardMaterial({ color: 0xe3d4b7, roughness: 0.9 }));
+    plaza.position.set(50, 0.02, 50);
+    scene.add(plaza);
+    // plaza rim
+    const rim = roundedSlab(106, 106, 8, 0.28, new THREE.MeshStandardMaterial({ color: 0xc9b593, roughness: 0.9 }));
+    rim.position.set(50, -0.1, 50);
+    scene.add(rim);
+
+    this.buildTrees();
     this.buildRoads();
     this.buildSites();
     this.buildFacilities();
-    this.buildFireEffects();
-    this.buildTrees();
-    this.buildCrosswalks();
-    this.buildHouses();
 
     // selected-agent route
     this.routeLine = new THREE.Line(
@@ -440,181 +420,54 @@ export class SceneView {
     scene.add(this.truck.group);
   }
 
-  buildCityBackdrop() {
-    const rand = seeded(99);
-    const palette = [0x5a6360, 0x6a7370, 0x4a5350, 0x7a8380, 0x4f5855, 0x8a9390, 0x626b68, 0x555e5b, 0x727b78, 0x454e4b];
-    const geo = new THREE.BoxGeometry(1, 1, 1);
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.88, flatShading: true });
-    const mesh = new THREE.InstancedMesh(geo, mat, 2400);
-    const dummy = new THREE.Object3D();
-    const color = new THREE.Color();
-    let count = 0;
-    for (let gx = -420; gx <= 520; gx += 18) {
-      for (let gz = -420; gz <= 520; gz += 18) {
-        if (gx > -60 && gx < 160 && gz > -60 && gz < 160) continue;
-        if (rand() < 0.28) continue;
-        const w = 9 + rand() * 14;
-        const d = 9 + rand() * 14;
-        const h = 18 + rand() * 78;
-        const x = gx + (rand() - 0.5) * 9;
-        const z = gz + (rand() - 0.5) * 9;
-        dummy.position.set(x, h / 2 - 2.8, z);
-        dummy.scale.set(w, h, d);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(count, dummy.matrix);
-        color.setHex(palette[Math.floor(rand() * palette.length)]);
-        mesh.setColorAt(count, color);
-        count++;
-        if (count >= 2390) break;
-      }
-      if (count >= 2390) break;
-    }
-    mesh.count = count;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    this.scene.add(mesh);
-
-    // taller landmark towers
-    const towerMat = new THREE.MeshStandardMaterial({ color: 0x3a424c, roughness: 0.7, flatShading: true });
-    const towerPositions = [[-200,-200],[280,-180],[-220,260],[300,240],[180,-260],[-260,180],[340,60],[-340,-60],[60,340],[-60,-340]];
-    for (const [tx, tz] of towerPositions) {
-      const h = 110 + rand() * 90;
-      const t = new THREE.Mesh(new THREE.BoxGeometry(16, h, 16), towerMat);
-      t.position.set(tx, h / 2 - 2.8, tz);
-      t.castShadow = true;
-      t.receiveShadow = true;
-      this.scene.add(t);
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(18, 5, 18), new THREE.MeshStandardMaterial({ color: 0x2a323c, roughness: 0.65 }));
-      roof.position.set(tx, h - 2.8 + 2.5, tz);
-      this.scene.add(roof);
-    }
-  }
-
-  buildCityRoads() {
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.95 });
-    const lineMat = new THREE.MeshBasicMaterial({ color: 0xc8c0a8, transparent: true, opacity: 0.45 });
-    const sideMat = new THREE.MeshStandardMaterial({ color: 0x4a4f55, roughness: 0.9 });
-    const addRoad = (x, z, w, l, rot) => {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(w, 0.16, l), roadMat);
-      r.position.set(x, -2.7, z);
-      r.rotation.y = rot;
-      r.receiveShadow = true;
-      this.scene.add(r);
-      // centre line
-      const line = new THREE.Mesh(new THREE.BoxGeometry(w * 0.015, 0.08, l), lineMat);
-      line.position.set(x, -2.64, z);
-      line.rotation.y = rot;
-      this.scene.add(line);
-      // sidewalks
-      for (const side of [-1, 1]) {
-        const sw = new THREE.Mesh(new THREE.BoxGeometry(w * 0.06, 0.12, l), sideMat);
-        sw.position.set(
-          x + (rot === 0 ? 0 : side * (w / 2 - 0.6)),
-          -2.66,
-          z + (rot === 0 ? side * (w / 2 - 0.6) : 0),
-        );
-        sw.rotation.y = rot;
-        this.scene.add(sw);
-      }
-    };
-    const span = 1100;
-    for (let i = -500; i <= 600; i += 70) {
-      addRoad(50, i, span, 14, 0);
-      addRoad(i, 50, 14, span, Math.PI / 2);
-    }
-  }
-
   buildTrees() {
     const rand = seeded(7);
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4f33, roughness: 0.9, flatShading: true });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x3fa34d, roughness: 0.85, flatShading: true });
-    const trunkGeo = new THREE.CylinderGeometry(0.35, 0.45, 2.0, 6);
-    const leafGeo = new THREE.ConeGeometry(2.0, 3.2, 7);
-    const addTree = (x, z) => {
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.9, flatShading: true });
+    const leafMats = [0x4e8c4a, 0x62a55c, 0x74b56a].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true }));
+    const treeGeoTrunk = new THREE.CylinderGeometry(0.32, 0.46, 2.0, 7);
+    const leafGeo = new THREE.IcosahedronGeometry(2.0, 0);
+    const leafGeo2 = new THREE.IcosahedronGeometry(1.4, 0);
+
+    const addTree = (x, z, s = 1) => {
       const g = new THREE.Group();
-      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+      const trunk = new THREE.Mesh(treeGeoTrunk, trunkMat);
       trunk.position.y = 1.0; trunk.castShadow = true; g.add(trunk);
-      const leaf = new THREE.Mesh(leafGeo, leafMat);
-      leaf.position.y = 3.6; leaf.castShadow = true; g.add(leaf);
+      const l1 = new THREE.Mesh(leafGeo, leafMats[Math.floor(rand() * leafMats.length)]);
+      l1.position.set((rand() - 0.5) * 0.8, 3.0, (rand() - 0.5) * 0.8);
+      l1.rotation.set(rand() * 3, rand() * 3, rand() * 3);
+      l1.castShadow = true; g.add(l1);
+      const l2 = new THREE.Mesh(leafGeo2, leafMats[Math.floor(rand() * leafMats.length)]);
+      l2.position.set((rand() - 0.5) * 1.4, 4.3, (rand() - 0.5) * 1.4);
+      l2.rotation.set(rand() * 3, rand() * 3, rand() * 3);
+      l2.castShadow = false; g.add(l2);
       g.position.set(x, -0.05, z);
+      g.scale.setScalar(s);
       this.scene.add(g);
     };
-    // scatter trees around the city, avoiding the central district and roads
-    for (let i = 0; i < 80; i++) {
-      const x = -180 + rand() * 460;
-      const z = -180 + rand() * 460;
-      if (x > 20 && x < 80 && z > 20 && z < 80) continue;
-      if (Math.abs(x - 50) < 9 || Math.abs(z - 50) < 9) continue;
-      if (rand() < 0.6) addTree(x, z);
-    }
-  }
 
-  buildCrosswalks() {
-    const stripeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
-    const nodes = Object.values(NODES);
-    for (const n of nodes) {
-      // horizontal stripes
-      for (let i = -1; i <= 1; i++) {
-        const s = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.06, 0.6), stripeMat);
-        s.position.set(n.x, BASE_Y + 0.05, n.z + i * 1.0);
-        s.receiveShadow = true;
-        this.scene.add(s);
-      }
+    // trees on the lawn strip around the town plaza
+    const spots = [];
+    for (let i = 0; i < 7; i++) {
+      spots.push([4.5 + i * 15.2 + (rand() - 0.5) * 2, 3.6 + rand() * 2.2]);
+      spots.push([4.5 + i * 15.2 + (rand() - 0.5) * 2, 96.4 - rand() * 2.2]);
+      spots.push([3.6 + rand() * 2.2, 8 + i * 12.5 + (rand() - 0.5) * 2]);
+      spots.push([96.4 - rand() * 2.2, 8 + i * 12.5 + (rand() - 0.5) * 2]);
     }
-  }
-
-  buildHouses() {
-    const rand = seeded(123);
-    const colors = [0xe8d4a8, 0xd9c9a0, 0xc9d4c0, 0xd8c0b0, 0xe0d8c8];
-    const addHouse = (x, z) => {
-      const h = 4 + rand() * 3;
-      const w = 5 + rand() * 3;
-      const d = 5 + rand() * 3;
-      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: colors[Math.floor(rand()*colors.length)], roughness: 0.85, flatShading: true }));
-      body.position.set(x, h/2 - 2.8, z);
-      body.castShadow = true; body.receiveShadow = true;
-      this.scene.add(body);
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*0.75, 2.2, 4), new THREE.MeshStandardMaterial({ color: 0xb85a3a, roughness: 0.8 }));
-      roof.position.set(x, h - 2.8 + 1.1, z);
-      roof.rotation.y = Math.PI / 4;
-      roof.castShadow = true;
-      this.scene.add(roof);
-    };
-    for (let i = 0; i < 40; i++) {
-      const x = -220 + rand() * 540;
-      const z = -220 + rand() * 540;
-      if (x > -20 && x < 120 && z > -20 && z < 120) continue;
-      if (rand() < 0.45) addHouse(x, z);
+    for (const [x, z] of spots) {
+      if (rand() < 0.78) addTree(x, z, 0.85 + rand() * 0.55);
     }
-  }
-
-  buildFireEffects() {
-    this.fireFX = [];
-    const fireSites = SITES.filter((s) => s.type === 'fire');
-    for (const s of fireSites) {
-      const g = new THREE.Group();
-      g.position.set(s.x, BASE_Y, s.z);
-      // flames: several cones
-      const flames = [];
-      for (let i = 0; i < 5; i++) {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.6 + Math.random()*0.5, 2.5 + Math.random()*2, 6), new THREE.MeshStandardMaterial({ color: 0xff6a1a, emissive: 0xff3b0a, emissiveIntensity: 1.6, transparent: true, opacity: 0.85, flatShading: true }));
-        cone.position.set((Math.random()-0.5)*2.5, 10 + Math.random()*3, (Math.random()-0.5)*2.5);
-        cone.userData.phase = Math.random() * Math.PI * 2;
-        g.add(cone);
-        flames.push(cone);
-      }
-      // smoke spheres
-      const smokes = [];
-      for (let i = 0; i < 6; i++) {
-        const sp = new THREE.Mesh(new THREE.SphereGeometry(1.2 + Math.random()*1.0, 8, 6), new THREE.MeshStandardMaterial({ color: 0x555555, transparent: true, opacity: 0.45, flatShading: true }));
-        sp.position.set((Math.random()-0.5)*2, 14 + Math.random()*4, (Math.random()-0.5)*2);
-        sp.userData.baseY = sp.position.y;
-        sp.userData.phase = Math.random() * Math.PI * 2;
-        g.add(sp);
-        smokes.push(sp);
-      }
-      this.scene.add(g);
-      this.fireFX.push({ siteId: s.id, group: g, flames, smokes });
+    // a few small bushes / rocks on the lawn corners
+    const bushMat = new THREE.MeshStandardMaterial({ color: 0x6ba05c, roughness: 0.95, flatShading: true });
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x9aa39c, roughness: 0.95, flatShading: true });
+    for (let i = 0; i < 10; i++) {
+      const side = i % 4;
+      const t = 0.18 + 0.64 * rand();
+      const pos = side === 0 ? [4.2 + rand() * 1.5, 6 + t * 88] : side === 1 ? [95.8 - rand() * 1.5, 6 + t * 88] : side === 2 ? [6 + t * 88, 4.2 + rand() * 1.5] : [6 + t * 88, 95.8 - rand() * 1.5];
+      const bush = new THREE.Mesh(i % 3 === 0 ? new THREE.IcosahedronGeometry(0.75, 0) : new THREE.IcosahedronGeometry(0.95, 0), i % 3 === 0 ? rockMat : bushMat);
+      bush.position.set(pos[0], 0.3, pos[1]);
+      bush.scale.y = 0.75;
+      bush.castShadow = true;
+      this.scene.add(bush);
     }
   }
 
@@ -690,11 +543,11 @@ export class SceneView {
       this.roadMeshes.set(`${a}|${b}`, { mat, dashes: dashMat, baseColor, blockColor, barrier, lampMat: lamp.material });
     }
 
-    // small dark junction pads (urban asphalt)
-    const padMat = new THREE.MeshStandardMaterial({ color: 0x2a2f34, roughness: 0.95 });
+    // round junction pads
+    const padMat = new THREE.MeshStandardMaterial({ color: 0xe8d9bd, roughness: 0.9 });
     for (const [, n] of Object.entries(NODES)) {
-      const pad = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 0.06, 20), padMat);
-      pad.position.set(n.x, BASE_Y + 0.02, n.z);
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.1, 0.1, 24), padMat);
+      pad.position.set(n.x, BASE_Y + 0.04, n.z);
       pad.receiveShadow = true;
       this.scene.add(pad);
     }
@@ -704,44 +557,85 @@ export class SceneView {
     SITES.forEach((s, i) => {
       const g = new THREE.Group();
       g.position.set(s.x, BASE_Y, s.z);
-      const H = (s.type === 'fire' ? 16 : 11) + (i % 3) * 2;
-      const wallColor = s.type === 'fire' ? 0xe8d4a8 : (s.type === 'rescue' ? 0xb8c4d0 : 0xc8d0c0);
-      const wallMat = new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.78, flatShading: true });
-      const trimMat = new THREE.MeshStandardMaterial({ color: 0x5a5f66, roughness: 0.8 });
-      const winMat = new THREE.MeshStandardMaterial({ color: 0xffe2a0, emissive: 0xffca6a, emissiveIntensity: 0.45, roughness: 0.4 });
+      const H = siteHeight(i);
+      const wallColor = PASTELS[i % PASTELS.length];
+      const roofColor = ROOFS[i % ROOFS.length];
+      const wallMat = new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.85, flatShading: true });
+      const roofMat = new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.8, flatShading: true });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xfffaf0, roughness: 0.8 });
+      const winMat = new THREE.MeshStandardMaterial({ color: 0xffe2a0, emissive: 0xffca6a, emissiveIntensity: 0.55, roughness: 0.4 });
+      const doorMat = new THREE.MeshStandardMaterial({ color: 0x8a5f42, roughness: 0.8 });
 
-      const body = new THREE.Mesh(new THREE.BoxGeometry(8.0, H, 8.0), wallMat);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(7.0, H, 7.0), wallMat);
       body.position.y = H / 2;
       body.castShadow = true;
       body.receiveShadow = true;
       g.add(body);
+      // white base trim
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(7.25, 0.35, 7.25), trimMat);
+      trim.position.y = 0.18;
+      g.add(trim);
 
-      // flat roof slab
-      const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.4, 8.4), trimMat);
-      roofSlab.position.y = H + 0.2;
-      roofSlab.castShadow = true;
-      g.add(roofSlab);
+      // pitched roof (4-sided pyramid)
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(6.1, 2.9, 4), roofMat);
+      roof.position.y = H + 1.45;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      g.add(roof);
+      // roof ridge cap
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.7, 4), trimMat);
+      cap.position.y = H + 3.05;
+      cap.rotation.y = Math.PI / 4;
+      g.add(cap);
 
-      // window grid on front face (+Z)
-      const cols = 3, rows = 3;
-      for (let cx = 0; cx < cols; cx++) {
-        for (let ry = 0; ry < rows; ry++) {
-          const wx = -2.6 + cx * 2.6;
-          const wy = 2.2 + ry * (H / (rows + 1));
-          const w = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 0.12), winMat);
-          w.position.set(wx, wy, 4.06);
-          g.add(w);
-        }
+      // chimney
+      const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.5, 0.7), new THREE.MeshStandardMaterial({ color: 0xb9805f, roughness: 0.85 }));
+      chimney.position.set(1.7, H + 2.0, -1.3);
+      chimney.castShadow = true;
+      g.add(chimney);
+
+      // windows + door on the front (+Z) face
+      for (const xx of [-1.9, 1.9]) {
+        const w = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.25, 0.14), winMat);
+        w.position.set(xx, H * 0.58, 3.52);
+        g.add(w);
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 0.1), trimMat);
+        frame.position.set(xx, H * 0.58, 3.5);
+        g.add(frame);
+        const barV = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.25, 0.16), trimMat);
+        barV.position.set(xx, H * 0.58, 3.53);
+        g.add(barV);
+        const barH = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.1, 0.16), trimMat);
+        barH.position.set(xx, H * 0.58, 3.53);
+        g.add(barH);
       }
-      // side windows
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.25, 2.0, 0.16), doorMat);
+      door.position.set(0, 1.05, 3.53);
+      g.add(door);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.6, roughness: 0.3 }));
+      knob.position.set(0.38, 1.05, 3.64);
+      g.add(knob);
+
+      // side windows (both sides)
       for (const side of [-1, 1]) {
-        for (let ry = 0; ry < rows; ry++) {
-          const wy = 2.2 + ry * (H / (rows + 1));
-          const w = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.3, 1.5), winMat);
-          w.position.set(side * 4.06, wy, 0);
+        for (const zz of [-1.8, 0.4]) {
+          const w = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 1.1), winMat);
+          w.position.set(side * 3.52, H * 0.58, zz);
           g.add(w);
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.32, 1.32), trimMat);
+          frame.position.set(side * 3.5, H * 0.58, zz);
+          g.add(frame);
         }
       }
+
+      // flower box by the door (tiny cozy detail)
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.35, 0.45), new THREE.MeshStandardMaterial({ color: 0xa9714d, roughness: 0.85 }));
+      box.position.set(2.4, 0.65, 3.72);
+      g.add(box);
+      const bloom = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 0), new THREE.MeshStandardMaterial({ color: 0xe98c8c, roughness: 0.9, flatShading: true }));
+      bloom.position.set(2.4, 1.0, 3.72);
+      bloom.scale.set(1.4, 0.7, 0.6);
+      g.add(bloom);
 
       const kind = s.type === 'fire' ? 'Fire risk' : s.type === 'rescue' ? 'Rescue site' : 'Medical site';
       const label = makeBadge(s.name, `${s.id} · ${kind}`, { scale: 7.0, titleSize: 44, subSize: 24 });
@@ -1266,24 +1160,6 @@ export class SceneView {
       const label = g.children.find((c) => c.isSprite);
       if (label) label.material.opacity = 1;
     }
-    // animate fire effects
-    for (const fx of this.fireFX || []) {
-      const active = sim.incidents.some((i) => i.siteId === fx.siteId && i.status !== 'completed');
-      fx.group.visible = true;
-      for (const c of fx.flames) {
-        const sc = 0.8 + 0.4 * Math.sin(t * 6 + c.userData.phase);
-        c.scale.set(sc, 1 + 0.3 * Math.sin(t * 5 + c.userData.phase), sc);
-        c.material.emissiveIntensity = active ? 2.0 : 0.9;
-        c.material.opacity = active ? 0.9 : 0.5;
-      }
-      for (const s of fx.smokes) {
-        s.position.y = s.userData.baseY + ((t * 0.8 + s.userData.phase) % 3);
-        s.material.opacity = 0.3 + 0.2 * Math.sin(t + s.userData.phase);
-        const sc = 1 + 0.2 * Math.sin(t * 0.5 + s.userData.phase);
-        s.scale.set(sc, sc, sc);
-      }
-    }
-
     const orb = this.scene.children.find((c) => c.userData && c.userData.orbMat);
     if (orb) orb.userData.orbMat.emissiveIntensity = 1.2 + 0.9 * Math.sin(t * 3);
 

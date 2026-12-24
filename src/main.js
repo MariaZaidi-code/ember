@@ -13,8 +13,7 @@ const RECORDED = recordedExperiments;
 const el = {
   start: $('btn-start'), pause: $('btn-pause'), resume: $('btn-resume'), reset: $('btn-reset'),
   speed: $('sel-speed'), pop: $('sel-pop'), load: $('sel-load'), fault: $('chk-fault'), seed: $('inp-seed'),
-  statusPill: $('status-pill'), statusText: $('status-text'), time: $('hud-time'),   hudAgents: $('hud-agents'), hudIncidents: $('hud-incidents'),
-  gmMoney: $('gm-money-val'), gmExt: $('gm-ext'), gmDest: $('gm-dest'),
+  statusPill: $('status-pill'), statusText: $('status-text'), time: $('hud-time'), hudAgents: $('hud-agents'), hudIncidents: $('hud-incidents'),
   runProgress: $('run-progress'),
   metrics: $('metrics'), chart: $('chart'), agentList: $('agent-list'), agentCount: $('agent-count'),
   incidentList: $('incident-list'), incCount: $('inc-count'),
@@ -228,23 +227,6 @@ el.failAgent.addEventListener('click', () => {
   updateUI();
 });
 el.viewBtns.forEach((b) => b.addEventListener('click', () => { setActiveView(b.dataset.view); scene.setView(b.dataset.view); }));
-
-// game HUD interactions
-const gmNight = $('gm-night');
-if (gmNight) gmNight.addEventListener('click', () => {
-  const on = !scene.nightMode;
-  scene.setNightMode(on);
-  gmNight.textContent = on ? '☀️' : '🌙';
-});
-const gmModeBtns = document.querySelectorAll('#gm-buttons .gm-btn[data-mode]');
-gmModeBtns.forEach((b) => b.addEventListener('click', () => {
-  gmModeBtns.forEach((x) => x.classList.remove('active'));
-  b.classList.add('active');
-}));
-const gmRefill = $('gm-refill');
-if (gmRefill) gmRefill.addEventListener('click', () => { if (sim) { flashBottom('Water refill requested'); nudge(4); updateUI(); } });
-const gmMove = $('gm-movetruck');
-if (gmMove) gmMove.addEventListener('click', () => { setActiveView('street'); scene.setView('street'); });
 function setActiveView(name) {
   el.viewBtns.forEach((b) => b.classList.toggle('active', b.dataset.view === name));
 }
@@ -718,23 +700,6 @@ function updateUI() {
   const activeAgents = sim.agents.filter((a) => !a.failed && !a.silent).length;
   el.hudAgents.textContent = `${activeAgents}/${sim.agents.length}`;
   el.hudIncidents.textContent = String(m.activeEmergencies);
-  // mobile-game HUD values
-  if (el.gmMoney) {
-    const money = (m.completed || 0) * 1200 + (m.created || 0) * 100;
-    el.gmMoney.textContent = `$${(money / 1000).toFixed(2)}K`;
-  }
-  if (el.gmExt) {
-    const fires = sim.incidents.filter((i) => i.type === 'fire');
-    const done = fires.filter((i) => i.status === 'completed').length;
-    const pct = fires.length ? Math.round((done / fires.length) * 100) : 0;
-    el.gmExt.textContent = `Extinguished ${pct}%`;
-  }
-  if (el.gmDest) {
-    const fires = sim.incidents.filter((i) => i.type === 'fire');
-    const active = fires.filter((i) => i.status !== 'completed').length;
-    const pct = fires.length ? Math.round((active / fires.length) * 100) : 0;
-    el.gmDest.textContent = `Destroyed ${pct}%`;
-  }
   el.runProgress.style.width = `${Math.min(1, m.t / sim.config.spawnEnd) * 100}%`;
   renderMetrics(m);
   renderIncidents();

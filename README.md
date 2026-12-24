@@ -111,6 +111,7 @@ Raw data: `results/summary.csv`, `results/trials.csv`, `results/experiment-resul
 | [10-focus-mode.png](docs/screenshots/10-focus-mode.png) | Focus mode: panels hidden, full diorama with fires, vehicles, communication arcs and readable speech bubbles |
 | [11-experiments-modal.png](docs/screenshots/11-experiments-modal.png) | Experiments & Analytics modal: recorded batch, Experiment 1 with summary cards, repetition buttons and export controls |
 | [12-scalability-comparison.png](docs/screenshots/12-scalability-comparison.png) | Experiment 3: 6 / 8 / 10 agents under 2× load with real-data bar charts (response time, completion rate, messages, utilization, water, completion time) |
+| [13-conflict-resolution.png](docs/screenshots/13-conflict-resolution.png) | Conflict resolution: event log filtered to Conflicts, showing a firefighter and a medical agent each declining a lower-utility incident in favour of their committed one |
 
 ## Project structure
 

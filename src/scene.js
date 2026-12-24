@@ -294,8 +294,8 @@ export class SceneView {
     this.onSelect = onSelect || (() => {});
     this.onSelectIncident = onSelectIncident || (() => {});
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x2a3531);
-    this.scene.fog = new THREE.Fog(0x2a3531, 250, 520);
+    this.scene.background = new THREE.Color(0x07111c);
+    this.scene.fog = new THREE.Fog(0x07111c, 250, 520);
 
     this.camera = new THREE.PerspectiveCamera(34, container.clientWidth / container.clientHeight, 0.5, 900);
     this.cameraStart = new THREE.Vector3(50, 215, 250);
@@ -383,7 +383,7 @@ export class SceneView {
     outer.receiveShadow = true;
     scene.add(outer);
 
-    const lawn = roundedSlab(122, 122, 15, 2.2, new THREE.MeshStandardMaterial({ color: 0x7fa869, roughness: 0.95 }));
+    const lawn = roundedSlab(122, 122, 15, 2.2, new THREE.MeshStandardMaterial({ color: 0x1a2535, roughness: 0.95 }));
     lawn.position.set(50, -2.2, 50);
     scene.add(lawn);
 
@@ -392,7 +392,7 @@ export class SceneView {
     lawnLip.position.set(50, -2.75, 50);
     scene.add(lawnLip);
 
-    const plaza = roundedSlab(104, 104, 7, 0.34, new THREE.MeshStandardMaterial({ color: 0xe3d4b7, roughness: 0.9 }));
+    const plaza = roundedSlab(104, 104, 7, 0.34, new THREE.MeshStandardMaterial({ color: 0x0c1a29, roughness: 0.9 }));
     plaza.position.set(50, 0.02, 50);
     scene.add(plaza);
     // plaza rim

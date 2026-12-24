@@ -1,5 +1,5 @@
 :root {
-  --bg: #05070d;
+  --bg: #07111c;
   --glass: rgba(11, 16, 29, 0.62);
   --glass-strong: rgba(13, 19, 34, 0.86);
   --glass-hi: rgba(255, 255, 255, 0.055);
@@ -8,11 +8,11 @@
   --ink: #f1f5fd;
   --ink-2: #c3cde2;
   --muted: #7f8ba6;
-  --amber: #ff9f43;
-  --amber-2: #ffc46b;
-  --green: #3ddc97;
-  --red: #ff6b6b;
-  --blue: #5aa9ff;
+  --amber: #ffc36b;
+  --amber-2: #ffc36b;
+  --green: #60dda4;
+  --red: #ff604b;
+  --blue: #5ce1ed;
   --violet: #b388ff;
   --radius: 18px;
   --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(255, 255, 255, 0.04) inset;

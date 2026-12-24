@@ -1,175 +1,268 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EMBER multi-agent response</title><style>
-:root{--bg:#07111c;--panel:#0c1a29;--line:#233b50;--text:#e8f2fb;--muted:#8da4b9;--cyan:#5ce1ed;--red:#ff604b;--amber:#ffc36b;--green:#60dda4}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:13px Inter,system-ui,Segoe UI,sans-serif}
-#scene{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,#172e42,#07111c 75%)}
-canvas{display:block}
-.top{position:fixed;z-index:5;left:18px;right:18px;top:14px;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border:1px solid #2a4359;background:#091725e8;backdrop-filter:blur(14px);border-radius:12px;box-shadow:0 10px 40px #0006}
-.brand{display:flex;gap:11px;align-items:center}.logo{height:34px;width:34px;border-radius:9px;background:linear-gradient(145deg,#ff9668,#db4039);display:grid;place-items:center;font-size:18px}.brand b{letter-spacing:2px;font-size:13px}.brand small{display:block;color:#829bb1;font-size:9px;letter-spacing:1.4px;margin-top:2px}
-.status{display:flex;align-items:center;gap:17px;color:#a9bdcf;font-size:10px}.live{color:var(--green);font-weight:800;letter-spacing:1px}.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px;box-shadow:0 0 12px var(--green)}
-.panel{position:fixed;z-index:5;top:88px;bottom:44px;width:245px;border:1px solid var(--line);border-radius:12px;background:#091725e8;backdrop-filter:blur(13px);box-shadow:0 12px 35px #0005;overflow:auto}.left{left:18px}.right{right:18px;width:265px}.sec{padding:13px 14px;border-bottom:1px solid #1e3347}.eyebrow{font-size:9px;letter-spacing:1.6px;color:#829bb1;font-weight:800;margin-bottom:10px}.sec h3{margin:0 0 10px;font-size:12px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stat{background:#11253a;border:1px solid #263f56;border-radius:8px;padding:9px}.stat b{font-size:21px;display:block}.stat span{font-size:9px;color:#8da4b9;text-transform:uppercase;letter-spacing:.6px}.red{color:var(--red)}.cyan{color:var(--cyan)}.green{color:var(--green)}
-.inc{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid #1b3044}.inc:last-child{border:0}.bullet{width:7px;height:28px;border-radius:5px;background:var(--red);box-shadow:0 0 10px #ff604b88}.bullet.amber{background:var(--amber)}.inc b{font-size:10px;display:block}.inc small{color:#829bb1;font-size:9px}
-.agent{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #1b3044}.ico{width:25px;height:25px;border-radius:7px;background:#15394a;color:var(--cyan);display:grid;place-items:center;font-size:11px;font-weight:800}.ico.med{background:#45351e;color:var(--amber)}.agent b{font-size:10px;display:block}.agent small{font-size:9px;color:#829bb1}.state{margin-left:auto;font-size:8px;color:var(--green);font-weight:800;letter-spacing:.5px}.state.busy{color:var(--amber)}
-.controls{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:15px;display:flex;gap:7px;padding:8px;border:1px solid #2a4359;border-radius:11px;background:#091725e8;backdrop-filter:blur(12px);box-shadow:0 10px 35px #0007}
-button{cursor:pointer;border:1px solid #314b63;background:#142a40;color:#e5eff8;border-radius:7px;padding:8px 12px;font-size:10px;font-weight:750}button:hover{border-color:var(--cyan)}button.primary{background:#b94037;border-color:#e65d4d}button.selected{color:var(--green);border-color:var(--green)}
-.hint{position:fixed;z-index:4;bottom:20px;right:300px;color:#7890a7;font-size:9px;text-align:right;pointer-events:none}.legend{position:fixed;z-index:4;left:280px;bottom:20px;display:flex;gap:12px;color:#9bb0c3;font-size:9px;pointer-events:none}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
-#toast{position:fixed;z-index:10;top:84px;left:50%;transform:translateX(-50%);background:#13283b;border:1px solid #38546d;padding:9px 14px;border-radius:8px;color:#dceaf5;font-size:11px;opacity:0;transition:.25s;pointer-events:none}
-#tooltip{position:fixed;z-index:8;display:none;padding:7px 9px;border-radius:6px;background:#071522eF;border:1px solid #45627a;color:#e9f4ff;font-size:10px;pointer-events:none}
-@media(max-width:900px){.panel{width:190px}.right{display:none}.legend{left:220px}.hint{right:15px}.top{left:8px;right:8px}.left{left:8px}}
-@media(max-width:600px){.left{display:none}.status span:nth-child(2){display:none}.legend{left:12px;bottom:65px;flex-wrap:wrap}.hint{display:none}.controls{width:calc(100% - 16px);justify-content:center}.controls button{padding:8px 9px}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMBER · Urban Fire Multi-Agent Response</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff8c1a'/%3E%3Cpath d='M16 6c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 1 .5 2 1.5 2C15 11 15 8 16 6z' fill='%231a1000'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <!-- full-bleed 3D stage -->
+  <div id="scene-root"></div>
+  <div id="scene-vignette"></div>
 
-#bar{position:fixed;z-index:9;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:8px;background:#091725ee}
-select,input{background:#142a40;color:#fff;border:1px solid #314b63;border-radius:7px;width:88px}
-.panel{top:10px;bottom:100px;display:block!important}table{width:100%;font-size:9px;text-align:right}
-@media(max-width:900px){body:not(.show) .panel{display:none!important}.panel{left:8px;right:8px;width:auto}.left{bottom:55%}.right{top:46%}}
-</style></head><body>
-<div id="scene"></div>
-<aside class="panel left"><div class="sec"><h3>Agents <span id="clock"></span></h3><div id="agents"></div></div><div class="sec"><h3>Current vs history (mean±sd)</h3><table id="table"></table></div></aside>
-<aside class="panel right"><div class="sec"><h3>Messages and events</h3><div id="msgs"></div></div></aside>
-<div id="toast"></div><div id="bar"><button class="primary" id="start">Start</button><button id="reset">Reset</button><button id="speed">1×</button><select id="scen"><option>normal</option><option>failure</option><option>heavy</option><option>small</option></select><input id="seed" type="number" value="1" aria-label="Seed"><button id="fail">Fail agent</button><button id="recover">Recover</button><button id="batch">Run 5 trials each</button><button id="export">Export</button><button id="labels">Labels</button><button id="follow">Follow truck</button><button id="panel">Panels</button></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-const $=id=>document.getElementById(id);
-if(!window.THREE){$('toast').textContent='3D library did not load. Check your internet and reopen.';$('toast').style.opacity=1;throw Error('three missing')}
-const V=THREE.Vector3,R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x6f86a3);scene.fog=new THREE.Fog(0x8d93a6,70,170);
-const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.5,300);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('scene').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xbfd4ff,0x3a3438,.75));
-const sun=new THREE.DirectionalLight(0xffc690,1.05);sun.position.set(-40,45,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,far:140});scene.add(sun);
-const mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
-function mesh(geo,m,x,y,z,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
-const box=(x,y,z,w,h,d,m,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
-box(0,-.6,0,160,1,160,mat(0x3b3f44));
-const walk=mat(0x9a9790),lawn=mat(0x4f7a45),paint=mat(0xe8e4d4),yellow=mat(0xe3b53c);
-const roads=[-30,-15,0,15,30];
-for(const r of roads){for(let s=-44;s<=44;s+=3){if(roads.some(q=>Math.abs(q-s)<3))continue;box(r,-.09,s,.14,.02,1.5,yellow);box(s,-.09,r,1.5,.02,.14,yellow)}
-for(const q of roads)for(let i=-1.5;i<=1.5;i+=.6){box(r+i,-.08,q+3,.3,.02,1,paint);box(r+3,-.08,q+i,1,.02,.3,paint)}}
-function facade(wall,glass){const make=lit=>{const c=document.createElement('canvas');c.width=c.height=128;const a=c.getContext('2d');a.fillStyle=lit?'#000':wall;a.fillRect(0,0,128,128);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const on=(x*7+y*5+wall.charCodeAt(2))%6<2;a.fillStyle=lit?(on?'#ffd58a':'#000'):glass;a.fillRect(x*32+7,y*32+6,18,21)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};return mat(0xffffff,{map:make(false),emissiveMap:make(true),emissive:0x99805a})}
-const faces=[['#a4553f','#26384a'],['#c9b79c','#34495c'],['#7d8790','#1d3347'],['#4a6b82','#8fc3d9'],['#d6d2c8','#3f5566'],['#6b5d55','#22303c']].map(f=>facade(...f));
-const roof=mat(0x4a4d52),unit=mat(0x8b9096),tops=[];
-function building(x,z,w,d,h,i){const geo=new THREE.BoxGeometry(w,h,d),uv=geo.attributes.uv;for(let k=0;k<uv.count;k++){const f=k/4|0;uv.setXY(k,uv.getX(k)*(f<2?d:w)/4,uv.getY(k)*h/4)}
-const m=faces[i%6];mesh(geo,[m,m,roof,roof,m,m],x,h/2,z);box(x,h+.12,z,w+.2,.25,d+.2,roof);box(x+R(-.6,.6),h+.55,z+R(-.6,.6),w*.3,.65,d*.3,unit);
-if(h>13)mesh(new THREE.CylinderGeometry(.05,.05,3,6),unit,x,h+2,z);else if(i%3==0)mesh(new THREE.CylinderGeometry(.55,.55,.9,10),mat(0x7a5a40),x+w*.25,h+.7,z-d*.25);
-tops.push({x,z,h,burning:false})}
-const trunk=mat(0x6b4e37),leaves=[0x3f7d45,0x5a8f3c,0x2f6b4f].map(c=>mat(c));
-function tree(x,z){mesh(new THREE.CylinderGeometry(.1,.14,.9,6),trunk,x,.55,z);mesh(new THREE.IcosahedronGeometry(R(.55,.8),1),pick(leaves),x,1.45,z)}
-function label(text,color,w=6){const c=document.createElement('canvas');c.width=512;c.height=80;const a=c.getContext('2d');a.fillStyle='#071521dd';a.fillRect(0,0,512,80);a.fillStyle=color;a.font='bold 36px Arial';a.textAlign='center';a.fillText(text,256,53);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(w,w*.156,1);return s}
-let n=0;const centers=[-37.5,-22.5,-7.5,7.5,22.5,37.5];
-for(const bx of centers)for(const bz of centers){box(bx,0,bz,10,.3,10,walk);
-if((bx==-7.5&&bz==22.5)||(bx==22.5&&bz==-7.5)){box(bx,.17,bz,9,.1,9,lawn);for(let i=0;i<14;i++)tree(bx+R(-4,4),bz+R(-4,4));continue}
-const down=Math.hypot(bx,bz)<16;for(const ox of [-2.3,2.3])for(const oz of [-2.3,2.3]){building(bx+ox,bz+oz,R(3.2,3.9),R(3.2,3.9),down?R(9,18):R(3,8),n++)}
-for(let i=-4;i<=4;i+=4){tree(bx+i,bz+4.7);tree(bx+i,bz-4.7)}}
-for(let i=0;i<110;i++){const a=i/110*Math.PI*2,r=R(62,76),h=R(5,20);box(Math.cos(a)*r,h/2,Math.sin(a)*r,R(3,6),h,R(3,6),faces[i%6])}
-const pole=mat(0x2c3238),bulb=new THREE.MeshBasicMaterial({color:0xffdf9e});
-for(const x of roads)for(const z of roads){box(x+2.7,1.4,z+2.7,.12,2.8,.12,pole);box(x+2.5,2.8,z+2.7,.6,.14,.25,bulb)}
-for(const [x,z,t,c] of [[-7.5,-7.5,'CENTRAL HQ','#aabaff'],[7.5,-7.5,'CITY HOSPITAL','#ffc36b'],[-7.5,7.5,'FIRE STATION 01','#65dfea'],[7.5,7.5,'FIRE STATION 02','#65dfea']]){const s=label(t,c,5);s.position.set(x,20,z);scene.add(s)}
-const ROADS=[-30,-15,0,15,30],ROLES={fire:'FIRE',rescue:'RES',medic:'MED'};
-const SCEN={normal:{team:[4,3,2],gap:11,fail:0},failure:{team:[4,3,2],gap:11,fail:35},heavy:{team:[4,3,2],gap:6,fail:0},small:{team:[2,2,1],gap:11,fail:0}};
-function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
-function createSim(name,seed,sites,hook=()=>{}){
-const c=SCEN[name],r=rng(seed),S={name,seed,t:0,agents:[],inc:[],tasks:[],log:[],msgs:0,blocked:new Set(),next:1,nextBlock:25,done:false};
-const rec=(type,d)=>{const e={t:+S.t.toFixed(1),type,...d};S.log.push(e);hook(e)};
-const send=(from,to,type,content)=>{S.msgs++;rec('MSG',{from,to,mtype:type,content})};
-Object.keys(ROLES).forEach((role,k)=>{for(let i=0;i<c.team[k];i++)S.agents.push({id:ROLES[role]+'-'+(i+1),role,x:[-7.5,7.5,0][k]+i*1.2-2,z:[15,-15,0][k],path:[],task:null,alive:true,known:true,water:100,beat:0,busy:0,up:0,state:'IDLE'})});
-const near=v=>ROADS.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a),key=p=>p[0]+','+p[1];
-function route(a,x,z){if(Math.abs(x-near(x))<Math.abs(z-near(z))){x=near(x)+(+a.id.slice(-1)-2.5)*.7;z+=+a.id.slice(-1)-2}else{z=near(z)+(+a.id.slice(-1)-2.5)*.7;x+=(+a.id.slice(-1)-2)*2}const s=[near(a.x),near(a.z)],g=[near(x),near(z)],q=[[s]],seen=new Set([key(s)]);while(q.length){const p=q.shift(),n=p[p.length-1];if(key(n)==key(g))return[...p,[x,z]];for(const[dx,dz]of[[15,0],[-15,0],[0,15],[0,-15]]){const m=[n[0]+dx,n[1]+dz];if(Math.abs(m[0])>30||Math.abs(m[1])>30||seen.has(key(m))||(S.blocked.has(key(m))&&key(m)!=key(g)))continue;seen.add(key(m));q.push([...p,m])}}return null}
-const dist=(a,p)=>{let d=0,x=a.x,z=a.z;for(const[u,v]of p){d+=Math.hypot(u-x,v-z);x=u;z=v}return d};
-function spawn(pick){if(!sites.length)return;const free=sites.filter(s=>!S.inc.some(i=>!i.done&&i.site===s));if(!free.length)return;const site=pick||free[r()*free.length|0];if(!free.includes(site))return;const i={id:'E'+S.next++,site,x:site.x,z:site.z,pri:1+(r()*3|0),born:S.t,first:null,done:false,fire:100};S.inc.push(i);
-for(const role in ROLES)S.tasks.push({inc:i,role,who:null,work:role=='fire'?6+i.pri*3:5,tries:0,done:false,wait:0});
-rec('EMERGENCY',{inc:i.id,pri:i.pri});send('SENSOR','COORD','ALERT',`${i.id} priority ${i.pri}`)}
-const ready=t=>t.role=='fire'||(t.role=='rescue'?t.inc.fire<50:S.tasks.some(o=>o.inc===t.inc&&o.role=='rescue'&&o.done));
-function release(a,why){const t=a.task;if(!t)return;t.who=null;a.task=null;a.path=[];rec('RELEASE',{agent:a.id,inc:t.inc.id,why})}
-function allocate(){for(const t of S.tasks.filter(t=>!t.done&&!t.who&&ready(t)&&S.t>=t.wait).sort((a,b)=>b.inc.pri-a.inc.pri||a.inc.born-b.inc.born)){
-const bids=[];send('COORD','ALL '+ROLES[t.role],'CFP',`Who can take ${t.inc.id}?`);
-for(const a of S.agents){if(a.role!=t.role||!a.alive||!a.known)continue;if(a.role=='fire'&&a.water<25)continue;
-const pre=a.task&&a.state=='MOVING'&&a.task.inc.pri<t.inc.pri;if(a.task&&!pre)continue;if(a.state=='REFILL')continue;
-const p=route(a,t.inc.x,t.inc.z);if(!p){send(a.id,'COORD','REFUSE',`No route to ${t.inc.id}`);continue}
-const cost=dist(a,p)/(a.role=='fire'?8:4)+(pre?4:0)+(100-a.water)/20;bids.push({a,p,cost,pre});send(a.id,'COORD','BID',`${t.inc.id}: ${cost.toFixed(1)}s`)}
-if(!bids.length){t.wait=S.t+3;if(++t.tries==3){rec('ESCALATE',{inc:t.inc.id,role:t.role});send('COORD','HQ','ESCALATE',`${t.inc.id} waiting for ${t.role}`)}continue}
-const b=bids.sort((x,y)=>x.cost-y.cost)[0];if(b.pre){rec('CONFLICT',{agent:b.a.id,from:b.a.task.inc.id,to:t.inc.id});release(b.a,'higher priority')}
-t.who=b.a;b.a.task=t;b.a.path=b.p;send('COORD',b.a.id,'AWARD',`Go to ${t.inc.id}`)}}
-S.ignite=site=>{S.manual=true;spawn(site)};
-S.fail=id=>{const a=id?S.agents.find(a=>a.id==id):S.agents.find(a=>a.alive&&a.task)||S.agents.find(a=>a.alive);if(a&&a.alive){a.alive=false;a.state='FAILED';rec('FAILURE',{agent:a.id})}};
-S.recover=()=>{for(const a of S.agents)if(!a.alive){release(a,'reboot');a.alive=a.known=true;a.beat=S.t;a.state='IDLE';rec('RECOVERY',{agent:a.id});send(a.id,'COORD','HELLO','Back online')}};
-S.block=()=>{const p=[ROADS[r()*5|0],ROADS[r()*5|0]];S.blocked.clear();S.blocked.add(key(p));rec('BLOCKED',{at:key(p)});send('SENSOR','ALL','ROAD',`Blocked at ${key(p)}`);
-for(const a of S.agents)if(a.alive&&a.task&&a.state=='MOVING'){const np=route(a,a.task.inc.x,a.task.inc.z);if(np){a.path=np;send(a.id,'COORD','REPLAN','Taking another street')}else release(a,'no route')}};
-S.step=dt=>{S.t+=dt;if(S.t>=(S.next-1)*c.gap)spawn();if(S.t>=S.nextBlock){S.nextBlock+=25;S.block()}if(c.fail&&!S.failed&&S.t>=c.fail){S.failed=true;S.fail()}
-for(const a of S.agents){if(a.alive){a.beat=S.t;a.up+=dt}else{if(a.known&&S.t-a.beat>3){a.known=false;send('COORD','ALL','FAILOVER',`${a.id} silent, reassigning`);release(a,'failure')}continue}
-if(a.task)a.busy+=dt;
-if(a.path.length){const[x,z]=a.path[0],dx=x-a.x,dz=z-a.z,l=Math.hypot(dx,dz),m=(a.role=='fire'?8:4)*dt;a.angle=Math.atan2(dx,dz);if(l<=m){a.x=x;a.z=z;a.path.shift()}else{a.x+=dx/l*m;a.z+=dz/l*m}a.state=a.state=='REFILL'?'REFILL':'MOVING';continue}
-if(a.state=='REFILL'){a.water+=25*dt;if(a.water>=100){a.water=100;a.state='IDLE'}continue}
-const t=a.task;if(!t){a.state='IDLE';if(a.role=='fire'&&a.water<25){const p=route(a,-7.5,15);if(p){a.path=p;a.state='REFILL';send(a.id,'COORD','RESOURCE','Low water, refilling')}}continue}
-a.state='WORKING';const i=t.inc;if(i.first===null){i.first=S.t;rec('ARRIVE',{agent:a.id,inc:i.id,delay:+(S.t-i.born).toFixed(1)})}
-t.work-=dt;if(a.role=='fire'){a.water=Math.max(0,a.water-6*dt);i.fire=Math.max(0,100*t.work/(6+i.pri*3));if(a.water==0){release(a,'out of water');continue}}
-if(t.work<=0){t.done=true;a.task=null;send(a.id,'ALL','DONE',`${i.id} ${t.role} complete`);if(S.tasks.every(o=>o.inc!==i||o.done)){i.done=true;rec('RESOLVED',{inc:i.id})}}}
-allocate();if(S.t>=120&&!S.done){S.done=true;rec('END',{})}};
-S.metrics=()=>{const n=k=>S.log.filter(e=>e.type==k),a=n('ARRIVE'),up=S.agents.reduce((s,a)=>s+a.up,0);return{completion:S.inc.length?100*n('RESOLVED').length/S.inc.length:0,response:a.length?a.reduce((s,e)=>s+e.delay,0)/a.length:0,messages:S.msgs,utilization:up?100*S.agents.reduce((s,a)=>s+a.busy,0)/up:0,failures:n('FAILURE').length}};
-return S}
-const tops2=tops.filter(t=>t.h<9&&Math.abs(t.x)<30&&Math.abs(t.z)<30);
-let sim,running=false,speed=1,labels=true,H=[];const views=new Map(),fires=new Map(),beams=[];
-try{H=JSON.parse(localStorage.getItem('emberRuns'))||[]}catch(e){}
-function bubble(text,color){const s=label(text,color,5);s.visible=false;return s}
-function person(a){if(a.role=='fire')return truck(a);const col={fire:0xe0382c,rescue:0x2fc97e,medic:0xf5f5f5}[a.role],g=new THREE.Group();scene.add(g);mesh(new THREE.CylinderGeometry(.3,.36,.9,8),mat(col),0,1.15,0,g);mesh(new THREE.SphereGeometry(.28,10,8),mat(0xe3b995),0,1.88,0,g);mesh(new THREE.SphereGeometry(.31,10,6,0,7,0,1.5),mat(a.role=='medic'?0xd33:0xf2c230),0,1.95,0,g);
-const limb=(x,y,c)=>{const p=new THREE.Group();p.position.set(x,y,0);g.add(p);box(0,-.35,0,.17,.75,.17,mat(c),p);return p};
-const legs=[limb(-.16,.75,0x26303c),limb(.16,.75,0x26303c)],arms=[limb(-.43,1.5,col),limb(.43,1.5,col)];
-const name=label(a.id,'#fff',2.6);name.position.y=2.7;g.add(name);const v={g,legs,arms,name,say:null,until:0};return v}
-function say(e){const v=views.get(e.from);if(!v)return;if(v.say)v.g.remove(v.say);v.say=bubble(e.content,'#ffe39a');v.say.visible=labels;v.say.position.y=3.7;v.g.add(v.say);v.until=performance.now()+2200;
-const to=sim.agents.find(a=>a.id==e.to),from=sim.agents.find(a=>a.id==e.from);const end=to?new THREE.Vector3(to.x,2,to.z):new THREE.Vector3(-7.5,12,-7.5);
-const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(from.x,2,from.z),end]),new THREE.LineBasicMaterial({color:0x5ce1ed}));scene.add(l);beams.push([l,performance.now()+600])}
-const barrier=box(0,.6,0,4,1,1,new THREE.MeshBasicMaterial({color:0xff9900}));barrier.visible=false;
-function hook(e){if(e.type=='MSG'){say(e);line(`${e.from} → ${e.to} [${e.mtype}]`,e.content)}else{if(e.type=='BLOCKED'){const[x,z]=e.at.split(',');barrier.position.set(+x,.6,+z);barrier.visible=true}if(e.type=='END')save();line(e.type,Object.entries(e).filter(([k])=>k!='type').map(([k,v])=>k+': '+v).join(', '))}}
-function line(h,t){const d=document.createElement('div');d.className='inc';d.innerHTML=`<div><b></b><small></small></div>`;d.querySelector('b').textContent=h;d.querySelector('small').textContent=t;$('msgs').prepend(d);while($('msgs').children.length>25)$('msgs').lastChild.remove()}
-const row=s=>({scenario:s.name,seed:s.seed,agents:s.agents.length,time:new Date().toISOString(),...s.metrics()});
-function store(){try{localStorage.setItem('emberRuns',JSON.stringify(H))}catch(e){}}
-function save(){if(sim.manual){running=false;return}H.push(row(sim));store();running=false;$('start').textContent='Start';table()}
-function table(){const K=['completion','response','messages','utilization'];let h='<tr><th>Run<th>Done %<th>Resp s<th>Msgs<th>Util %</tr>';const m=sim.metrics();h+='<tr><td>Now'+K.map(k=>'<td>'+m[k].toFixed(0)).join('');for(const s in SCEN){const R=H.filter(x=>x.scenario==s);if(!R.length)continue;h+=`<tr><td>${s} (${R.length})`+K.map(k=>{const a=R.reduce((p,x)=>p+x[k],0)/R.length,sd=Math.sqrt(R.reduce((p,x)=>p+(x[k]-a)**2,0)/R.length);return`<td>${a.toFixed(0)}±${sd.toFixed(0)}`}).join('')}$('table').innerHTML=h}
-function reset(){views.forEach(v=>scene.remove(v.g));views.clear();fires.forEach(f=>scene.remove(f));fires.clear();barrier.visible=false;$('msgs').innerHTML='';running=false;$('start').textContent='Start';sim=createSim($('scen').value,+$('seed').value,tops2,hook);sim.agents.forEach(a=>views.set(a.id,person(a)));table()}
-$('start').onclick=()=>{if(sim.done)reset();running=!running;$('start').textContent=running?'Pause':'Resume'};
-$('reset').onclick=reset;$('scen').onchange=$('seed').onchange=reset;
-$('speed').onclick=()=>{speed=speed==1?3:1;$('speed').textContent=speed+'×'};
-$('fail').onclick=()=>sim.fail();$('recover').onclick=()=>sim.recover();
-$('labels').onclick=()=>{labels=!labels;views.forEach(v=>{v.name.visible=labels;if(v.say)v.say.visible=labels})};
-$('panel').onclick=()=>document.body.classList.toggle('show');
-$('batch').onclick=()=>{for(const s in SCEN)for(let i=1;i<=5;i++){const m=createSim(s,i,tops2);while(!m.done)m.step(.1);H.push(row(m))}store();table();document.body.classList.add('show')};
-function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click()}
-$('export').onclick=()=>{dl('trace.json',JSON.stringify(sim.log,null,1));if(H.length)dl('runs.csv',[Object.keys(H[0]),...H.map(Object.values)].join('\\n'))};
-let yaw=.7,pitch=.8,zoomD=innerWidth<700?100:75;const pts=new Map(),el=renderer.domElement;el.style.touchAction='none';const zoom=k=>zoomD=Math.min(130,Math.max(18,zoomD*k));
-el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)};el.onpointerup=el.onpointercancel=e=>pts.delete(e.pointerId);
-el.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;if(pts.size==1){yaw-=(e.clientX-o.clientX)*.006;pitch=Math.min(1.45,Math.max(.25,pitch+(e.clientY-o.clientY)*.004))}else{const q=[...pts].find(p=>p[0]!=e.pointerId)[1];zoom(Math.hypot(o.clientX-q.clientX,o.clientY-q.clientY)/(Math.hypot(e.clientX-q.clientX,e.clientY-q.clientY)||1))}pts.set(e.pointerId,e)};
-el.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.08:.93)},{passive:false});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-let prev=0,acc=0,ui=0;
-function animate(now){requestAnimationFrame(animate);acc+=running?Math.min(.1,(now-prev)/1000)*speed:0;prev=now;while(acc>=.1&&!sim.done){sim.step(.1);acc-=.1}
-for(const a of sim.agents){const v=views.get(a.id),w=running&&a.alive&&a.path.length?Math.sin(now*.012)*.7:0;v.g.position.set(a.x,0,a.z);v.g.rotation.y=a.angle||0;v.g.rotation.z=a.alive?0:v.truck?.25:1.5;if(v.truck){v.lamp.material.color.set(now%400<200?0xff2222:0x2266ff)}else{v.legs[0].rotation.x=w;v.legs[1].rotation.x=-w;v.arms[0].rotation.x=-w;v.arms[1].rotation.x=a.state=='WORKING'?-1.6:w}if(v.say&&now>v.until){v.g.remove(v.say);v.say=null}}
-for(const i of sim.inc){let f=fires.get(i.id);if(i.done){if(f){scene.remove(f);fires.delete(i.id)}continue}if(!f){f=new THREE.Group();f.position.set(i.x,i.site.h,i.z);scene.add(f);for(let k=0;k<7;k++)mesh(new THREE.ConeGeometry(.5,1.6+k%3*.5,7),new THREE.MeshBasicMaterial({color:[0xff3d12,0xff8a18,0xffd34a][k%3]}),Math.cos(k*2.4)*1.1,1,Math.sin(k*2.4)*1.1,f);const t=label(`${i.id} priority ${i.pri}`,'#ff8068',4);t.position.y=4.5;f.add(t);fires.set(i.id,f)}f.children.forEach((c,k)=>{if(c.isMesh){c.visible=i.fire>0;c.scale.setScalar((.3+i.fire/140)*(1+.2*Math.sin(now*.01+k)))}})}
-for(let k=beams.length;k--;)if(now>beams[k][1]){scene.remove(beams[k][0]);beams.splice(k,1)}
-if(now-ui>500){ui=now;table();$('clock').textContent=sim.t.toFixed(0)+' / 120 s';$('agents').innerHTML=sim.agents.map(a=>`<div class="agent"><b>${a.id}</b><small>${a.task?a.task.inc.id:''}${a.role=='fire'?' water '+a.water.toFixed(0)+'%':''}</small><span class="state">${a.state}</span></div>`).join('')}
-camera.position.set(Math.sin(yaw)*Math.cos(pitch)*zoomD,Math.sin(pitch)*zoomD,Math.cos(yaw)*Math.cos(pitch)*zoomD);camera.lookAt(0,2,0);game(now);renderer.render(scene,camera)}
+  <!-- top command bar -->
+  <header id="topbar" class="glass">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+          <path d="M12 2.5c.9 3.4 4.5 4.6 4.5 9a4.5 4.5 0 0 1-9 0c0-1.7.9-2.7 1.8-3.6.1 1.1.6 1.8 1.4 1.8C11.3 7 11.3 4.6 12 2.5Z" fill="#1a1000"/>
+          <path d="M8 17.5c1.3 1.6 2.6 2.2 4 2.2s2.7-.6 4-2.2" stroke="#1a1000" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>EMBER</h1>
+        <p>Multi-agent fire response <span class="sep">·</span> AIDE3313</p>
+      </div>
+    </div>
 
-function truck(a){const g=new THREE.Group();scene.add(g);const red=mat(0xd32f27),k=mat(0x15181c),w=mat(0xeeeeee),gl=mat(0x9fd6e8);
-box(0,.95,-.45,1.5,1.1,2.7,red,g);box(0,1.15,1.45,1.5,1.5,1.1,red,g);box(0,1.55,2.01,1.3,.55,.04,gl,g);box(0,.9,-.45,1.54,.18,2.7,w,g);
-for(const x of[-.35,.35])box(x,1.75,-.45,.1,.1,2.8,w,g);for(let z=-1.7;z<1;z+=.4)box(0,1.75,z,.7,.07,.08,w,g);
-for(const x of[-.75,.75])for(const z of[-1.3,-.4,1.4]){const c=mesh(new THREE.CylinderGeometry(.38,.38,.25,12),k,x,.4,z,g);c.rotation.z=Math.PI/2}
-const lamp=box(0,2.02,1.45,1,.2,.3,new THREE.MeshBasicMaterial({color:0xff2222}),g),name=label(a.id,'#fff',2.8);name.position.y=3;g.add(name);return{g,name,lamp,truck:true,until:0}}
-function man(col,hat){const g=new THREE.Group();scene.add(g);box(0,.8,0,.45,.7,.3,mat(col),g);mesh(new THREE.SphereGeometry(.21,8,6),mat(0xe3b995),0,1.35,0,g);if(hat)mesh(new THREE.SphereGeometry(.24,8,5,0,7,0,1.5),mat(hat),0,1.42,0,g);g.legs=[-.12,.12].map(x=>box(x,.23,0,.15,.46,.18,mat(0x26303c),g));return g}
-const citizens=[...Array(70)].map((_,i)=>({g:man([0x3d6ea8,0x8a4f9e,0xd9a441,0x4f8a5b,0xddd6c8][i%5]),road:[-30,-15,0,15,30][i%5],s:Math.random()*76-38,d:i%2?1:-1,v:1+Math.random(),ew:i%4<2,x:0,z:0}));
-const crews=new Map(),drop=new THREE.SphereGeometry(.14,5,4),water=new THREE.MeshBasicMaterial({color:0x8fd8ff}),foam=new THREE.MeshBasicMaterial({color:0xffffff});
-function crew(id){if(!crews.has(id))crews.set(id,[0,1].map(n=>{const g=man(0xc9a227,0xd32f27);box(.3,.8,.15,.2,.55,.2,mat(n?0xd32f27:0x333333),g);g.drops=[...Array(14)].map(()=>mesh(drop,n?foam:water,0,0,0));return g}));return crews.get(id)}
-let last=0,follow=-1;
-function game(now){const dt=Math.min(.05,(now-last)/1000);last=now;const live=sim.inc.filter(i=>!i.done&&i.fire>0),trucks=sim.agents.filter(a=>a.role=='fire');
-for(const a of trucks){const i=a.task&&a.task.inc,on=a.alive&&a.state=='WORKING'&&i;crew(a.id).forEach((m,n)=>{m.visible=!!on;m.drops.forEach(d=>d.visible=!!on);if(!on)return;m.position.set(a.x+(n?1.6:-1.6),0,a.z+(n?.8:-.8));m.rotation.y=Math.atan2(i.x-m.position.x,i.z-m.position.z);
-m.drops.forEach((d,k)=>{const p=(now*.0012+k/14)%1;d.position.set(m.position.x+(i.x-m.position.x)*p,1+(i.site.h+.5-1)*p+Math.sin(p*Math.PI)*2,m.position.z+(i.z-m.position.z)*p);d.scale.setScalar(n?.6+p*2:1)})})}
-const jam=[...sim.blocked][0];
-citizens.forEach((c,k)=>{let tx,tz;if(jam&&k<14){const[x,z]=jam.split(',').map(Number);tx=x+Math.cos(k*2.4)*(1+k%3*.7);tz=z+Math.sin(k*2.4)*(1+k%3*.7)}else{const f=live.find(i=>Math.hypot(i.x-c.x,i.z-c.z)<9);if(f)c.d=((c.ew?c.x-f.x:c.z-f.z)>0)?1:-1;if(running)c.s+=c.d*c.v*(f?3:1)*dt*speed;if(Math.abs(c.s)>40)c.d=-Math.sign(c.s);const lane=c.road+(k%3?2.2:.9)*(k%2?1:-1);tx=c.ew?c.s:lane;tz=c.ew?lane:c.s}
-for(const a of trucks){const dx=tx-a.x,dz=tz-a.z,l=Math.hypot(dx,dz);if(l<2.8){tx=a.x+(dx||1)/(l||1)*2.8;tz=a.z+dz/(l||1)*2.8}}
-const mx=tx-c.x,mz=tz-c.z,m=Math.hypot(mx,mz),step=Math.min(m,6*dt*speed);if(m>.01){c.x+=mx/m*step;c.z+=mz/m*step;c.g.rotation.y=Math.atan2(mx,mz)}c.g.position.set(c.x,0,c.z);const sw=running?Math.sin(now*.01+k)*.6:0;c.g.legs[0].rotation.x=sw;c.g.legs[1].rotation.x=-sw});
-barrier.visible=!!jam;
-if(follow>=0){const a=trucks[follow],h=a.angle||0;camera.position.set(a.x-Math.sin(h)*14,11,a.z-Math.cos(h)*14);camera.lookAt(a.x,2,a.z)}
-$('toast').style.opacity=1;$('toast').textContent='Score '+sim.inc.filter(i=>i.done).length*100+' · Fires '+live.length+' · Tap a building to start a fire'}
-$('follow').onclick=()=>{follow++;if(follow>=sim.agents.filter(a=>a.role=='fire').length)follow=-1;$('follow').textContent=follow<0?'Follow truck':'FIRE-'+(follow+1)};
-const reset0=$('reset').onclick,clear=()=>{crews.forEach(c=>c.forEach(m=>{scene.remove(m,...m.drops)}));crews.clear();follow=-1;$('follow').textContent='Follow truck'};
-$('reset').onclick=()=>{clear();reset0()};$('scen').onchange=$('seed').onchange=$('reset').onclick;
-let down;el.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-el.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||sim.done)return;const ray=new THREE.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);const hit=ray.intersectObjects(scene.children)[0];if(!hit)return;const t=tops2.find(t=>Math.hypot(t.x-hit.point.x,t.z-hit.point.z)<2.8);if(t){sim.ignite(t);if(!running)$('start').onclick()}});
-reset();requestAnimationFrame(animate);
-</script></body></html>
+    <div class="transport" role="group" aria-label="Simulation controls">
+      <button id="btn-start" class="tbtn primary" title="Start simulation">
+        <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 4.5v15l13-7.5-13-7.5Z" fill="currentColor"/></svg>
+        <span>Start</span>
+      </button>
+      <button id="btn-pause" class="tbtn" disabled title="Pause simulation">
+        <svg viewBox="0 0 24 24" width="14" height="14"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>
+        <span>Pause</span>
+      </button>
+      <button id="btn-resume" class="tbtn" disabled title="Resume simulation">
+        <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 4.5v15l13-7.5-13-7.5Z" fill="currentColor"/></svg>
+        <span>Resume</span>
+      </button>
+      <button id="btn-reset" class="tbtn ghost" disabled title="Reset simulation">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M4.5 10A8 8 0 1 1 6 17.2"/></svg>
+        <span>Reset</span>
+      </button>
+      <span class="transport-sep"></span>
+      <button id="btn-focus" class="tbtn ghost" title="Hide the panels to view the 3D city" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Focus</span>
+      </button>
+    </div>
+
+    <div class="topstats">
+      <div class="tstat">
+        <span class="tstat-k">Status</span>
+        <div id="status-pill" class="status-pill" data-state="ready"><span class="sdot"></span><span id="status-text">Ready</span></div>
+      </div>
+      <div class="tstat">
+        <span class="tstat-k">Sim time</span>
+        <span id="hud-time" class="tstat-v mono">0.0<span class="unit">s</span></span>
+      </div>
+      <div class="tstat">
+        <span class="tstat-k">Active agents</span>
+        <span id="hud-agents" class="tstat-v mono">8</span>
+      </div>
+      <div class="tstat">
+        <span class="tstat-k">Active incidents</span>
+        <span id="hud-incidents" class="tstat-v mono">0</span>
+      </div>
+    </div>
+
+    <button id="btn-experiments" class="tbtn accent" title="Open experiments and analytics">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+      <span>Experiments</span>
+    </button>
+  </header>
+
+  <!-- left: city overview, emergencies, agents -->
+  <aside id="left-panel" class="floating glass panel-left">
+    <div class="p-head">
+      <span class="kicker">City overview</span>
+      <span class="hint">live, from recorded events</span>
+    </div>
+    <div class="runbar">
+      <div class="runbar-track"><i id="run-progress"></i></div>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <div class="chart-legend">
+      <span><i style="background:#ffb020"></i>Created</span>
+      <span><i style="background:#3ddc97"></i>Completed</span>
+      <span><i style="background:#ff6b6b"></i>Open</span>
+    </div>
+    <div class="chart-wrap compact"><canvas id="chart"></canvas></div>
+
+    <div class="divider"></div>
+
+    <div class="p-head">
+      <span class="kicker">Active emergencies</span>
+      <span class="hint" id="inc-count"></span>
+    </div>
+    <div id="incident-list" class="incident-list"></div>
+
+    <div class="divider"></div>
+
+    <div class="p-head">
+      <span class="kicker">Agent directory</span>
+      <span class="hint" id="agent-count"></span>
+    </div>
+    <div id="agent-list" class="agent-list"></div>
+
+    <div class="divider"></div>
+
+    <div class="map-tools">
+      <button id="btn-new-incident" class="btn small">+ Emergency</button>
+      <button id="btn-block-road" class="btn small">Block road</button>
+      <button id="btn-fail-agent" class="btn small danger">Fail agent</button>
+    </div>
+    <div class="view-row">
+      <span class="hint">Camera</span>
+      <button class="view-btn active" data-view="overview">Overview</button>
+      <button class="view-btn" data-view="street">Street</button>
+      <button class="view-btn" data-view="top">Top</button>
+    </div>
+  </aside>
+
+  <!-- right: selected agent / incident + event log -->
+  <aside id="right-panel" class="floating glass panel-right">
+    <div id="selection-card" class="inspector">
+      <div class="insp-head">
+        <div id="selection-title">Nothing selected</div>
+        <button id="btn-clear-sel" class="icon-btn" title="Close inspector">✕</button>
+      </div>
+      <div id="selection-body" class="insp-body">
+        <div class="insp-empty">Click an agent or an emergency marker on the map, or a row in the lists on the left, to inspect it.</div>
+      </div>
+      <div class="sel-actions" id="sel-actions">
+        <button id="btn-disable" class="btn small danger">Disable agent</button>
+        <button id="btn-repair" class="btn small">Repair agent</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="log" role="tab">Event log</button>
+      <button class="tab" data-tab="compare" role="tab">History</button>
+    </div>
+
+    <div class="tab-panes">
+      <section class="tab-pane active" data-pane="log">
+        <div class="log-tools">
+          <span class="hint" id="log-count"></span>
+          <div class="log-tools-right">
+            <select id="sel-logfilter">
+              <option value="all">All events</option>
+              <option value="task">Tasks</option>
+              <option value="decision">Decisions</option>
+              <option value="message">Messages</option>
+              <option value="failure">Failures</option>
+              <option value="recovery">Recovery</option>
+              <option value="conflict">Conflicts</option>
+              <option value="adaptation">Adaptation</option>
+              <option value="support">Support</option>
+              <option value="guardrail">Guardrails</option>
+              <option value="event">Emergencies</option>
+            </select>
+            <button id="btn-export-log" class="btn small ghost" title="Download the readable event log">Export</button>
+          </div>
+        </div>
+        <div id="log" class="log"></div>
+      </section>
+
+      <section class="tab-pane" data-pane="compare">
+        <div class="p-head">
+          <span class="kicker">Current run vs historical</span>
+          <span class="hint">saved in browser</span>
+        </div>
+        <table id="history-table" class="hist-table">
+          <thead>
+            <tr><th>Metric</th><th>Current</th><th>Hist. avg</th><th>Δ</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="history-note" class="note"></div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- bottom: live communications / timeline / tasks -->
+  <section id="bottom-panel" class="floating glass panel-bottom">
+    <div class="bp-head">
+      <div class="tabs mini" role="tablist">
+        <button class="tab active" data-btab="comms" role="tab">Communications</button>
+        <button class="tab" data-btab="timeline" role="tab">Timeline</button>
+        <button class="tab" data-btab="tasks" role="tab">Task progress</button>
+      </div>
+      <span class="hint" id="bp-count"></span>
+    </div>
+    <div id="bp-comms" class="bp-pane active"></div>
+    <div id="bp-timeline" class="bp-pane"></div>
+    <div id="bp-tasks" class="bp-pane"></div>
+  </section>
+
+  <!-- bottom: scenario configuration dock -->
+  <footer id="dock" class="glass">
+    <label class="dock-field">
+      <span>Agents</span>
+      <select id="sel-pop">
+        <option value="6">6 · 1C 2FF 1R 2M</option>
+        <option value="8" selected>8 · 1C 3FF 2R 2M</option>
+        <option value="10">10 · 1C 4FF 3R 2M</option>
+        <option value="12">12 · 1C 5FF 4R 2M</option>
+      </select>
+    </label>
+    <label class="dock-field">
+      <span>Workload</span>
+      <select id="sel-load">
+        <option value="normal" selected>Normal</option>
+        <option value="high">High 2×</option>
+        <option value="extreme">Extreme 3×</option>
+      </select>
+    </label>
+    <label class="dock-toggle" title="Disable an active firefighter at t = 25 s">
+      <input type="checkbox" id="chk-fault" />
+      <span class="switch"></span>
+      <span>Fault @25s</span>
+    </label>
+    <label class="dock-field narrow">
+      <span>Seed</span>
+      <input type="number" id="inp-seed" value="101" min="1" step="1" />
+    </label>
+    <label class="dock-field">
+      <span>Speed</span>
+      <select id="sel-speed">
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+        <option value="8">8×</option>
+      </select>
+    </label>
+    <span class="dock-sep"></span>
+    <button id="btn-trials" class="tbtn accent" title="Run 5 seeded trials for the selected configuration and save them to history">Run 5 trials</button>
+  </footer>
+
+  <!-- experiments and analytics -->
+  <div id="experiments-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="exp-title">
+    <div class="modal-card glass-strong">
+      <div class="modal-head">
+        <div>
+          <span class="kicker">Experiments &amp; analytics</span>
+          <h2 id="exp-title">Three experiments, recorded repetitions, real data</h2>
+        </div>
+        <div class="modal-head-actions">
+          <button id="btn-export-csv" class="btn small">Export results CSV</button>
+          <button id="btn-export-json" class="btn small">Export JSON</button>
+          <button id="btn-close-exp" class="icon-btn big" title="Close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="exp-body"></div>
+    </div>
+  </div>
+
+  <div id="focus-hint" class="focus-hint glass">Click an agent to inspect · press Focus again to bring the panels back</div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -101,7 +101,7 @@ Values are mean ± standard deviation over 5 seeded runs. Raw data and per-trial
 
 ### 4.1 Experiment 1 — Normal operation
 
-All five baseline runs resolved every emergency (100 %). Mean response time was 2.50 s and mean completion time 12.84 s; 97.4 % of incidents received their first unit within 10 s. Each run handled 16–26 incidents, including 2–6 follow-up medical incidents requested by rescue teams. Blocked roads caused 1–3 live replans per run. The incident inspector in `03-incident-inspector.png` shows R-1 Collapse / Trapped at South School: severity 3, two required units, Rescue Alpha (utility 39.1) and Rescue Beta (utility 39.5) both assigned, progress 31 % — multi-unit collaboration in action. `05-history-comparison.png` shows the History tab comparing the current run with the historical average. `01-initial.png` shows the ready state; `10-focus-mode.png` the clean 3D view with communication arcs and speech bubbles.
+All five baseline runs resolved every emergency (100 %). Mean response time was 2.50 s and mean completion time 12.84 s; 97.4 % of incidents received their first unit within 10 s. Each run handled 16–26 incidents, including 2–6 follow-up medical incidents requested by rescue teams; blocked roads caused 1–3 live replans per run. `03-incident-inspector.png` shows multi-unit collaboration (R-1, severity 3, two rescue units, utilities 39.1 and 39.5). `05-history-comparison.png` shows the History tab versus the historical average; `01-initial.png` and `10-focus-mode.png` show the ready state and the 3D view.
 
 ### 4.2 Experiment 2 — Failure and recovery
 
@@ -118,7 +118,7 @@ At t = 25 s an active firefighter is disabled. In every run the coordinator dete
 
 Completion time increased in all five paired seeds. Mean response time rose by 10.8 %, but only in three seeds; in seeds 303 and 404 the reassigned incident was answered slightly faster because the remaining unit was closer. The mean response-effectiveness value fell from 97.4 % to 95.5 %, and control messages rose slightly (182.8 → 190.2) from the failure broadcast and the extra auction round.
 
-Live browser evidence: `06-failure-agent-recovering.png` shows the fault run at t = 33.8 s with Firefighter Beta in state FAILED / Unavailable, failures 1/1, 6/8 agents active, and the inspector's recent decisions listing the reassigned task and a road-block replan; `07-failure-recovery-log.png` shows the Recovery filter with entries at 27.4 s (task reassigned), 40.0 s (agent repaired) and 40.3 s (back online); `08-failure-finished.png` shows the completed run (100 %, failures 1, recovered 1, failed tasks 1, repaired Firefighter Beta idle with a full tank).
+Live browser evidence: `06-failure-agent-recovering.png` (fault run at t = 33.8 s, Firefighter Beta FAILED, 6/8 active, reassigned task and replan in recent decisions); `07-failure-recovery-log.png` (Recovery filter: 27.4 s reassigned, 40.0 s repaired, 40.3 s back online); `08-failure-finished.png` (completed run, 100 %, failures 1, recovered 1, failed tasks 1, repaired Firefighter Beta idle with a full tank).
 
 ### 4.3 Experiment 3 — Scalability under high load
 
@@ -142,7 +142,7 @@ Experiment 3 compares three team sizes under the same 2× emergency rate: 6 agen
 - Reference team (8 agents) under 2× load versus normal load: created incidents rose from 20.8 to 26.0 (+25 %), mean response time rose from 2.50 s to 4.25 s (+70 %), completion time from 12.84 s to 17.29 s (+35 %), utilization from 45.1 % to 55.8 %, control messages from 182.8 to 254.4 (+39 %), response effectiveness fell from 97.4 % to 84.3 %, and escalations appeared (0.8 per run).
 - Scaled team (10 agents) under the same 2× load: adding two field units (one firefighter, one rescue) reduced mean response time from 4.25 s to 3.75 s (−12 %), completion time from 17.29 s to 15.13 s (−13 %), escalations from 0.8 to 0.6, and invalid duplicate awards from 7.0 to 5.0. Against the 6-agent team the improvement is larger: response time 6.74 → 3.75 s (−44 %), completion time 23.08 → 15.13 s (−34 %), effectiveness 76.9 % → 86.3 %, escalations 2.4 → 0.6 (−75 %). Utilization fell from 55.8 % to 45.3 %, showing spare capacity for further growth. The cost is communication: control messages rose to 290.4 (+14 %), because more idle units receive each CFP and send bids or refusals. Note that the 10-agent runs created more incidents on average (28.4 vs 26.0) because more rescue completions generated follow-up medical incidents, and the spread across seeds is wide (response time SD 1.74 s for 10 agents), so these comparisons rest on five trials and should be read with that uncertainty.
 
-Screenshot evidence: `09-scaled-10-agents-high-load.png` shows the 10-agent, high-load configuration running live; `11-experiments-modal.png` shows the Experiments & Analytics modal with the recorded batch and Experiment 1; `12-scalability-comparison.png` shows the Experiment 3 cards and bar charts for 6, 8 and 10 agents built from the recorded runs.
+Screenshot evidence: `09-scaled-10-agents-high-load.png` (10-agent, high-load run); `11-experiments-modal.png` (Experiments & Analytics modal with recorded batch and Experiment 1); `12-scalability-comparison.png` (Experiment 3 cards and bar charts for 6, 8 and 10 agents).
 
 ### 4.4 Emergent versus hard-coded behaviour
 
@@ -161,15 +161,15 @@ Completion was 100 % in all 25 runs, so completion rate alone does not separate 
 
 ## 6. Critical evaluation and limitations
 
-1. Single point of failure: the coordinator is assumed always available. The failure experiment disables a field unit only. If the coordinator failed, the system would need a backup or a distributed auction protocol.
-2. Architecture choice: the engine runs inside the browser page and the same module runs headlessly in Node for batches, so the recorded results and the live app share one source of truth; no WebSocket backend is used. A production split (engine process + WebSocket broadcast + thin clients) would be a natural next step and is not implemented.
-3. Ceiling effect on completion: with 8 agents every run completed all incidents, and even 6 agents at 2× load reached 100 %. Harder settings (extreme 3× load, multiple simultaneous faults, coordinator loss) are available in the UI (Extreme load, manual Fail agent) but are not part of the 5-trial experiment set.
-4. Small sample size: five seeds per configuration give wide intervals for some metrics (for example 10-agent response time 1.64–6.67 s). The conclusions about scalings are directional; more seeds would narrow the spread.
-5. Follow-up incidents change counts: created incident totals differ across populations (20.8 baseline vs 28.4 for 10 agents at 2× load) partly because rescue completions trigger follow-up medical incidents. Comparisons across populations therefore use per-incident means (response and completion time) and rates, not raw totals.
-6. Simple world model: a static 3×3 grid, no disconnected graphs, no victim survival model, no fire spread between buildings. Medical and rescue sites use the same work-unit abstraction as fires.
-7. Action failures rarely exceed the retry limit: the abandon path ran in only a few trials (0–0.2 per run). The mechanism is exercised by edge cases, not by frequent real events.
-8. Visualisation limits: the diorama is procedural Three.js, not a Blender asset. In software-rendered browsers the frame rate is low; the engine clamps a slow frame to 0.25 s so a lagging tab does not jump ahead, but camera animations and speech-bubble windows appear slower than on a GPU. Speech bubbles are short summaries of the event; the full text is in the communications feed and event log.
-9. History stored in the browser: runs are kept in `localStorage`, so they are local to the browser profile; the bundled recorded batch can always be re-imported from `results/experiment-results.json`.
+1. Single point of failure: the coordinator is assumed always available; the failure experiment disables a field unit only. A backup or distributed auction would be needed for coordinator loss.
+2. Architecture choice: the engine runs inside the browser page and the same module runs headlessly in Node, so results and the live app share one source of truth; no WebSocket backend is used.
+3. Ceiling effect on completion: 8 agents (and even 6 at 2× load) reached 100 %. Harder settings (extreme 3× load, multiple faults, coordinator loss) are available in the UI but are not in the 5-trial set.
+4. Small sample size: five seeds give wide intervals (e.g. 10-agent response time 1.64–6.67 s); conclusions are directional.
+5. Follow-up incidents change counts: created totals differ across populations (20.8 baseline vs 28.4 for 10 agents at 2× load) because rescue completions trigger follow-up medical incidents; comparisons use per-incident means and rates.
+6. Simple world model: static 3×3 grid, no disconnected graphs, no victim survival model, no fire spread between buildings.
+7. Action failures rarely exceed the retry limit (0–0.2 per run); the abandon path is exercised by edge cases.
+8. Visualisation limits: procedural Three.js, not a Blender asset; software-rendered browsers run slowly; speech bubbles are short summaries.
+9. History stored in the browser (`localStorage`); the bundled recorded batch can always be re-imported from `results/experiment-results.json`.
 
 ## 7. Conclusion
 

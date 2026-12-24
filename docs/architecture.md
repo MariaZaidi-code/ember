@@ -1,6 +1,6 @@
 # Agent Architecture, Communication and Coordination Workflow
 
-This document describes the implemented system. Every module, message type and transition below exists in the code (`src/sim/engine.js`, `src/sim/config.js`, `src/scene.js`, `src/main.js`).
+This document describes the implemented system. Every module, message type and transition below exists in the code (`src/sim/engine.js`, `src/sim/config.js`, `src/ember/scene.js`, `src/ember/main.js`, `src/ember/logic.js`).
 
 ## 1. System layers
 
@@ -8,17 +8,19 @@ This document describes the implemented system. Every module, message type and t
 ┌────────────────────────────────────────────────────────────────────────────────────┐
 │                            Browser page (index.html)                               │
 │                                                                                    │
-│  ┌──────────────────────────────┐   reads sim state   ┌──────────────────────────┐ │
-│  │  UI controller (src/main.js) │◄────────────────────│  Simulation engine       │ │
-│  │  top bar · left overview     │   every frame       │  (src/sim/engine.js)     │ │
-│  │  inspectors · feed · timeline│                     │  pure JS, no DOM         │ │
-│  │  task progress · history     │   UiState           │  seeded RNG streams      │ │
-│  │  experiments modal · exports  │                     └───────────┬──────────────┘ │
-│  └───────────────┬──────────────┘                                 │ snapshot         │
-│                  │ selection / view commands                      ▼                  │
+│  ┌────────────────────────────────┐  reads sim state   ┌──────────────────────────┐ │
+│  │  EMBER controller              │◄───────────────────│  Simulation engine       │ │
+│  │  (src/ember/main.js + logic.js)│  every frame       │  (src/sim/engine.js)     │ │
+│  │  overview · lists · inspectors │                    │  pure JS, no DOM         │ │
+│  │  message feed · event log      │  selection state   │  seeded RNG streams      │ │
+│  │  history table · experiments   │                    └───────────┬──────────────┘ │
+│  │  modal · exports               │                                │ snapshot         │
+│  └───────────────┬────────────────┘                                ▼                  │
+│                  │ selection / camera commands                                      │
 │  ┌───────────────▼──────────────────────────────────────────────────────────────┐  │
-│  │  Three.js view (src/scene.js)                                                │  │
-│  │  diorama · buildings · vehicles · agents · fires · comm arcs · bubbles       │  │
+│  │  EMBER Three.js city view (src/ember/scene.js)                               │  │
+│  │  city blocks · roads · facilities · agents · fire truck · supply truck ·     │  │
+│  │  fires and incident markers · road barriers · comm arcs · speech bubbles     │  │
 │  └──────────────────────────────────────────────────────────────────────────────┘  │
 └────────────────────────────────────────────────────────────────────────────────────┘
           ▲                                              ▲
@@ -39,16 +41,17 @@ The engine is the single source of truth. The 3D view only visualises state and 
 ## 2. Runtime loop
 
 ```
-requestAnimationFrame (main.js)
-  ├─ realDt = min(0.25 s, now − lastFrame)
-  ├─ steps  = min(320, floor(realDt · speed / 0.1))
-  ├─ repeat steps: sim.step(0.1)
-  └─ every UI frame: snapshot → renderMetrics · renderLists · renderSelection · updateFeed
-                    · renderTimeline · renderTasks · updateLog · renderHistory
-                    → sceneView.sync(sim, realTime) → sceneView.render()
+requestAnimationFrame (src/ember/main.js)
+  ├─ dt = min(0.25 s, now − lastFrame)
+  ├─ if running: acc += dt · speed; repeat while acc ≥ 0.1 s and steps < 40: sim.step(0.1)
+  ├─ collectNewEvents(): read new sim.messages (Scene.onMessage → beam + speech bubble)
+  │                      and new sim.log entries (feed version counter)
+  └─ scene.sync(sim, { now, running, speed })
+       every ~180 ms: renderOverview · renderIncidents · renderAgents · renderHistoryTable
+       every ~450 ms: renderInspector; renderFeed when messages or events changed
 ```
 
-When the simulation finishes (`sim.finished`), `main.js` saves one run record to `localStorage` under `aide3313-runs-v2` and keeps it across **Reset**.
+On reset the scene reuses the same city and agent visuals; agent and incident markers follow the new `sim` objects. When the simulation finishes (`sim.finished`), `main.js` saves one live run record to `localStorage` under `emberHistoryV2` (replacing an earlier live record with the same configuration and seed). Experiment trials are stored under `emberExperimentsV2`. Both survive **Reset**.
 
 ## 3. Agent roster, roles and phases
 
@@ -230,13 +233,13 @@ The UI reads these values directly at run time; the chart uses recorded 2 s snap
 - `runExperiment(configKey, {reps, onProgress})` runs the recorded seeds (101, 202, 303, 404, 505) for one `EXPERIMENT_CONFIGS` entry. It is used by the browser **Repeat 5 trials** / **Run 1 trial** buttons.
 - `summarize(records)` returns mean, standard deviation, min and max for each metric.
 - `scripts/run-experiments.mjs` runs all five configurations × five seeds, writes `results/trials.csv`, `results/summary.csv`, `results/experiment-results.json` and the sample logs `results/logs/<key>-sample.{log,json}`.
-- `main.js` imports `results/experiment-results.json` at build time (`recordedExperiments`); **Import recorded batch** copies those 25 runs into the browser history (tagged `imported`), and the Experiments modal builds summary cards, tables and bar charts from the combined dataset. The same modal can run new trials and export CSV/JSON.
+- `src/ember/main.js` imports `results/experiment-results.json` at build time and shows the recorded batch (`summary`, 25 runs) next to trials run in EMBER (`src/ember/logic.js` `SCENARIOS`, including `large12`). The modal builds comparison tables and per-trial tables from the stored records; **Run 1 trial** / **Repeat 5 trials** call `runTrial` in the page and store records in `localStorage` (`emberExperimentsV2`); **Open in city** applies the scenario controls.
 
 Configurations and seeds: `baseline` (8, normal), `failure` (8, normal, firefighter index 1 faulty at 25 s), `highload` (8, high 2×), `small6` (6, high 2×), `medium10` (10, high 2×); seeds `[101, 202, 303, 404, 505]`. `configKeyFor(pop, load, fault)` maps a dock selection to a named configuration for history averaging.
 
 ## 11. UI and 3D view architecture
 
-- **`main.js`** holds a single `UiState` (`selectedAgentId`, `selectedIncidentId`, `activeTab`, `activePane`, `focus`, `expBusy`). A render loop updates the HUD about once per animation frame, while heavy sections (lists, log, history) update on their own throttled schedule. Agents are selectable from the map (`onSelect`) and from the directory; incidents from the map (`onSelectIncident`) or the emergency list. **Disable / Repair** call `sim.disableAgent` / `sim.triggerFailure` / `sim.repairAgent`. Manual **+ Emergency**, **Block road**, **Fail agent** nudge the clock a few ticks when the run is paused so the new state is visible immediately.
-- **`scene.js`** (`SceneView`) builds the diorama once and keeps a reference to every agent, vehicle, building, incident marker and badge. `sync(sim, realTime)` updates positions, phases, fires, blocked roads, the supply truck, selection highlights, comm arcs and speech bubbles; `render()` draws with OrbitControls. Communication FX read new entries of `sim.messages`: a beam is drawn from sender to receiver and a short speech bubble appears over the speaking agent (or over the receiving agent for coordinator, environment and truck messages) for about 4 s. `setView('overview' | 'street' | 'top')` smoothly moves the camera; focus mode is a CSS class on the page.
-- **Charts:** the left overview chart and the Experiments modal charts are Canvas 2D bar/line charts drawn from real metrics (`drawChart`, `drawBarChart`, `renderExpCharts`).
-- **Exports:** **Export** in the event log downloads a readable text log; the Experiments modal exports the filtered/combined dataset as CSV and JSON.
+- **`src/ember/main.js`** owns the EMBER page state (`sim`, `running`, `speed`, `selection`, `feedTab`, `history`, `expRecords`, `activeExpTab`). DOM panels are only rewritten when their HTML string changes (HTML cache), so rows stay stable while the city animates. Agents are selectable from the city (raycast picking in `EmberScene.pick`) and from the list; incidents from the city or the emergency list. The inspector **Disable agent** / **Repair agent** buttons call `sim.injectFailure(id)` / `sim.repairAgent(a)`; the bottom bar **Fail agent** calls `sim.triggerFailure()`, **Recover** repairs every failed or silent agent, **+ Emergency** calls `sim.spawnIncident()` (and advances 0.6 s while paused so the report reaches the coordinator), **Block road** calls `sim.blockRandomRoad()`, and **Step +1s** advances 1.0 s while paused. **Run 5 trials** / modal trials call `runTrial` and append to `expRecords`.
+- **`src/ember/scene.js`** (`EmberScene`) builds the EMBER city once: roads, blocks of lit buildings, trees, street lamps, facility labels at the real engine facility positions, and ambient pedestrians. `ensure`-style maps hold visuals per agent id and incident id. `sync(sim, opts)` updates agent positions and headings from `agent.pos`/`agent.heading`, truck lamps and walking animation, fire-truck crews spraying at fire incidents they work on, incident markers (flames for fire; pulsing beacons for collapse and casualty), blocked-road barriers from `sim.blocked`/`sim.edges`, the supply truck, the selection ring, beams and speech bubbles, then renders. `onMessage(sim, m, now)` draws a cyan beam from sender to receiver and a short human-readable speech bubble. Agents and incidents carry `userData.pick` for raycast selection.
+- **Camera:** orbit drag and wheel zoom are handled in `EmberScene.bindInput`; **Follow truck** cycles through active firefighter trucks and the overview; **Reset view** restores the default angle.
+- **Exports:** **Export** downloads `ember-trace.json` (config, metrics, log, messages, incidents, history, experiments) and `ember-history.csv`.

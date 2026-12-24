@@ -8,7 +8,8 @@
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
-    "experiments": "node scripts/run-experiments.mjs"
+    "experiments": "node scripts/run-experiments.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "three": "^0.169.0"

@@ -22,25 +22,78 @@
       <div class="metarow"><span id="clock">0.0 / 190 s</span><span id="configLabel">8 agents · normal</span></div>
     </div>
 
-    <div class="sec">
-      <div class="eyebrow">City overview</div>
-      <div class="stats" id="overview"></div>
+    <div class="panel-tabs">
+      <button class="ptab active" id="tabCommand">Command</button>
+      <button class="ptab" id="tabCity">City life</button>
     </div>
 
-    <div class="sec">
-      <div class="eyebrow">Active emergencies <span id="incCount" class="count"></span></div>
-      <div id="incidents"></div>
+    <div id="commandPanel">
+      <div class="sec">
+        <div class="eyebrow">City overview</div>
+        <div class="stats" id="overview"></div>
+      </div>
+
+      <div class="sec">
+        <div class="eyebrow">Active emergencies <span id="incCount" class="count"></span></div>
+        <div id="incidents"></div>
+      </div>
+
+      <div class="sec">
+        <div class="eyebrow">Agents <span id="agentCount" class="count"></span></div>
+        <div id="agents"></div>
+      </div>
+
+      <div class="sec">
+        <div class="eyebrow">Current vs history (mean±sd)</div>
+        <table id="table"></table>
+        <div id="histNote" class="note"></div>
+      </div>
     </div>
 
-    <div class="sec">
-      <div class="eyebrow">Agents <span id="agentCount" class="count"></span></div>
-      <div id="agents"></div>
-    </div>
-
-    <div class="sec">
-      <div class="eyebrow">Current vs history (mean±sd)</div>
-      <table id="table"></table>
-      <div id="histNote" class="note"></div>
+    <div id="cityPanel" hidden>
+      <div class="sec">
+        <div class="eyebrow">Living city <span id="cityCount" class="count"></span></div>
+        <div class="stats" id="cityStats"></div>
+        <div class="note">Every citizen and car below is a simulated entity. Select a row or click the 3D city to inspect it.</div>
+      </div>
+      <div class="sec">
+        <div class="eyebrow">Districts &amp; camera</div>
+        <div id="districtNav" class="districtnav"></div>
+      </div>
+      <div class="sec">
+        <div class="eyebrow">Activity feed</div>
+        <div class="filterrow">
+          <select id="cityDistrict" aria-label="Filter by district">
+            <option value="all">All districts</option>
+            <option value="residential">Residential</option>
+            <option value="commercial">Commercial</option>
+            <option value="industrial">Industrial</option>
+            <option value="civic">Civic</option>
+            <option value="transport">Transport</option>
+          </select>
+          <select id="cityActivity" aria-label="Filter by activity">
+            <option value="all">All activities</option>
+            <option value="evacuating">Evacuating</option>
+            <option value="sheltering">Sheltering</option>
+            <option value="talking">Talking</option>
+            <option value="driving">Driving</option>
+            <option value="seeking_help">Needs help</option>
+            <option value="curious_watching">Curious</option>
+            <option value="helping">Helping</option>
+            <option value="working">Working</option>
+            <option value="walking">Walking</option>
+          </select>
+        </div>
+        <div id="cityActivityList"></div>
+      </div>
+      <div class="sec">
+        <div class="eyebrow">Citizens</div>
+        <div id="citizenList"></div>
+      </div>
+      <div class="sec">
+        <div class="eyebrow">Civilian traffic</div>
+        <div id="vehicleList"></div>
+      </div>
     </div>
   </aside>
 
@@ -60,7 +113,10 @@
       <div class="filterrow">
         <select id="feedFilter" aria-label="Filter feed">
           <option value="all">All events</option>
-          <option value="message">Messages</option>
+          <option value="message">Emergency messages</option>
+          <option value="city">City communication</option>
+          <option value="conversation">Citizen conversations</option>
+          <option value="alert">Alerts &amp; warnings</option>
           <option value="task">Tasks</option>
           <option value="decision">Decisions</option>
           <option value="conflict">Conflicts</option>
@@ -70,6 +126,7 @@
           <option value="env">Environment</option>
           <option value="support">Support</option>
           <option value="emergency">Emergencies</option>
+          <option value="citylog">City life log</option>
         </select>
         <span id="feedCount" class="count"></span>
       </div>
@@ -77,12 +134,16 @@
     </div>
   </aside>
 
+  <div id="subtitle" class="subtitle" hidden></div>
+
   <div class="legend" id="legend">
     <span><i style="background:#ff5a36"></i>Firefighter</span>
     <span><i style="background:#3ddc97"></i>Rescue</span>
     <span><i style="background:#e9f2ff"></i>Medical</span>
     <span><i style="background:#ffd166"></i>Coordinator</span>
     <span><i style="background:#ff9900"></i>Blocked road</span>
+    <span><i style="background:#7fe3f0"></i>Citizen / car</span>
+    <span><i style="background:#60dda4"></i>Evacuation zone</span>
   </div>
 
   <div id="bar">
@@ -110,6 +171,8 @@
     <button id="experiments" title="Open experiments and historical results">Experiments…</button>
     <button id="batch" title="Run 5 trials of the current configuration">Run 5 trials</button>
     <button id="export" title="Download the event trace and history">Export</button>
+    <button id="voiceBtn" title="Toggle text-to-speech for real messages">Voice off</button>
+    <input id="voiceVol" type="range" min="0" max="100" value="80" title="Voice volume" aria-label="Voice volume">
     <button id="labels" class="selected" title="Show or hide map labels">Labels</button>
     <button id="follow" title="Follow a fire truck with the camera">Follow truck</button>
     <button id="viewReset" title="Reset the camera">Reset view</button>

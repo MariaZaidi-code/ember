@@ -4,6 +4,7 @@
 // multi-agent organisation, a supply truck, a publish-subscribe message bus with latency,
 // and a central Contract Net allocator run by the Emergency Coordinator agent.
 import { RNG } from './rng.js';
+import { CityLife } from './livingCity.js';
 import {
   NODES, EDGES, ROAD_NAMES, SITES, FACILITIES, ROLE_SPECS, INCIDENT_SPECS,
   AGENT_LIMITS, LOAD_SPECS, facility, workRequired, resourceRequired, unitsRequired, agentDefs, agentName,
@@ -33,6 +34,7 @@ export class Simulation {
       spawnEnd: opts.spawnEnd ?? 65,
       maxTime: opts.maxTime ?? 190,
       repairDelay: opts.repairDelay ?? AGENT_LIMITS.repairDelay,
+      city: opts.city ?? false,
     };
     this.rng = new RNG(this.config.seed);
     // Separate RNG streams: environment sequence stays comparable across experiments,
@@ -100,6 +102,10 @@ export class Simulation {
     this.faultTriggered = false;
     this.elapsed = 0;
 
+    // Optional living-city layer (citizens, civilian traffic, city messages).
+    // Headless experiments leave it off so recorded emergency metrics stay comparable.
+    this.city = this.config.city ? new CityLife(this, { seed: this.config.seed }) : null;
+
     this.logEvent('system', 'ENV', `Simulation created: seed ${this.config.seed}, ${this.config.population} agents, ${this.config.load} workload`);
   }
 
@@ -156,6 +162,12 @@ export class Simulation {
   actorName(id) {
     if (id === 'ENV') return 'City Environment';
     if (id === 'TRUCK-1') return 'Supply Truck';
+    if (id === 'citizens') return 'All citizens';
+    if (this.city) {
+      const c = this.city.citizenById.get(id);
+      if (c) return `${c.name} (${c.id})`;
+      if (this.city.vehicleById.has(id)) return `Vehicle ${id}`;
+    }
     const a = this.agentById(id);
     return a ? a.name : id;
   }
@@ -390,6 +402,7 @@ export class Simulation {
     // hydrant reserves slowly recover
     for (const h of this.hydrants.values()) h.reserve = Math.min(AGENT_LIMITS.hydrantReserve, h.reserve + AGENT_LIMITS.hydrantRecover * dt);
     this.updateIncidents();
+    if (this.city) this.city.step(dt);
     this.maybeSnapshot();
     this.checkEnd();
   }

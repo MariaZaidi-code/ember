@@ -38,6 +38,17 @@ test('EMBER has controls for every required workflow', () => {
   assert.ok(html.includes('id="tabMessages"') && html.includes('id="tabEvents"'), 'message and event tabs');
 });
 
+test('living-city UI has inspectors, city panel, voice and subtitle controls', () => {
+  for (const id of ['tabCommand', 'tabCity', 'cityPanel', 'cityStats', 'cityDistrict', 'cityActivity', 'cityActivityList', 'citizenList', 'vehicleList', 'districtNav', 'voiceBtn', 'voiceVol', 'subtitle']) {
+    assert.ok(html.includes(`id="${id}"`), `city control #${id}`);
+  }
+  for (const val of ['city', 'conversation', 'alert', 'citylog']) assert.ok(html.includes(`value="${val}"`), `feed filter ${val}`);
+  assert.match(main, /scene\.setCity\(sim\.city\)/, 'scene receives the simulation city');
+  assert.match(main, /city: true/, 'live UI enables the living-city layer');
+  assert.match(main, /new VoiceController\(\)/, 'voice controller wired');
+  assert.ok(main.includes('Citizen inspector') && main.includes('Vehicle inspector') && main.includes('Building inspector'), 'all new inspector types exist');
+});
+
 test('controller imports the real simulation engine and experiment runner', () => {
   assert.match(main, /from '\.\.\/sim\/engine\.js'/);
   assert.match(main, /from '\.\.\/sim\/experiments\.js'/);

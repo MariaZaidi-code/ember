@@ -1,53 +1,60 @@
 {
-  "label": "Normal operation (8 agents, normal load)",
+  "label": "Normal operation | 8 agents, normal workload",
   "seed": 101,
   "metrics": {
-    "t": 71.2,
-    "elapsed": 71.2,
-    "created": 19,
-    "completed": 19,
+    "t": 80.7,
+    "elapsed": 80.7,
+    "created": 26,
+    "completed": 26,
     "pending": 0,
     "bidding": 0,
     "active": 0,
+    "activeEmergencies": 0,
     "completionRate": 100,
-    "avgResponseTime": 3.53,
-    "avgCompletionTime": 13.86,
-    "respondedCount": 19,
-    "messagesTotal": 590,
-    "controlMessages": 142,
-    "utilization": 45.8,
+    "avgResponseTime": 2.43,
+    "avgCompletionTime": 12.72,
+    "respondedCount": 26,
+    "responseEffectiveness": 100,
+    "messagesTotal": 736,
+    "controlMessages": 225,
+    "avgCommDelay": 0.24,
+    "utilization": 57.5,
     "utilizationByAgent": {
-      "FF-1": 56.9,
-      "FF-2": 43.5,
-      "FF-3": 76.3,
-      "R-1": 24.6,
-      "R-2": 42.1,
-      "M-1": 77.4,
-      "L-1": 0
+      "FF-1": 68,
+      "FF-2": 78.4,
+      "FF-3": 71,
+      "R-1": 31.4,
+      "R-2": 36.1,
+      "M-1": 53.3,
+      "M-2": 64.6
     },
     "utilizationByRole": {
-      "firefighter": 58.9,
-      "rescue": 33.4,
-      "medical": 77.4,
-      "logistics": 0
+      "firefighter": 72.5,
+      "rescue": 33.7,
+      "medical": 58.9
     },
     "failuresDetected": 0,
+    "recoveries": 0,
     "tasksReassigned": 0,
-    "actionFailures": 4,
+    "failedTasks": 0,
+    "actionFailures": 5,
     "conflictsResolved": 2,
-    "invalidAssignments": 0,
+    "invalidAssignments": 3,
     "replans": 2,
     "escalations": 0,
     "noBidAuctions": 3,
     "abandonedTasks": 0,
     "roadsBlocked": 2,
     "faultInjected": 0,
-    "resupplyRequests": 0,
-    "resupplyDelivered": 0,
-    "outcome": "completed",
+    "resupplyRequests": 1,
+    "resupplyDelivered": 1,
+    "supportRequests": 4,
+    "waterUsed": 421.2,
+    "suppliesUsed": 24,
     "population": 8,
     "load": "normal",
-    "seed": 101
+    "seed": 101,
+    "outcome": "completed"
   },
   "incidents": [
     {
@@ -55,247 +62,338 @@
       "type": "medical",
       "site": "Southeast Offices",
       "severity": 2,
-      "createdAt": 0.8,
-      "assignedAt": 1.8,
-      "completedAt": 10.5,
+      "createdAt": 1.1,
+      "assignedAt": 2.4,
+      "completedAt": 7.3,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 9.7
+      "responseTime": 1.3,
+      "completionTime": 6.2
+    },
+    {
+      "id": "R-1",
+      "type": "rescue",
+      "site": "South School",
+      "severity": 3,
+      "createdAt": 4.3,
+      "assignedAt": 5.5,
+      "completedAt": 15.3,
+      "status": "completed",
+      "awardCount": 2,
+      "responseTime": 1.2,
+      "completionTime": 11
+    },
+    {
+      "id": "F-1",
+      "type": "fire",
+      "site": "Central Plaza",
+      "severity": 3,
+      "createdAt": 6.3,
+      "assignedAt": 7.5,
+      "completedAt": 15,
+      "status": "completed",
+      "awardCount": 2,
+      "responseTime": 1.2,
+      "completionTime": 8.7
     },
     {
       "id": "M-2",
       "type": "medical",
       "site": "West Clinic",
       "severity": 1,
-      "createdAt": 6.2,
-      "assignedAt": 12.2,
-      "completedAt": 21,
+      "createdAt": 9.6,
+      "assignedAt": 10.8,
+      "completedAt": 20.7,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 6,
-      "completionTime": 14.8
-    },
-    {
-      "id": "M-3",
-      "type": "medical",
-      "site": "Central Plaza",
-      "severity": 1,
-      "createdAt": 9.5,
-      "assignedAt": 29.5,
-      "completedAt": 37,
-      "status": "completed",
-      "awardCount": 1,
-      "responseTime": 20,
-      "completionTime": 27.5
-    },
-    {
-      "id": "F-1",
-      "type": "fire",
-      "site": "Southwest Houses",
-      "severity": 1,
-      "createdAt": 10.5,
-      "assignedAt": 11.5,
-      "completedAt": 22.3,
-      "status": "completed",
-      "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 11.8
-    },
-    {
-      "id": "R-1",
-      "type": "rescue",
-      "site": "East Tower",
-      "severity": 2,
-      "createdAt": 11.5,
-      "assignedAt": 12.5,
-      "completedAt": 25.7,
-      "status": "completed",
-      "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 14.2
+      "responseTime": 1.2,
+      "completionTime": 11.1
     },
     {
       "id": "F-2",
       "type": "fire",
-      "site": "Riverside Mall",
-      "severity": 2,
-      "createdAt": 12,
-      "assignedAt": 13,
-      "completedAt": 23.6,
+      "site": "North Market",
+      "severity": 1,
+      "createdAt": 10.6,
+      "assignedAt": 11.8,
+      "completedAt": 20.2,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 11.6
+      "responseTime": 1.2,
+      "completionTime": 9.6
     },
     {
       "id": "F-3",
       "type": "fire",
-      "site": "North Market",
-      "severity": 2,
-      "createdAt": 12,
-      "assignedAt": 15,
-      "completedAt": 24.9,
+      "site": "Riverside Mall",
+      "severity": 1,
+      "createdAt": 12.2,
+      "assignedAt": 16.6,
+      "completedAt": 27.8,
       "status": "completed",
-      "awardCount": 1,
-      "responseTime": 3,
-      "completionTime": 12.9
+      "awardCount": 2,
+      "responseTime": 4.4,
+      "completionTime": 15.6
     },
     {
       "id": "F-4",
       "type": "fire",
-      "site": "South School",
-      "severity": 3,
-      "createdAt": 19.6,
-      "assignedAt": 23.6,
-      "completedAt": 35.4,
+      "site": "Southwest Houses",
+      "severity": 1,
+      "createdAt": 12.3,
+      "assignedAt": 16.6,
+      "completedAt": 30.9,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 4,
-      "completionTime": 15.8
+      "responseTime": 4.3,
+      "completionTime": 18.6
+    },
+    {
+      "id": "M-3",
+      "type": "medical",
+      "site": "South School",
+      "severity": 2,
+      "createdAt": 15.6,
+      "assignedAt": 16.8,
+      "completedAt": 24.3,
+      "status": "completed",
+      "awardCount": 1,
+      "responseTime": 1.2,
+      "completionTime": 8.7
     },
     {
       "id": "F-5",
       "type": "fire",
-      "site": "Southwest Houses",
-      "severity": 1,
-      "createdAt": 28.2,
-      "assignedAt": 29.2,
-      "completedAt": 42.7,
+      "site": "Central Plaza",
+      "severity": 3,
+      "createdAt": 19,
+      "assignedAt": 22.6,
+      "completedAt": 34.1,
+      "status": "completed",
+      "awardCount": 2,
+      "responseTime": 3.6,
+      "completionTime": 15.1
+    },
+    {
+      "id": "M-4",
+      "type": "medical",
+      "site": "Southeast Offices",
+      "severity": 2,
+      "createdAt": 22.6,
+      "assignedAt": 25.9,
+      "completedAt": 39.3,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 14.5
+      "responseTime": 3.3,
+      "completionTime": 16.7
     },
     {
       "id": "F-6",
       "type": "fire",
-      "site": "Riverside Mall",
-      "severity": 3,
-      "createdAt": 29.6,
-      "assignedAt": 30.6,
-      "completedAt": 44.9,
-      "status": "completed",
-      "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 15.3
-    },
-    {
-      "id": "F-7",
-      "type": "fire",
       "site": "North Market",
-      "severity": 3,
-      "createdAt": 38,
-      "assignedAt": 43,
-      "completedAt": 60.3,
+      "severity": 2,
+      "createdAt": 23.8,
+      "assignedAt": 30.1,
+      "completedAt": 47.3,
       "status": "completed",
-      "awardCount": 1,
-      "responseTime": 5,
-      "completionTime": 22.3
+      "awardCount": 2,
+      "responseTime": 6.3,
+      "completionTime": 23.5
     },
     {
       "id": "R-2",
       "type": "rescue",
       "site": "East Tower",
-      "severity": 3,
-      "createdAt": 38,
-      "assignedAt": 39,
-      "completedAt": 48.4,
+      "severity": 1,
+      "createdAt": 24.6,
+      "assignedAt": 25.9,
+      "completedAt": 39.6,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 10.4
+      "responseTime": 1.3,
+      "completionTime": 15
     },
     {
-      "id": "F-8",
-      "type": "fire",
-      "site": "Central Plaza",
-      "severity": 2,
-      "createdAt": 38.1,
-      "assignedAt": 48.1,
-      "completedAt": 60.8,
-      "status": "completed",
-      "awardCount": 1,
-      "responseTime": 10,
-      "completionTime": 22.7
-    },
-    {
-      "id": "M-4",
+      "id": "M-5",
       "type": "medical",
       "site": "West Clinic",
-      "severity": 2,
-      "createdAt": 39.3,
-      "assignedAt": 40.3,
-      "completedAt": 51.6,
+      "severity": 1,
+      "createdAt": 25.7,
+      "assignedAt": 29.3,
+      "completedAt": 39.1,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 12.3
+      "responseTime": 3.6,
+      "completionTime": 13.4
+    },
+    {
+      "id": "F-7",
+      "type": "fire",
+      "site": "Southwest Houses",
+      "severity": 1,
+      "createdAt": 34.1,
+      "assignedAt": 36.4,
+      "completedAt": 48.6,
+      "status": "completed",
+      "awardCount": 1,
+      "responseTime": 2.3,
+      "completionTime": 14.5
     },
     {
       "id": "R-3",
       "type": "rescue",
       "site": "South School",
       "severity": 2,
-      "createdAt": 41.4,
-      "assignedAt": 42.4,
-      "completedAt": 54.5,
+      "createdAt": 38.3,
+      "assignedAt": 39.5,
+      "completedAt": 48.2,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 13.1
+      "responseTime": 1.2,
+      "completionTime": 9.9
     },
     {
-      "id": "M-5",
-      "type": "medical",
-      "site": "Southeast Offices",
-      "severity": 2,
-      "createdAt": 53.8,
-      "assignedAt": 60.8,
-      "completedAt": 65.2,
+      "id": "F-8",
+      "type": "fire",
+      "site": "Riverside Mall",
+      "severity": 1,
+      "createdAt": 38.3,
+      "assignedAt": 44.5,
+      "completedAt": 52.7,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 7,
-      "completionTime": 11.4
+      "responseTime": 6.2,
+      "completionTime": 14.4
+    },
+    {
+      "id": "M-6",
+      "type": "medical",
+      "site": "Riverside Mall",
+      "severity": 2,
+      "createdAt": 38.4,
+      "assignedAt": 40.6,
+      "completedAt": 49.3,
+      "status": "completed",
+      "awardCount": 1,
+      "responseTime": 2.2,
+      "completionTime": 10.9
+    },
+    {
+      "id": "F-9",
+      "type": "fire",
+      "site": "Central Plaza",
+      "severity": 2,
+      "createdAt": 46.9,
+      "assignedAt": 54.1,
+      "completedAt": 64.6,
+      "status": "completed",
+      "awardCount": 1,
+      "responseTime": 7.2,
+      "completionTime": 17.7
+    },
+    {
+      "id": "M-7",
+      "type": "medical",
+      "site": "South School",
+      "severity": 2,
+      "createdAt": 48.5,
+      "assignedAt": 49.7,
+      "completedAt": 56.8,
+      "status": "completed",
+      "awardCount": 1,
+      "responseTime": 1.2,
+      "completionTime": 8.3
     },
     {
       "id": "R-4",
       "type": "rescue",
       "site": "East Tower",
       "severity": 2,
-      "createdAt": 56.7,
-      "assignedAt": 57.7,
-      "completedAt": 65.1,
+      "createdAt": 52.1,
+      "assignedAt": 53.4,
+      "completedAt": 61.1,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 8.4
+      "responseTime": 1.3,
+      "completionTime": 9
     },
     {
-      "id": "F-9",
+      "id": "F-10",
       "type": "fire",
-      "site": "North Market",
+      "site": "Riverside Mall",
       "severity": 2,
-      "createdAt": 61.6,
-      "assignedAt": 62.6,
-      "completedAt": 69.8,
+      "createdAt": 53.9,
+      "assignedAt": 55.1,
+      "completedAt": 70.4,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 8.2
+      "responseTime": 1.2,
+      "completionTime": 16.5
+    },
+    {
+      "id": "F-11",
+      "type": "fire",
+      "site": "North Market",
+      "severity": 3,
+      "createdAt": 60.1,
+      "assignedAt": 61.4,
+      "completedAt": 79.5,
+      "status": "completed",
+      "awardCount": 2,
+      "responseTime": 1.3,
+      "completionTime": 19.4
+    },
+    {
+      "id": "M-8",
+      "type": "medical",
+      "site": "Southeast Offices",
+      "severity": 2,
+      "createdAt": 61.4,
+      "assignedAt": 62.6,
+      "completedAt": 67.2,
+      "status": "completed",
+      "awardCount": 1,
+      "responseTime": 1.2,
+      "completionTime": 5.8
+    },
+    {
+      "id": "M-9",
+      "type": "medical",
+      "site": "East Tower",
+      "severity": 2,
+      "createdAt": 61.4,
+      "assignedAt": 62.6,
+      "completedAt": 75.9,
+      "status": "completed",
+      "awardCount": 2,
+      "responseTime": 1.2,
+      "completionTime": 14.5
     },
     {
       "id": "R-5",
       "type": "rescue",
       "site": "South School",
-      "severity": 1,
-      "createdAt": 64.8,
-      "assignedAt": 65.8,
-      "completedAt": 71.2,
+      "severity": 2,
+      "createdAt": 63.6,
+      "assignedAt": 64.9,
+      "completedAt": 72.5,
       "status": "completed",
       "awardCount": 1,
-      "responseTime": 1,
-      "completionTime": 6.4
+      "responseTime": 1.3,
+      "completionTime": 8.9
+    },
+    {
+      "id": "M-10",
+      "type": "medical",
+      "site": "South School",
+      "severity": 2,
+      "createdAt": 72.7,
+      "assignedAt": 73.9,
+      "completedAt": 80.4,
+      "status": "completed",
+      "awardCount": 1,
+      "responseTime": 1.2,
+      "completionTime": 7.7
     }
   ],
   "log": [
@@ -304,7 +402,7 @@
       "t": 0,
       "kind": "system",
       "actor": "ENV",
-      "text": "Simulation created: seed=101, agents=8, load=normal"
+      "text": "Simulation created: seed 101, 8 agents, normal workload"
     },
     {
       "seq": 2,
@@ -318,2471 +416,3794 @@
       "t": 0.2,
       "kind": "message",
       "actor": "ENV",
-      "text": "→ all [road.blocked] {\"edge\":\"n1|n2\",\"road\":\"East Blvd\",\"from\":\"n1\",\"to\":\"n2\"}"
+      "text": "→ All units: Road blocked: East Blvd. Units must recalculate their routes"
     },
     {
       "seq": 4,
       "t": 0.8,
       "kind": "message",
       "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"M-1\",\"type\":\"medical\",\"site\":\"Southeast Offices\",\"severity\":2,\"priority\":20}"
+      "text": "→ Emergency Coordinator: New casualty reported at Southeast Offices (M-1), severity 2"
     },
     {
       "seq": 5,
-      "t": 0.8,
+      "t": 1.1,
       "kind": "event",
       "actor": "C-1",
-      "text": "New Casualty at Southeast Offices [M-1] severity 2"
+      "text": "New casualty at Southeast Offices [M-1], severity 2"
     },
     {
       "seq": 6,
-      "t": 0.8,
+      "t": 1.1,
       "kind": "message",
       "actor": "C-1",
-      "text": "→ M-1 [cfp] {\"incidentId\":\"M-1\",\"type\":\"medical\",\"site\":\"Southeast Offices\",\"priority\":20,\"workRemaining\":32,\"pos\":{\"x\":82,\"z\":86.5}}"
+      "text": "→ Medical Alpha: Task announcement for M-1: casualty at Southeast Offices, priority 20"
     },
     {
       "seq": 7,
-      "t": 0.8,
-      "kind": "decision",
+      "t": 1.1,
+      "kind": "message",
       "actor": "C-1",
-      "text": "CFP M-1 priority 20.0 → M-1"
+      "text": "→ Medical Beta: Task announcement for M-1: casualty at Southeast Offices, priority 20"
     },
     {
       "seq": 8,
-      "t": 0.8,
-      "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"M-1\",\"utility\":19.9,\"eta\":3.1}"
+      "t": 1.1,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals M-1 (priority 20.0) → Medical Alpha, Medical Beta"
     },
     {
       "seq": 9,
-      "t": 0.8,
-      "kind": "decision",
+      "t": 1.3,
+      "kind": "message",
       "actor": "M-1",
-      "text": "Bid on M-1 with utility 19.9"
+      "text": "→ Emergency Coordinator: Bid for M-1: utility 28.8, arrival in 0.8 s"
     },
     {
       "seq": 10,
-      "t": 1.8,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ M-1 [award] {\"incidentId\":\"M-1\",\"utility\":19.9}"
+      "t": 1.3,
+      "kind": "decision",
+      "actor": "M-1",
+      "text": "Bid on M-1 with utility 28.8 — moderate priority 20, close, supplies available"
     },
     {
       "seq": 11,
-      "t": 1.8,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award M-1 (medical, priority 20.4) to M-1; bids: M-1:19.9"
+      "t": 1.5,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Bid for M-1: utility 29.6, arrival in 0.7 s"
     },
     {
       "seq": 12,
-      "t": 1.8,
-      "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"M-1\"}"
+      "t": 1.5,
+      "kind": "decision",
+      "actor": "M-2",
+      "text": "Bid on M-1 with utility 29.6 — moderate priority 20, close, supplies available"
     },
     {
       "seq": 13,
-      "t": 1.8,
-      "kind": "task",
-      "actor": "M-1",
-      "text": "Accept M-1 (medical at Southeast Offices); en route"
+      "t": 2.4,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Assignment decision: M-1 awarded (winning utility 29.6)"
     },
     {
       "seq": 14,
-      "t": 6.2,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"M-2\",\"type\":\"medical\",\"site\":\"West Clinic\",\"severity\":1,\"priority\":10}"
+      "t": 2.4,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award M-1 (priority 20.6) to Medical Beta; bids: Medical Beta 29.6, Medical Alpha 28.8"
     },
     {
       "seq": 15,
-      "t": 6.2,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Casualty at West Clinic [M-2] severity 1"
+      "t": 2.7,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Accepted assignment M-1"
     },
     {
       "seq": 16,
-      "t": 6.2,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "M-2 pending: no idle Casualty unit available"
+      "t": 2.7,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Accepted M-1 (medical at Southeast Offices); en route"
     },
     {
       "seq": 17,
-      "t": 6.5,
+      "t": 3.3,
       "kind": "task",
-      "actor": "M-1",
+      "actor": "M-2",
       "text": "Arrived on scene at Southeast Offices; started work on M-1"
     },
     {
       "seq": 18,
-      "t": 9.5,
+      "t": 4,
       "kind": "message",
       "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"M-3\",\"type\":\"medical\",\"site\":\"Central Plaza\",\"severity\":1,\"priority\":10}"
+      "text": "→ Emergency Coordinator: New collapse / trapped reported at South School (R-1), severity 3"
     },
     {
       "seq": 19,
-      "t": 9.5,
+      "t": 4.3,
       "kind": "event",
       "actor": "C-1",
-      "text": "New Casualty at Central Plaza [M-3] severity 1"
+      "text": "New collapse / trapped at South School [R-1], severity 3"
     },
     {
       "seq": 20,
-      "t": 9.5,
-      "kind": "decision",
+      "t": 4.3,
+      "kind": "message",
       "actor": "C-1",
-      "text": "M-3 pending: no idle Casualty unit available"
+      "text": "→ Rescue Alpha: Task announcement for R-1: collapse / trapped at South School, priority 30"
     },
     {
       "seq": 21,
-      "t": 10.5,
+      "t": 4.3,
       "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"F-1\",\"type\":\"fire\",\"site\":\"Southwest Houses\",\"severity\":1,\"priority\":10}"
+      "actor": "C-1",
+      "text": "→ Rescue Beta: Task announcement for R-1: collapse / trapped at South School, priority 30"
     },
     {
       "seq": 22,
-      "t": 10.5,
-      "kind": "event",
+      "t": 4.3,
+      "kind": "decision",
       "actor": "C-1",
-      "text": "New Fire at Southwest Houses [F-1] severity 1"
+      "text": "Call for proposals R-1 (priority 30.0) → Rescue Alpha, Rescue Beta"
     },
     {
       "seq": 23,
-      "t": 10.5,
+      "t": 4.5,
       "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-1 [cfp] {\"incidentId\":\"F-1\",\"type\":\"fire\",\"site\":\"Southwest Houses\",\"priority\":10,\"workRemaining\":60,\"pos\":{\"x\":16,\"z\":86.5}}"
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Bid for R-1: utility 38.4, arrival in 3.1 s"
     },
     {
       "seq": 24,
-      "t": 10.5,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-2 [cfp] {\"incidentId\":\"F-1\",\"type\":\"fire\",\"site\":\"Southwest Houses\",\"priority\":10,\"workRemaining\":60,\"pos\":{\"x\":16,\"z\":86.5}}"
+      "t": 4.5,
+      "kind": "decision",
+      "actor": "R-2",
+      "text": "Bid on R-1 with utility 38.4 — high priority 30, far (44 m), rescue kit ready"
     },
     {
       "seq": 25,
-      "t": 10.5,
+      "t": 4.6,
       "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-3 [cfp] {\"incidentId\":\"F-1\",\"type\":\"fire\",\"site\":\"Southwest Houses\",\"priority\":10,\"workRemaining\":60,\"pos\":{\"x\":16,\"z\":86.5}}"
+      "actor": "R-1",
+      "text": "→ Emergency Coordinator: Bid for R-1: utility 39.1, arrival in 2.9 s"
     },
     {
       "seq": 26,
-      "t": 10.5,
+      "t": 4.6,
       "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP F-1 priority 10.0 → FF-1, FF-2, FF-3"
+      "actor": "R-1",
+      "text": "Bid on R-1 with utility 39.1 — high priority 30, far (41 m), rescue kit ready"
     },
     {
       "seq": 27,
-      "t": 10.5,
+      "t": 5.5,
       "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-1\",\"utility\":2.1,\"eta\":4}"
+      "actor": "C-1",
+      "text": "→ Rescue Alpha: Assignment decision: R-1 awarded (winning utility 39.1)"
     },
     {
       "seq": 28,
-      "t": 10.5,
+      "t": 5.5,
       "kind": "decision",
-      "actor": "FF-1",
-      "text": "Bid on F-1 with utility 2.1"
+      "actor": "C-1",
+      "text": "Award R-1 (priority 30.6) to Rescue Alpha; bids: Rescue Alpha 39.1, Rescue Beta 38.4"
     },
     {
       "seq": 29,
-      "t": 10.5,
+      "t": 5.5,
       "kind": "message",
-      "actor": "FF-2",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-1\",\"utility\":2.9,\"eta\":3.7}"
+      "actor": "C-1",
+      "text": "→ Rescue Beta: Request for a support unit on R-1: collapse / trapped at South School, priority 30.6 (1 unit already working)"
     },
     {
       "seq": 30,
-      "t": 10.5,
+      "t": 5.5,
       "kind": "decision",
-      "actor": "FF-2",
-      "text": "Bid on F-1 with utility 2.9"
+      "actor": "C-1",
+      "text": "Support request R-1 (priority 30.6) → Rescue Beta"
     },
     {
       "seq": 31,
-      "t": 10.5,
+      "t": 5.8,
       "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-1\",\"utility\":3.7,\"eta\":3.5}"
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Bid for R-1: utility 39.5, arrival in 3.1 s"
     },
     {
       "seq": 32,
-      "t": 10.5,
+      "t": 5.8,
       "kind": "decision",
-      "actor": "FF-3",
-      "text": "Bid on F-1 with utility 3.7"
+      "actor": "R-2",
+      "text": "Bid on R-1 with utility 39.5 — high priority 31, far (44 m), rescue kit ready"
     },
     {
       "seq": 33,
-      "t": 10.5,
+      "t": 5.9,
       "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"M-1\"}"
+      "actor": "R-1",
+      "text": "→ Emergency Coordinator: Accepted assignment R-1"
     },
     {
       "seq": 34,
-      "t": 10.5,
+      "t": 5.9,
       "kind": "task",
-      "actor": "M-1",
-      "text": "Completed M-1 at Southeast Offices"
+      "actor": "R-1",
+      "text": "Accepted R-1 (rescue at South School); en route"
     },
     {
       "seq": 35,
-      "t": 10.6,
-      "kind": "task",
-      "actor": "C-1",
-      "text": "M-1 confirmed complete by M-1"
+      "t": 6,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New fire reported at Central Plaza (F-1), severity 3"
     },
     {
       "seq": 36,
-      "t": 11.2,
-      "kind": "message",
+      "t": 6.3,
+      "kind": "event",
       "actor": "C-1",
-      "text": "→ M-1 [cfp] {\"incidentId\":\"M-2\",\"type\":\"medical\",\"site\":\"West Clinic\",\"priority\":12.5,\"workRemaining\":22,\"pos\":{\"x\":18.5,\"z\":48.5}}"
+      "text": "New fire at Central Plaza [F-1], severity 3"
     },
     {
       "seq": 37,
-      "t": 11.2,
-      "kind": "decision",
+      "t": 6.3,
+      "kind": "message",
       "actor": "C-1",
-      "text": "CFP M-2 priority 12.4 → M-1"
+      "text": "→ Firefighter Alpha: Task announcement for F-1: fire at Central Plaza, priority 30"
     },
     {
       "seq": 38,
-      "t": 11.2,
+      "t": 6.3,
       "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"M-2\",\"utility\":3.6,\"eta\":4.1}"
+      "actor": "C-1",
+      "text": "→ Firefighter Beta: Task announcement for F-1: fire at Central Plaza, priority 30"
     },
     {
       "seq": 39,
-      "t": 11.2,
-      "kind": "decision",
-      "actor": "M-1",
-      "text": "Bid on M-2 with utility 3.6"
+      "t": 6.3,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Task announcement for F-1: fire at Central Plaza, priority 30"
     },
     {
       "seq": 40,
-      "t": 11.5,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"R-1\",\"type\":\"rescue\",\"site\":\"East Tower\",\"severity\":2,\"priority\":20}"
+      "t": 6.3,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-1 (priority 30.0) → Firefighter Alpha, Firefighter Beta, Firefighter Gamma"
     },
     {
       "seq": 41,
-      "t": 11.5,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Collapse / Trapped at East Tower [R-1] severity 2"
+      "t": 6.5,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Bid for F-1: utility 43.2, arrival in 1.4 s"
     },
     {
       "seq": 42,
-      "t": 11.5,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-3 [award] {\"incidentId\":\"F-1\",\"utility\":3.7}"
+      "t": 6.5,
+      "kind": "decision",
+      "actor": "FF-2",
+      "text": "Bid on F-1 with utility 43.2 — high priority 30, close, enough water"
     },
     {
       "seq": 43,
-      "t": 11.5,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award F-1 (fire, priority 10.4) to FF-3; bids: FF-3:3.7, FF-2:2.9, FF-1:2.1"
+      "t": 6.6,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Bid for F-1: utility 43.2, arrival in 1.4 s"
     },
     {
       "seq": 44,
-      "t": 11.5,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ R-1 [cfp] {\"incidentId\":\"R-1\",\"type\":\"rescue\",\"site\":\"East Tower\",\"priority\":20,\"workRemaining\":64,\"pos\":{\"x\":84,\"z\":16.5}}"
+      "t": 6.6,
+      "kind": "decision",
+      "actor": "FF-1",
+      "text": "Bid on F-1 with utility 43.2 — high priority 30, close, enough water"
     },
     {
       "seq": 45,
-      "t": 11.5,
+      "t": 6.7,
       "kind": "message",
       "actor": "C-1",
-      "text": "→ R-2 [cfp] {\"incidentId\":\"R-1\",\"type\":\"rescue\",\"site\":\"East Tower\",\"priority\":20,\"workRemaining\":64,\"pos\":{\"x\":84,\"z\":16.5}}"
+      "text": "→ Rescue Beta: Assignment decision: R-1 awarded (winning utility 39.5)"
     },
     {
       "seq": 46,
-      "t": 11.5,
+      "t": 6.7,
       "kind": "decision",
       "actor": "C-1",
-      "text": "CFP R-1 priority 20.0 → R-1, R-2"
+      "text": "Award R-1 (priority 31.1) to Rescue Beta; bids: Rescue Beta 39.5"
     },
     {
       "seq": 47,
-      "t": 11.5,
+      "t": 6.7,
       "kind": "message",
-      "actor": "C-1",
-      "text": "→ M-1 [cfp] {\"incidentId\":\"M-3\",\"type\":\"medical\",\"site\":\"Central Plaza\",\"priority\":11,\"workRemaining\":22,\"pos\":{\"x\":39.5,\"z\":41}}"
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Bid for F-1: utility 44.5, arrival in 1.1 s"
     },
     {
       "seq": 48,
-      "t": 11.5,
+      "t": 6.7,
       "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP M-3 priority 10.9 → M-1"
+      "actor": "FF-3",
+      "text": "Bid on F-1 with utility 44.5 — high priority 30, close, enough water"
     },
     {
       "seq": 49,
-      "t": 11.5,
+      "t": 7.1,
       "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"F-1\"}"
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Accepted assignment R-1"
     },
     {
       "seq": 50,
-      "t": 11.5,
+      "t": 7.1,
       "kind": "task",
-      "actor": "FF-3",
-      "text": "Accept F-1 (fire at Southwest Houses); en route"
+      "actor": "R-2",
+      "text": "Accepted R-1 (rescue at South School); en route"
     },
     {
       "seq": 51,
-      "t": 11.5,
+      "t": 7.3,
       "kind": "message",
-      "actor": "R-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"R-1\",\"utility\":22.6,\"eta\":3.1}"
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Task M-1 completed"
     },
     {
       "seq": 52,
-      "t": 11.5,
-      "kind": "decision",
-      "actor": "R-1",
-      "text": "Bid on R-1 with utility 22.6"
+      "t": 7.3,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Completed M-1 at Southeast Offices"
     },
     {
       "seq": 53,
-      "t": 11.5,
-      "kind": "message",
-      "actor": "R-2",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"R-1\",\"utility\":23,\"eta\":2.9}"
+      "t": 7.5,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "M-1 confirmed complete by Medical Beta; shared situation updated"
     },
     {
       "seq": 54,
-      "t": 11.5,
-      "kind": "decision",
-      "actor": "R-2",
-      "text": "Bid on R-1 with utility 23.0"
+      "t": 7.5,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Assignment decision: F-1 awarded (winning utility 44.5)"
     },
     {
       "seq": 55,
-      "t": 11.5,
-      "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"M-3\",\"utility\":3.8,\"eta\":3.5}"
+      "t": 7.5,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-1 (priority 30.6) to Firefighter Gamma; bids: Firefighter Gamma 44.5, Firefighter Alpha 43.2, Firefighter Beta 43.2"
     },
     {
       "seq": 56,
-      "t": 11.5,
-      "kind": "decision",
-      "actor": "M-1",
-      "text": "Bid on M-3 with utility 3.8"
+      "t": 7.5,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Alpha: Request for a support unit on F-1: fire at Central Plaza, priority 30.6 (1 unit already working)"
     },
     {
       "seq": 57,
+      "t": 7.5,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Beta: Request for a support unit on F-1: fire at Central Plaza, priority 30.6 (1 unit already working)"
+    },
+    {
+      "seq": 58,
+      "t": 7.5,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Support request F-1 (priority 30.6) → Firefighter Alpha, Firefighter Beta"
+    },
+    {
+      "seq": 59,
+      "t": 7.7,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Bid for F-1: utility 44.2, arrival in 1.4 s"
+    },
+    {
+      "seq": 60,
+      "t": 7.7,
+      "kind": "decision",
+      "actor": "FF-2",
+      "text": "Bid on F-1 with utility 44.2 — high priority 31, close, enough water"
+    },
+    {
+      "seq": 61,
+      "t": 7.8,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Bid for F-1: utility 44.1, arrival in 1.4 s"
+    },
+    {
+      "seq": 62,
+      "t": 7.8,
+      "kind": "decision",
+      "actor": "FF-1",
+      "text": "Bid on F-1 with utility 44.1 — high priority 31, close, enough water"
+    },
+    {
+      "seq": 63,
+      "t": 7.8,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Accepted assignment F-1"
+    },
+    {
+      "seq": 64,
+      "t": 7.8,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Accepted F-1 (fire at Central Plaza); en route"
+    },
+    {
+      "seq": 65,
+      "t": 8.8,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Beta: Assignment decision: F-1 awarded (winning utility 44.2)"
+    },
+    {
+      "seq": 66,
+      "t": 8.8,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-1 (priority 31.2) to Firefighter Beta; bids: Firefighter Beta 44.2, Firefighter Alpha 44.1"
+    },
+    {
+      "seq": 67,
+      "t": 8.8,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Arrived on scene at Central Plaza; started work on F-1"
+    },
+    {
+      "seq": 68,
+      "t": 9.1,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Accepted assignment F-1"
+    },
+    {
+      "seq": 69,
+      "t": 9.1,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Accepted F-1 (fire at Central Plaza); en route"
+    },
+    {
+      "seq": 70,
+      "t": 9.3,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New casualty reported at West Clinic (M-2), severity 1"
+    },
+    {
+      "seq": 71,
+      "t": 9.6,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New casualty at West Clinic [M-2], severity 1"
+    },
+    {
+      "seq": 72,
+      "t": 9.6,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Alpha: Task announcement for M-2: casualty at West Clinic, priority 10"
+    },
+    {
+      "seq": 73,
+      "t": 9.6,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Task announcement for M-2: casualty at West Clinic, priority 10"
+    },
+    {
+      "seq": 74,
+      "t": 9.6,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals M-2 (priority 10.0) → Medical Alpha, Medical Beta"
+    },
+    {
+      "seq": 75,
+      "t": 9.9,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Bid for M-2: utility -2.4, arrival in 4.7 s"
+    },
+    {
+      "seq": 76,
+      "t": 9.9,
+      "kind": "decision",
+      "actor": "M-1",
+      "text": "Bid on M-2 with utility -2.4 — moderate priority 10, far (84 m), supplies available"
+    },
+    {
+      "seq": 77,
+      "t": 10,
+      "kind": "task",
+      "actor": "R-1",
+      "text": "Arrived on scene at South School; started work on R-1"
+    },
+    {
+      "seq": 78,
+      "t": 10,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Bid for M-2: utility 0, arrival in 4.1 s"
+    },
+    {
+      "seq": 79,
+      "t": 10,
+      "kind": "decision",
+      "actor": "M-2",
+      "text": "Bid on M-2 with utility -0.0 — moderate priority 10, far (74 m), supplies available"
+    },
+    {
+      "seq": 80,
+      "t": 10.3,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New fire reported at North Market (F-2), severity 1"
+    },
+    {
+      "seq": 81,
+      "t": 10.4,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Arrived on scene at Central Plaza; started work on F-1"
+    },
+    {
+      "seq": 82,
+      "t": 10.6,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New fire at North Market [F-2], severity 1"
+    },
+    {
+      "seq": 83,
+      "t": 10.6,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Alpha: Task announcement for F-2: fire at North Market, priority 10"
+    },
+    {
+      "seq": 84,
+      "t": 10.6,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-2 (priority 10.0) → Firefighter Alpha"
+    },
+    {
+      "seq": 85,
+      "t": 10.8,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Assignment decision: M-2 awarded (winning utility 0)"
+    },
+    {
+      "seq": 86,
+      "t": 10.8,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award M-2 (priority 10.6) to Medical Beta; bids: Medical Beta 0.0, Medical Alpha -2.4"
+    },
+    {
+      "seq": 87,
+      "t": 10.8,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Bid for F-2: utility 8, arrival in 2.3 s"
+    },
+    {
+      "seq": 88,
+      "t": 10.8,
+      "kind": "decision",
+      "actor": "FF-1",
+      "text": "Bid on F-2 with utility 8.0 — moderate priority 10, far (37 m), enough water"
+    },
+    {
+      "seq": 89,
+      "t": 11,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Accepted assignment M-2"
+    },
+    {
+      "seq": 90,
+      "t": 11,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Accepted M-2 (medical at West Clinic); en route"
+    },
+    {
+      "seq": 91,
+      "t": 11.4,
+      "kind": "task",
+      "actor": "R-2",
+      "text": "Arrived on scene at South School; started work on R-1"
+    },
+    {
+      "seq": 92,
+      "t": 11.8,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Alpha: Assignment decision: F-2 awarded (winning utility 8)"
+    },
+    {
+      "seq": 93,
+      "t": 11.8,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-2 (priority 10.6) to Firefighter Alpha; bids: Firefighter Alpha 8.0"
+    },
+    {
+      "seq": 94,
       "t": 12,
       "kind": "env",
       "actor": "ENV",
       "text": "Simultaneous emergencies reported: fire + fire"
     },
     {
-      "seq": 58,
-      "t": 12,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"F-2\",\"type\":\"fire\",\"site\":\"Riverside Mall\",\"severity\":2,\"priority\":20}"
-    },
-    {
-      "seq": 59,
-      "t": 12,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"F-3\",\"type\":\"fire\",\"site\":\"North Market\",\"severity\":2,\"priority\":20}"
-    },
-    {
-      "seq": 60,
-      "t": 12,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Fire at Riverside Mall [F-2] severity 2"
-    },
-    {
-      "seq": 61,
-      "t": 12,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Fire at North Market [F-3] severity 2"
-    },
-    {
-      "seq": 62,
-      "t": 12,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-1 [cfp] {\"incidentId\":\"F-2\",\"type\":\"fire\",\"site\":\"Riverside Mall\",\"priority\":20,\"workRemaining\":85,\"pos\":{\"x\":84.5,\"z\":57}}"
-    },
-    {
-      "seq": 63,
-      "t": 12,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-2 [cfp] {\"incidentId\":\"F-2\",\"type\":\"fire\",\"site\":\"Riverside Mall\",\"priority\":20,\"workRemaining\":85,\"pos\":{\"x\":84.5,\"z\":57}}"
-    },
-    {
-      "seq": 64,
-      "t": 12,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP F-2 priority 20.0 → FF-1, FF-2"
-    },
-    {
-      "seq": 65,
-      "t": 12,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-1 [cfp] {\"incidentId\":\"F-3\",\"type\":\"fire\",\"site\":\"North Market\",\"priority\":20,\"workRemaining\":85,\"pos\":{\"x\":48.5,\"z\":17}}"
-    },
-    {
-      "seq": 66,
-      "t": 12,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-2 [cfp] {\"incidentId\":\"F-3\",\"type\":\"fire\",\"site\":\"North Market\",\"priority\":20,\"workRemaining\":85,\"pos\":{\"x\":48.5,\"z\":17}}"
-    },
-    {
-      "seq": 67,
-      "t": 12,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP F-3 priority 20.0 → FF-1, FF-2"
-    },
-    {
-      "seq": 68,
-      "t": 12,
-      "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-2\",\"utility\":26.2,\"eta\":1.7}"
-    },
-    {
-      "seq": 69,
-      "t": 12,
-      "kind": "decision",
-      "actor": "FF-1",
-      "text": "Bid on F-2 with utility 26.2"
-    },
-    {
-      "seq": 70,
-      "t": 12,
-      "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [refuse] {\"incidentId\":\"F-3\",\"reason\":\"committed to higher-utility F-2\"}"
-    },
-    {
-      "seq": 71,
-      "t": 12,
-      "kind": "conflict",
-      "actor": "FF-1",
-      "text": "Declined F-3: committed to F-2 (utility conflict resolved)"
-    },
-    {
-      "seq": 72,
-      "t": 12,
-      "kind": "message",
-      "actor": "FF-2",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-2\",\"utility\":26.2,\"eta\":1.6}"
-    },
-    {
-      "seq": 73,
-      "t": 12,
-      "kind": "decision",
-      "actor": "FF-2",
-      "text": "Bid on F-2 with utility 26.2"
-    },
-    {
-      "seq": 74,
-      "t": 12,
-      "kind": "message",
-      "actor": "FF-2",
-      "text": "→ C-1 [refuse] {\"incidentId\":\"F-3\",\"reason\":\"committed to higher-utility F-2\"}"
-    },
-    {
-      "seq": 75,
-      "t": 12,
-      "kind": "conflict",
-      "actor": "FF-2",
-      "text": "Declined F-3: committed to F-2 (utility conflict resolved)"
-    },
-    {
-      "seq": 76,
-      "t": 12.1,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Refusal noted for F-3: committed to higher-utility F-2"
-    },
-    {
-      "seq": 77,
-      "t": 12.1,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Refusal noted for F-3: committed to higher-utility F-2"
-    },
-    {
-      "seq": 78,
-      "t": 12.2,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ M-1 [award] {\"incidentId\":\"M-2\",\"utility\":3.6}"
-    },
-    {
-      "seq": 79,
-      "t": 12.2,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award M-2 (medical, priority 12.9) to M-1; bids: M-1:3.6"
-    },
-    {
-      "seq": 80,
-      "t": 12.2,
-      "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"M-2\"}"
-    },
-    {
-      "seq": 81,
-      "t": 12.2,
-      "kind": "task",
-      "actor": "M-1",
-      "text": "Accept M-2 (medical at West Clinic); en route"
-    },
-    {
-      "seq": 82,
-      "t": 12.5,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ R-2 [award] {\"incidentId\":\"R-1\",\"utility\":23}"
-    },
-    {
-      "seq": 83,
-      "t": 12.5,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award R-1 (rescue, priority 20.4) to R-2; bids: R-2:23.0, R-1:22.6"
-    },
-    {
-      "seq": 84,
-      "t": 12.5,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "No valid proposals for M-3; will retry announcement"
-    },
-    {
-      "seq": 85,
-      "t": 12.5,
-      "kind": "message",
-      "actor": "R-2",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"R-1\"}"
-    },
-    {
-      "seq": 86,
-      "t": 12.5,
-      "kind": "task",
-      "actor": "R-2",
-      "text": "Accept R-1 (rescue at East Tower); en route"
-    },
-    {
-      "seq": 87,
-      "t": 13,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-1 [award] {\"incidentId\":\"F-2\",\"utility\":26.2}"
-    },
-    {
-      "seq": 88,
-      "t": 13,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award F-2 (fire, priority 20.4) to FF-1; bids: FF-1:26.2, FF-2:26.2"
-    },
-    {
-      "seq": 89,
-      "t": 13,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "No valid proposals for F-3; will retry announcement"
-    },
-    {
-      "seq": 90,
-      "t": 13,
-      "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"F-2\"}"
-    },
-    {
-      "seq": 91,
-      "t": 13,
-      "kind": "task",
-      "actor": "FF-1",
-      "text": "Accept F-2 (fire at Riverside Mall); en route"
-    },
-    {
-      "seq": 92,
-      "t": 14,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-2 [cfp] {\"incidentId\":\"F-3\",\"type\":\"fire\",\"site\":\"North Market\",\"priority\":21,\"workRemaining\":85,\"pos\":{\"x\":48.5,\"z\":17}}"
-    },
-    {
-      "seq": 93,
-      "t": 14,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP F-3 priority 20.9 → FF-2"
-    },
-    {
-      "seq": 94,
-      "t": 14,
-      "kind": "message",
-      "actor": "FF-2",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-3\",\"utility\":26.5,\"eta\":2}"
-    },
-    {
       "seq": 95,
-      "t": 14,
-      "kind": "decision",
-      "actor": "FF-2",
-      "text": "Bid on F-3 with utility 26.5"
+      "t": 12,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New fire reported at Riverside Mall (F-3), severity 1"
     },
     {
       "seq": 96,
-      "t": 14.5,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "M-3 pending: no idle Casualty unit available"
+      "t": 12,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New fire reported at Southwest Houses (F-4), severity 1"
     },
     {
       "seq": 97,
-      "t": 15,
-      "kind": "message",
+      "t": 12.2,
+      "kind": "event",
       "actor": "C-1",
-      "text": "→ FF-2 [award] {\"incidentId\":\"F-3\",\"utility\":26.5}"
+      "text": "New fire at Riverside Mall [F-3], severity 1"
     },
     {
       "seq": 98,
-      "t": 15,
-      "kind": "decision",
+      "t": 12.2,
+      "kind": "message",
       "actor": "C-1",
-      "text": "Award F-3 (fire, priority 21.4) to FF-2; bids: FF-2:26.5"
+      "text": "→ Firefighter Alpha: Task announcement for F-3: fire at Riverside Mall, priority 10"
     },
     {
       "seq": 99,
-      "t": 15,
-      "kind": "message",
-      "actor": "FF-2",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"F-3\"}"
+      "t": 12.2,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-3 (priority 10.0) → Firefighter Alpha"
     },
     {
       "seq": 100,
-      "t": 15,
-      "kind": "task",
-      "actor": "FF-2",
-      "text": "Accept F-3 (fire at North Market); en route"
+      "t": 12.2,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Accepted assignment F-2"
     },
     {
       "seq": 101,
-      "t": 15.3,
+      "t": 12.2,
       "kind": "task",
       "actor": "FF-1",
-      "text": "Arrived on scene at Riverside Mall; started work on F-2"
+      "text": "Accepted F-2 (fire at North Market); en route"
     },
     {
       "seq": 102,
-      "t": 17.3,
-      "kind": "task",
-      "actor": "FF-3",
-      "text": "Arrived on scene at Southwest Houses; started work on F-1"
+      "t": 12.3,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New fire at Southwest Houses [F-4], severity 1"
     },
     {
       "seq": 103,
-      "t": 17.8,
-      "kind": "task",
-      "actor": "FF-2",
-      "text": "Arrived on scene at North Market; started work on F-3"
+      "t": 12.3,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "F-4 waiting: no idle fire unit available"
     },
     {
       "seq": 104,
-      "t": 18,
-      "kind": "env",
-      "actor": "ENV",
-      "text": "Road blocked: Central St (n3–n4)"
+      "t": 12.5,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Declined F-3: agent busy"
     },
     {
       "seq": 105,
-      "t": 18,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ all [road.blocked] {\"edge\":\"n3|n4\",\"road\":\"Central St\",\"from\":\"n3\",\"to\":\"n4\"}"
+      "t": 12.5,
+      "kind": "decision",
+      "actor": "FF-1",
+      "text": "Declined F-3: agent busy"
     },
     {
       "seq": 106,
-      "t": 18,
-      "kind": "adaptation",
-      "actor": "R-2",
-      "text": "Route to incident:R-1 replanned after road block"
+      "t": 12.8,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Firefighter Alpha declined F-3: agent busy"
     },
     {
       "seq": 107,
-      "t": 18,
-      "kind": "adaptation",
-      "actor": "M-1",
-      "text": "Route to incident:M-2 replanned after road block"
+      "t": 13.2,
+      "kind": "failure",
+      "actor": "FF-3",
+      "text": "Action failed on F-1 (attempt 1); progress set back 16.5"
     },
     {
       "seq": 108,
-      "t": 18.2,
-      "kind": "task",
-      "actor": "M-1",
-      "text": "Arrived on scene at West Clinic; started work on M-2"
+      "t": 13.2,
+      "kind": "adaptation",
+      "actor": "FF-3",
+      "text": "Retrying F-1"
     },
     {
       "seq": 109,
-      "t": 18.5,
-      "kind": "task",
-      "actor": "R-2",
-      "text": "Arrived on scene at East Tower; started work on R-1"
+      "t": 13.4,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "No valid bids for F-3; task returns to the queue"
     },
     {
       "seq": 110,
-      "t": 19.5,
+      "t": 14.4,
       "kind": "decision",
       "actor": "C-1",
-      "text": "M-3 pending: no idle Casualty unit available"
+      "text": "F-3 waiting: no idle fire unit available"
     },
     {
       "seq": 111,
-      "t": 19.6,
+      "t": 15,
       "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"F-4\",\"type\":\"fire\",\"site\":\"South School\",\"severity\":3,\"priority\":30}"
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Task F-1 completed"
     },
     {
       "seq": 112,
-      "t": 19.6,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Fire at South School [F-4] severity 3"
+      "t": 15,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Completed F-1 at Central Plaza"
     },
     {
       "seq": 113,
-      "t": 19.6,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "F-4 pending: no idle Fire unit available"
+      "t": 15.2,
+      "kind": "task",
+      "actor": "FF-1",
+      "text": "Arrived on scene at North Market; started work on F-2"
     },
     {
       "seq": 114,
-      "t": 19.9,
-      "kind": "failure",
-      "actor": "FF-1",
-      "text": "Action failed on F-2 (attempt 1); progress set back 12.8"
+      "t": 15.3,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "F-1 confirmed complete by Firefighter Beta; shared situation updated"
     },
     {
       "seq": 115,
-      "t": 19.9,
-      "kind": "adaptation",
-      "actor": "FF-1",
-      "text": "Retrying F-2"
+      "t": 15.3,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Beta: Task announcement for F-4: fire at Southwest Houses, priority 11.5"
     },
     {
       "seq": 116,
-      "t": 21,
+      "t": 15.3,
       "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"M-2\"}"
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Task announcement for F-4: fire at Southwest Houses, priority 11.5"
     },
     {
       "seq": 117,
-      "t": 21,
-      "kind": "task",
-      "actor": "M-1",
-      "text": "Completed M-2 at West Clinic"
+      "t": 15.3,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-4 (priority 11.4) → Firefighter Beta, Firefighter Gamma"
     },
     {
       "seq": 118,
-      "t": 21.1,
-      "kind": "task",
-      "actor": "C-1",
-      "text": "M-2 confirmed complete by M-1"
+      "t": 15.3,
+      "kind": "message",
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Task R-1 completed"
     },
     {
       "seq": 119,
-      "t": 21.1,
-      "kind": "decision",
-      "actor": "M-1",
-      "text": "Supplies low (0.7); going to Medical Store to restock"
+      "t": 15.3,
+      "kind": "task",
+      "actor": "R-2",
+      "text": "Completed R-1 at South School"
     },
     {
       "seq": 120,
-      "t": 22.3,
+      "t": 15.3,
       "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"F-1\"}"
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Requested medical support at South School for R-1"
     },
     {
       "seq": 121,
-      "t": 22.3,
-      "kind": "task",
-      "actor": "FF-3",
-      "text": "Completed F-1 at Southwest Houses"
+      "t": 15.4,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Beta: Task announcement for F-3: fire at Riverside Mall, priority 11.6"
     },
     {
       "seq": 122,
-      "t": 22.4,
-      "kind": "task",
+      "t": 15.4,
+      "kind": "message",
       "actor": "C-1",
-      "text": "F-1 confirmed complete by FF-3"
+      "text": "→ Firefighter Gamma: Task announcement for F-3: fire at Riverside Mall, priority 11.6"
     },
     {
       "seq": 123,
-      "t": 22.6,
-      "kind": "message",
+      "t": 15.4,
+      "kind": "decision",
       "actor": "C-1",
-      "text": "→ FF-3 [cfp] {\"incidentId\":\"F-4\",\"type\":\"fire\",\"site\":\"South School\",\"priority\":31.5,\"workRemaining\":110,\"pos\":{\"x\":50,\"z\":81.5}}"
+      "text": "Call for proposals F-3 (priority 11.6) → Firefighter Beta, Firefighter Gamma"
     },
     {
       "seq": 124,
-      "t": 22.6,
-      "kind": "decision",
+      "t": 15.5,
+      "kind": "task",
       "actor": "C-1",
-      "text": "CFP F-4 priority 31.4 → FF-3"
+      "text": "R-1 confirmed complete by Rescue Beta; shared situation updated"
     },
     {
       "seq": 125,
-      "t": 22.6,
+      "t": 15.5,
       "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-4\",\"utility\":42.8,\"eta\":2.1}"
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Bid for F-4: utility 7.3, arrival in 3.2 s"
     },
     {
       "seq": 126,
-      "t": 22.6,
+      "t": 15.5,
       "kind": "decision",
-      "actor": "FF-3",
-      "text": "Bid on F-4 with utility 42.8"
+      "actor": "FF-2",
+      "text": "Bid on F-4 with utility 7.3 — moderate priority 12, far (51 m), enough water"
     },
     {
       "seq": 127,
-      "t": 23.6,
-      "kind": "message",
+      "t": 15.6,
+      "kind": "support",
       "actor": "C-1",
-      "text": "→ FF-3 [award] {\"incidentId\":\"F-4\",\"utility\":42.8}"
+      "text": "Rescue Beta requested medical support at South School; dispatching a medical team (M-3)"
     },
     {
       "seq": 128,
-      "t": 23.6,
-      "kind": "decision",
+      "t": 15.6,
+      "kind": "event",
       "actor": "C-1",
-      "text": "Award F-4 (fire, priority 31.9) to FF-3; bids: FF-3:42.8"
+      "text": "New casualty at South School [M-3], severity 2 — casualties found by rescue team"
     },
     {
       "seq": 129,
-      "t": 23.6,
+      "t": 15.6,
       "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"F-2\"}"
+      "actor": "C-1",
+      "text": "→ Medical Alpha: Task announcement for M-3: casualty at South School, priority 20"
     },
     {
       "seq": 130,
-      "t": 23.6,
-      "kind": "task",
-      "actor": "FF-1",
-      "text": "Completed F-2 at Riverside Mall"
+      "t": 15.6,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals M-3 (priority 20.0) → Medical Alpha"
     },
     {
       "seq": 131,
-      "t": 23.6,
+      "t": 15.7,
       "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"F-4\"}"
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Bid for F-3: utility 8.2, arrival in 3 s"
     },
     {
       "seq": 132,
-      "t": 23.6,
-      "kind": "task",
-      "actor": "FF-3",
-      "text": "Accept F-4 (fire at South School); en route"
+      "t": 15.7,
+      "kind": "decision",
+      "actor": "FF-2",
+      "text": "Bid on F-3 with utility 8.2 — moderate priority 12, far (48 m), enough water"
     },
     {
       "seq": 133,
-      "t": 23.7,
-      "kind": "task",
-      "actor": "C-1",
-      "text": "F-2 confirmed complete by FF-1"
+      "t": 15.7,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Bid for F-3: utility 8.2, arrival in 3 s"
     },
     {
       "seq": 134,
-      "t": 24.5,
+      "t": 15.7,
       "kind": "decision",
-      "actor": "C-1",
-      "text": "M-3 pending: no idle Casualty unit available"
+      "actor": "FF-3",
+      "text": "Bid on F-3 with utility 8.2 — moderate priority 12, far (48 m), enough water"
     },
     {
       "seq": 135,
-      "t": 24.9,
+      "t": 15.7,
       "kind": "message",
-      "actor": "FF-2",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"F-3\"}"
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Declined F-4: committed to higher-utility F-3"
     },
     {
       "seq": 136,
-      "t": 24.9,
-      "kind": "task",
-      "actor": "FF-2",
-      "text": "Completed F-3 at North Market"
+      "t": 15.7,
+      "kind": "conflict",
+      "actor": "FF-3",
+      "text": "Declined F-4: committed to F-3 (utility conflict resolved)"
     },
     {
       "seq": 137,
-      "t": 25,
-      "kind": "task",
-      "actor": "C-1",
-      "text": "F-3 confirmed complete by FF-2"
+      "t": 15.8,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Bid for M-3: utility 21.7, arrival in 2.6 s"
     },
     {
       "seq": 138,
-      "t": 25.7,
-      "kind": "message",
-      "actor": "R-2",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"R-1\"}"
+      "t": 15.8,
+      "kind": "decision",
+      "actor": "M-1",
+      "text": "Bid on M-3 with utility 21.7 — moderate priority 20, far (47 m), supplies available"
     },
     {
       "seq": 139,
-      "t": 25.7,
-      "kind": "task",
-      "actor": "R-2",
-      "text": "Completed R-1 at East Tower"
+      "t": 15.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Firefighter Gamma declined F-4: committed to higher-utility F-3"
     },
     {
       "seq": 140,
-      "t": 25.8,
-      "kind": "task",
+      "t": 16.6,
+      "kind": "message",
       "actor": "C-1",
-      "text": "R-1 confirmed complete by R-2"
+      "text": "→ Firefighter Beta: Assignment decision: F-4 awarded (winning utility 7.3)"
     },
     {
       "seq": 141,
-      "t": 26.2,
-      "kind": "task",
-      "actor": "FF-3",
-      "text": "Arrived on scene at South School; started work on F-4"
+      "t": 16.6,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-4 (priority 12.1) to Firefighter Beta; bids: Firefighter Beta 7.3"
     },
     {
       "seq": 142,
-      "t": 28.2,
+      "t": 16.6,
       "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"F-5\",\"type\":\"fire\",\"site\":\"Southwest Houses\",\"severity\":1,\"priority\":10}"
+      "actor": "C-1",
+      "text": "→ Firefighter Beta: Assignment decision: F-3 awarded (winning utility 8.2)"
     },
     {
       "seq": 143,
-      "t": 28.2,
-      "kind": "event",
+      "t": 16.6,
+      "kind": "decision",
       "actor": "C-1",
-      "text": "New Fire at Southwest Houses [F-5] severity 1"
+      "text": "Award F-3 (priority 12.2) to Firefighter Beta; bids: Firefighter Beta 8.2, Firefighter Gamma 8.2"
     },
     {
       "seq": 144,
-      "t": 28.2,
+      "t": 16.8,
       "kind": "message",
       "actor": "C-1",
-      "text": "→ FF-1 [cfp] {\"incidentId\":\"F-5\",\"type\":\"fire\",\"site\":\"Southwest Houses\",\"priority\":10,\"workRemaining\":60,\"pos\":{\"x\":17.5,\"z\":83.5}}"
+      "text": "→ Medical Alpha: Assignment decision: M-3 awarded (winning utility 21.7)"
     },
     {
       "seq": 145,
-      "t": 28.2,
-      "kind": "message",
+      "t": 16.8,
+      "kind": "decision",
       "actor": "C-1",
-      "text": "→ FF-2 [cfp] {\"incidentId\":\"F-5\",\"type\":\"fire\",\"site\":\"Southwest Houses\",\"priority\":10,\"workRemaining\":60,\"pos\":{\"x\":17.5,\"z\":83.5}}"
+      "text": "Award M-3 (priority 20.6) to Medical Alpha; bids: Medical Alpha 21.7"
     },
     {
       "seq": 146,
-      "t": 28.2,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP F-5 priority 10.0 → FF-1, FF-2"
+      "t": 16.9,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Accepted assignment F-4"
     },
     {
       "seq": 147,
-      "t": 28.2,
-      "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-5\",\"utility\":0.1,\"eta\":4.5}"
+      "t": 16.9,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Accepted F-4 (fire at Southwest Houses); en route"
     },
     {
       "seq": 148,
-      "t": 28.2,
-      "kind": "decision",
-      "actor": "FF-1",
-      "text": "Bid on F-5 with utility 0.1"
+      "t": 16.9,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Declined F-3: invalid award"
     },
     {
       "seq": 149,
-      "t": 28.2,
-      "kind": "message",
-      "actor": "FF-2",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-5\",\"utility\":-0.1,\"eta\":4.6}"
+      "t": 17.2,
+      "kind": "guardrail",
+      "actor": "C-1",
+      "text": "Invalid assignment to FF-2 rejected (agent already holds a task); resolution recorded"
     },
     {
       "seq": 150,
-      "t": 28.2,
-      "kind": "decision",
-      "actor": "FF-2",
-      "text": "Bid on F-5 with utility -0.1"
+      "t": 17.2,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Accepted assignment M-3"
     },
     {
       "seq": 151,
-      "t": 28.4,
-      "kind": "decision",
+      "t": 17.2,
+      "kind": "task",
       "actor": "M-1",
-      "text": "Restocked medical supplies to 6"
+      "text": "Accepted M-3 (medical at South School); en route"
     },
     {
       "seq": 152,
-      "t": 28.5,
+      "t": 17.6,
       "kind": "message",
       "actor": "C-1",
-      "text": "→ M-1 [cfp] {\"incidentId\":\"M-3\",\"type\":\"medical\",\"site\":\"Central Plaza\",\"priority\":19.5,\"workRemaining\":22,\"pos\":{\"x\":39.5,\"z\":41}}"
+      "text": "→ Firefighter Gamma: Task announcement for F-3: fire at Riverside Mall, priority 12.7"
     },
     {
       "seq": 153,
-      "t": 28.5,
+      "t": 17.6,
       "kind": "decision",
       "actor": "C-1",
-      "text": "CFP M-3 priority 19.4 → M-1"
+      "text": "Call for proposals F-3 (priority 12.7) → Firefighter Gamma"
     },
     {
       "seq": 154,
-      "t": 28.5,
-      "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"M-3\",\"utility\":16.5,\"eta\":3.7}"
+      "t": 17.9,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Arrived on scene at West Clinic; started work on M-2"
     },
     {
       "seq": 155,
-      "t": 28.5,
-      "kind": "decision",
-      "actor": "M-1",
-      "text": "Bid on M-3 with utility 16.5"
+      "t": 18,
+      "kind": "env",
+      "actor": "ENV",
+      "text": "Road blocked: Ring Rd (n3–n6)"
     },
     {
       "seq": 156,
-      "t": 29.2,
+      "t": 18,
       "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-1 [award] {\"incidentId\":\"F-5\",\"utility\":0.1}"
+      "actor": "ENV",
+      "text": "→ All units: Road blocked: Ring Rd. Units must recalculate their routes"
     },
     {
       "seq": 157,
-      "t": 29.2,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award F-5 (fire, priority 10.5) to FF-1; bids: FF-1:0.1, FF-2:-0.1"
+      "t": 18,
+      "kind": "adaptation",
+      "actor": "FF-2",
+      "text": "Route to F-4 replanned after road block"
     },
     {
       "seq": 158,
-      "t": 29.2,
+      "t": 18,
       "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"F-5\"}"
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Bid for F-3: utility 10.1, arrival in 3 s"
     },
     {
       "seq": 159,
-      "t": 29.2,
-      "kind": "task",
-      "actor": "FF-1",
-      "text": "Accept F-5 (fire at Southwest Houses); en route"
+      "t": 18,
+      "kind": "decision",
+      "actor": "FF-3",
+      "text": "Bid on F-3 with utility 10.1 — moderate priority 13, far (48 m), enough water"
     },
     {
       "seq": 160,
-      "t": 29.5,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ M-1 [award] {\"incidentId\":\"M-3\",\"utility\":16.5}"
+      "t": 18,
+      "kind": "adaptation",
+      "actor": "M-1",
+      "text": "Route to M-3 replanned after road block"
     },
     {
       "seq": 161,
-      "t": 29.5,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award M-3 (medical, priority 19.9) to M-1; bids: M-1:16.5"
+      "t": 18.7,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New fire reported at Central Plaza (F-5), severity 3"
     },
     {
       "seq": 162,
-      "t": 29.5,
+      "t": 18.9,
       "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"M-3\"}"
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Assignment decision: F-3 awarded (winning utility 10.1)"
     },
     {
       "seq": 163,
-      "t": 29.5,
-      "kind": "task",
-      "actor": "M-1",
-      "text": "Accept M-3 (medical at Central Plaza); en route"
+      "t": 18.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-3 (priority 13.3) to Firefighter Gamma; bids: Firefighter Gamma 10.1"
     },
     {
       "seq": 164,
-      "t": 29.6,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"F-6\",\"type\":\"fire\",\"site\":\"Riverside Mall\",\"severity\":3,\"priority\":30}"
+      "t": 19,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New fire at Central Plaza [F-5], severity 3"
     },
     {
       "seq": 165,
-      "t": 29.6,
-      "kind": "event",
+      "t": 19,
+      "kind": "message",
       "actor": "C-1",
-      "text": "New Fire at Riverside Mall [F-6] severity 3"
+      "text": "→ Firefighter Gamma: Task announcement for F-5: fire at Central Plaza, priority 30"
     },
     {
       "seq": 166,
-      "t": 29.6,
-      "kind": "message",
+      "t": 19,
+      "kind": "decision",
       "actor": "C-1",
-      "text": "→ FF-2 [cfp] {\"incidentId\":\"F-6\",\"type\":\"fire\",\"site\":\"Riverside Mall\",\"priority\":30,\"workRemaining\":110,\"pos\":{\"x\":84.5,\"z\":57}}"
+      "text": "Call for proposals F-5 (priority 30.0) → Firefighter Gamma"
     },
     {
       "seq": 167,
-      "t": 29.6,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP F-6 priority 30.0 → FF-2"
+      "t": 19.2,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Accepted assignment F-3"
     },
     {
       "seq": 168,
-      "t": 29.6,
-      "kind": "message",
-      "actor": "FF-2",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-6\",\"utility\":36.2,\"eta\":3.4}"
+      "t": 19.2,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Accepted F-3 (fire at Riverside Mall); en route"
     },
     {
       "seq": 169,
-      "t": 29.6,
-      "kind": "decision",
-      "actor": "FF-2",
-      "text": "Bid on F-6 with utility 36.2"
+      "t": 19.3,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Declined F-5: agent busy"
     },
     {
       "seq": 170,
-      "t": 30.6,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-2 [award] {\"incidentId\":\"F-6\",\"utility\":36.2}"
+      "t": 19.3,
+      "kind": "decision",
+      "actor": "FF-3",
+      "text": "Declined F-5: agent busy"
     },
     {
       "seq": 171,
-      "t": 30.6,
+      "t": 19.6,
       "kind": "decision",
       "actor": "C-1",
-      "text": "Award F-6 (fire, priority 30.4) to FF-2; bids: FF-2:36.2"
+      "text": "Firefighter Gamma declined F-5: agent busy"
     },
     {
       "seq": 172,
-      "t": 30.6,
+      "t": 20.2,
       "kind": "message",
-      "actor": "FF-2",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"F-6\"}"
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Task F-2 completed"
     },
     {
       "seq": 173,
-      "t": 30.6,
+      "t": 20.2,
       "kind": "task",
-      "actor": "FF-2",
-      "text": "Accept F-6 (fire at Riverside Mall); en route"
+      "actor": "FF-1",
+      "text": "Completed F-2 at North Market"
     },
     {
       "seq": 174,
-      "t": 34.2,
-      "kind": "task",
-      "actor": "M-1",
-      "text": "Arrived on scene at Central Plaza; started work on M-3"
+      "t": 20.3,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "No valid bids for F-5; task returns to the queue"
     },
     {
       "seq": 175,
-      "t": 35.4,
-      "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"F-4\"}"
+      "t": 20.3,
+      "kind": "task",
+      "actor": "M-1",
+      "text": "Arrived on scene at South School; started work on M-3"
     },
     {
       "seq": 176,
-      "t": 35.4,
+      "t": 20.4,
       "kind": "task",
-      "actor": "FF-3",
-      "text": "Completed F-4 at South School"
+      "actor": "C-1",
+      "text": "F-2 confirmed complete by Firefighter Alpha; shared situation updated"
     },
     {
       "seq": 177,
-      "t": 35.5,
-      "kind": "task",
-      "actor": "C-1",
-      "text": "F-4 confirmed complete by FF-3"
+      "t": 20.7,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Task M-2 completed"
     },
     {
       "seq": 178,
-      "t": 35.5,
-      "kind": "decision",
-      "actor": "FF-3",
-      "text": "Water low (23.5); going to HYD1 to refill"
+      "t": 20.7,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Completed M-2 at West Clinic"
     },
     {
       "seq": 179,
-      "t": 35.7,
+      "t": 21,
       "kind": "task",
-      "actor": "FF-2",
-      "text": "Arrived on scene at Riverside Mall; started work on F-6"
+      "actor": "C-1",
+      "text": "M-2 confirmed complete by Medical Beta; shared situation updated"
     },
     {
       "seq": 180,
-      "t": 37,
-      "kind": "task",
-      "actor": "FF-1",
-      "text": "Arrived on scene at Southwest Houses; started work on F-5"
+      "t": 21.3,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Alpha: Task announcement for F-5: fire at Central Plaza, priority 31.1"
     },
     {
       "seq": 181,
-      "t": 37,
-      "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"M-3\"}"
+      "t": 21.3,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-5 (priority 31.1) → Firefighter Alpha"
     },
     {
       "seq": 182,
-      "t": 37,
-      "kind": "task",
-      "actor": "M-1",
-      "text": "Completed M-3 at Central Plaza"
+      "t": 21.5,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Bid for F-5: utility 44.3, arrival in 1.6 s"
     },
     {
       "seq": 183,
-      "t": 37.1,
-      "kind": "task",
-      "actor": "C-1",
-      "text": "M-3 confirmed complete by M-1"
+      "t": 21.5,
+      "kind": "decision",
+      "actor": "FF-1",
+      "text": "Bid on F-5 with utility 44.3 — high priority 31, close, enough water"
     },
     {
       "seq": 184,
-      "t": 37.7,
-      "kind": "failure",
-      "actor": "FF-1",
-      "text": "Action failed on F-5 (attempt 1); progress set back 7.2"
+      "t": 22.4,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New casualty reported at Southeast Offices (M-4), severity 2"
     },
     {
       "seq": 185,
-      "t": 37.7,
-      "kind": "adaptation",
-      "actor": "FF-1",
-      "text": "Retrying F-5"
+      "t": 22.6,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New casualty at Southeast Offices [M-4], severity 2"
     },
     {
       "seq": 186,
-      "t": 38,
-      "kind": "env",
-      "actor": "ENV",
-      "text": "Simultaneous emergencies reported: fire + rescue"
+      "t": 22.6,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Alpha: Assignment decision: F-5 awarded (winning utility 44.3)"
     },
     {
       "seq": 187,
-      "t": 38,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"F-7\",\"type\":\"fire\",\"site\":\"North Market\",\"severity\":3,\"priority\":30}"
+      "t": 22.6,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-5 (priority 31.8) to Firefighter Alpha; bids: Firefighter Alpha 44.3"
     },
     {
       "seq": 188,
-      "t": 38,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"R-2\",\"type\":\"rescue\",\"site\":\"East Tower\",\"severity\":3,\"priority\":30}"
+      "t": 22.6,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "M-4 waiting: no idle casualty unit available"
     },
     {
       "seq": 189,
-      "t": 38,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Fire at North Market [F-7] severity 3"
+      "t": 22.8,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Arrived on scene at Riverside Mall; started work on F-3"
     },
     {
       "seq": 190,
-      "t": 38,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Collapse / Trapped at East Tower [R-2] severity 3"
+      "t": 22.9,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Accepted assignment F-5"
     },
     {
       "seq": 191,
-      "t": 38,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "F-7 pending: no idle Fire unit available"
+      "t": 22.9,
+      "kind": "task",
+      "actor": "FF-1",
+      "text": "Accepted F-5 (fire at Central Plaza); en route"
     },
     {
       "seq": 192,
-      "t": 38,
+      "t": 23.4,
       "kind": "message",
-      "actor": "C-1",
-      "text": "→ R-1 [cfp] {\"incidentId\":\"R-2\",\"type\":\"rescue\",\"site\":\"East Tower\",\"priority\":30,\"workRemaining\":82,\"pos\":{\"x\":85.5,\"z\":13.5}}"
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New fire reported at North Market (F-6), severity 2"
     },
     {
       "seq": 193,
-      "t": 38,
-      "kind": "message",
+      "t": 23.8,
+      "kind": "event",
       "actor": "C-1",
-      "text": "→ R-2 [cfp] {\"incidentId\":\"R-2\",\"type\":\"rescue\",\"site\":\"East Tower\",\"priority\":30,\"workRemaining\":82,\"pos\":{\"x\":85.5,\"z\":13.5}}"
+      "text": "New fire at North Market [F-6], severity 2"
     },
     {
       "seq": 194,
-      "t": 38,
+      "t": 23.8,
       "kind": "decision",
       "actor": "C-1",
-      "text": "CFP R-2 priority 30.0 → R-1, R-2"
+      "text": "F-6 waiting: no idle fire unit available"
     },
     {
       "seq": 195,
-      "t": 38,
+      "t": 24.3,
       "kind": "message",
-      "actor": "R-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"R-2\",\"utility\":37.9,\"eta\":3.3}"
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Task M-3 completed"
     },
     {
       "seq": 196,
-      "t": 38,
-      "kind": "decision",
-      "actor": "R-1",
-      "text": "Bid on R-2 with utility 37.9"
+      "t": 24.3,
+      "kind": "task",
+      "actor": "M-1",
+      "text": "Completed M-3 at South School"
     },
     {
       "seq": 197,
-      "t": 38,
+      "t": 24.4,
       "kind": "message",
-      "actor": "R-2",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"R-2\",\"utility\":47.3,\"eta\":0.2}"
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New collapse / trapped reported at East Tower (R-2), severity 1"
     },
     {
       "seq": 198,
-      "t": 38,
-      "kind": "decision",
-      "actor": "R-2",
-      "text": "Bid on R-2 with utility 47.3"
+      "t": 24.5,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "M-3 confirmed complete by Medical Alpha; shared situation updated"
     },
     {
       "seq": 199,
-      "t": 38.1,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"F-8\",\"type\":\"fire\",\"site\":\"Central Plaza\",\"severity\":2,\"priority\":20}"
+      "t": 24.6,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New collapse / trapped at East Tower [R-2], severity 1"
     },
     {
       "seq": 200,
-      "t": 38.1,
-      "kind": "event",
+      "t": 24.6,
+      "kind": "message",
       "actor": "C-1",
-      "text": "New Fire at Central Plaza [F-8] severity 2"
+      "text": "→ Medical Alpha: Task announcement for M-4: casualty at Southeast Offices, priority 21"
     },
     {
       "seq": 201,
-      "t": 38.1,
+      "t": 24.6,
       "kind": "decision",
       "actor": "C-1",
-      "text": "F-8 pending: no idle Fire unit available"
+      "text": "Call for proposals M-4 (priority 20.9) → Medical Alpha"
     },
     {
       "seq": 202,
-      "t": 38.3,
-      "kind": "decision",
-      "actor": "FF-3",
-      "text": "Refilling water at HYD1"
+      "t": 24.6,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Rescue Alpha: Task announcement for R-2: collapse / trapped at East Tower, priority 10"
     },
     {
       "seq": 203,
-      "t": 39,
+      "t": 24.6,
       "kind": "message",
       "actor": "C-1",
-      "text": "→ R-2 [award] {\"incidentId\":\"R-2\",\"utility\":47.3}"
+      "text": "→ Rescue Beta: Task announcement for R-2: collapse / trapped at East Tower, priority 10"
     },
     {
       "seq": 204,
-      "t": 39,
+      "t": 24.6,
       "kind": "decision",
       "actor": "C-1",
-      "text": "Award R-2 (rescue, priority 30.4) to R-2; bids: R-2:47.3, R-1:37.9"
+      "text": "Call for proposals R-2 (priority 10.0) → Rescue Alpha, Rescue Beta"
     },
     {
       "seq": 205,
-      "t": 39,
+      "t": 24.8,
       "kind": "message",
-      "actor": "R-2",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"R-2\"}"
+      "actor": "R-1",
+      "text": "→ Emergency Coordinator: Bid for R-2: utility -0.7, arrival in 5.4 s"
     },
     {
       "seq": 206,
-      "t": 39,
-      "kind": "task",
-      "actor": "R-2",
-      "text": "Accept R-2 (rescue at East Tower); en route"
+      "t": 24.8,
+      "kind": "decision",
+      "actor": "R-1",
+      "text": "Bid on R-2 with utility -0.7 — moderate priority 10, far (76 m), rescue kit ready"
     },
     {
       "seq": 207,
-      "t": 39.2,
+      "t": 24.9,
+      "kind": "message",
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Bid for R-2: utility -0.6, arrival in 5.4 s"
+    },
+    {
+      "seq": 208,
+      "t": 24.9,
+      "kind": "decision",
+      "actor": "R-2",
+      "text": "Bid on R-2 with utility -0.6 — moderate priority 10, far (76 m), rescue kit ready"
+    },
+    {
+      "seq": 209,
+      "t": 24.9,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Bid for M-4: utility 25.6, arrival in 1.9 s"
+    },
+    {
+      "seq": 210,
+      "t": 24.9,
+      "kind": "decision",
+      "actor": "M-1",
+      "text": "Bid on M-4 with utility 25.6 — moderate priority 21, far (34 m), supplies may run short"
+    },
+    {
+      "seq": 211,
+      "t": 25,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Arrived on scene at Southwest Houses; started work on F-4"
+    },
+    {
+      "seq": 212,
+      "t": 25.4,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New casualty reported at West Clinic (M-5), severity 1"
+    },
+    {
+      "seq": 213,
+      "t": 25.7,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New casualty at West Clinic [M-5], severity 1"
+    },
+    {
+      "seq": 214,
+      "t": 25.7,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Alpha: Task announcement for M-5: casualty at West Clinic, priority 10"
+    },
+    {
+      "seq": 215,
+      "t": 25.7,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals M-5 (priority 10.0) → Medical Alpha"
+    },
+    {
+      "seq": 216,
+      "t": 25.8,
+      "kind": "task",
+      "actor": "FF-1",
+      "text": "Arrived on scene at Central Plaza; started work on F-5"
+    },
+    {
+      "seq": 217,
+      "t": 25.9,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Alpha: Assignment decision: M-4 awarded (winning utility 25.6)"
+    },
+    {
+      "seq": 218,
+      "t": 25.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award M-4 (priority 21.6) to Medical Alpha; bids: Medical Alpha 25.6"
+    },
+    {
+      "seq": 219,
+      "t": 25.9,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Rescue Beta: Assignment decision: R-2 awarded (winning utility -0.6)"
+    },
+    {
+      "seq": 220,
+      "t": 25.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award R-2 (priority 10.6) to Rescue Beta; bids: Rescue Beta -0.6, Rescue Alpha -0.7"
+    },
+    {
+      "seq": 221,
+      "t": 26,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Bid for M-5: utility 6.6, arrival in 2.4 s"
+    },
+    {
+      "seq": 222,
+      "t": 26,
+      "kind": "decision",
+      "actor": "M-1",
+      "text": "Bid on M-5 with utility 6.6 — moderate priority 10, far (44 m), supplies available"
+    },
+    {
+      "seq": 223,
+      "t": 26.1,
+      "kind": "message",
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Accepted assignment R-2"
+    },
+    {
+      "seq": 224,
+      "t": 26.1,
+      "kind": "task",
+      "actor": "R-2",
+      "text": "Accepted R-2 (rescue at East Tower); en route"
+    },
+    {
+      "seq": 225,
+      "t": 26.2,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Accepted assignment M-4"
+    },
+    {
+      "seq": 226,
+      "t": 26.2,
+      "kind": "task",
+      "actor": "M-1",
+      "text": "Accepted M-4 (medical at Southeast Offices); en route"
+    },
+    {
+      "seq": 227,
+      "t": 27,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "No valid bids for M-5; task returns to the queue"
+    },
+    {
+      "seq": 228,
+      "t": 27.5,
+      "kind": "decision",
+      "actor": "M-2",
+      "text": "Restocked medical supplies to 6"
+    },
+    {
+      "seq": 229,
+      "t": 27.8,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Task F-3 completed"
+    },
+    {
+      "seq": 230,
+      "t": 27.8,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Completed F-3 at Riverside Mall"
+    },
+    {
+      "seq": 231,
+      "t": 28,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Task announcement for M-5: casualty at West Clinic, priority 11.1"
+    },
+    {
+      "seq": 232,
+      "t": 28,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals M-5 (priority 11.1) → Medical Beta"
+    },
+    {
+      "seq": 233,
+      "t": 28.1,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "F-3 confirmed complete by Firefighter Gamma; shared situation updated"
+    },
+    {
+      "seq": 234,
+      "t": 28.2,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Bid for M-5: utility 0.1, arrival in 4.5 s"
+    },
+    {
+      "seq": 235,
+      "t": 28.2,
+      "kind": "decision",
+      "actor": "M-2",
+      "text": "Bid on M-5 with utility 0.1 — moderate priority 11, far (81 m), supplies available"
+    },
+    {
+      "seq": 236,
+      "t": 28.6,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Request for a support unit on F-5: fire at Central Plaza, priority 34.8 (1 unit already working)"
+    },
+    {
+      "seq": 237,
+      "t": 28.6,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Support request F-5 (priority 34.8) → Firefighter Gamma"
+    },
+    {
+      "seq": 238,
+      "t": 28.8,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Task announcement for F-6: fire at North Market, priority 22.5"
+    },
+    {
+      "seq": 239,
+      "t": 28.8,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-6 (priority 22.4) → Firefighter Gamma"
+    },
+    {
+      "seq": 240,
+      "t": 28.9,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Bid for F-5: utility 45.4, arrival in 3 s"
+    },
+    {
+      "seq": 241,
+      "t": 28.9,
+      "kind": "decision",
+      "actor": "FF-3",
+      "text": "Bid on F-5 with utility 45.4 — critical priority 35, far (47 m), enough water"
+    },
+    {
+      "seq": 242,
+      "t": 29,
+      "kind": "task",
+      "actor": "M-1",
+      "text": "Arrived on scene at Southeast Offices; started work on M-4"
+    },
+    {
+      "seq": 243,
+      "t": 29.1,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Bid for F-6: utility 23.9, arrival in 3.5 s"
+    },
+    {
+      "seq": 244,
+      "t": 29.1,
+      "kind": "decision",
+      "actor": "FF-3",
+      "text": "Bid on F-6 with utility 23.9 — moderate priority 23, far (56 m), enough water"
+    },
+    {
+      "seq": 245,
+      "t": 29.3,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Assignment decision: M-5 awarded (winning utility 0.1)"
+    },
+    {
+      "seq": 246,
+      "t": 29.3,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award M-5 (priority 11.8) to Medical Beta; bids: Medical Beta 0.1"
+    },
+    {
+      "seq": 247,
+      "t": 29.4,
+      "kind": "failure",
+      "actor": "FF-2",
+      "text": "Action failed on F-4 (attempt 1); progress set back 9"
+    },
+    {
+      "seq": 248,
+      "t": 29.4,
+      "kind": "adaptation",
+      "actor": "FF-2",
+      "text": "Retrying F-4"
+    },
+    {
+      "seq": 249,
+      "t": 29.7,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Accepted assignment M-5"
+    },
+    {
+      "seq": 250,
+      "t": 29.7,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Accepted M-5 (medical at West Clinic); en route"
+    },
+    {
+      "seq": 251,
+      "t": 29.9,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Assignment decision: F-5 awarded (winning utility 45.4)"
+    },
+    {
+      "seq": 252,
+      "t": 29.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-5 (priority 35.4) to Firefighter Gamma; bids: Firefighter Gamma 45.4"
+    },
+    {
+      "seq": 253,
+      "t": 30.1,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Assignment decision: F-6 awarded (winning utility 23.9)"
+    },
+    {
+      "seq": 254,
+      "t": 30.1,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-6 (priority 23.1) to Firefighter Gamma; bids: Firefighter Gamma 23.9"
+    },
+    {
+      "seq": 255,
+      "t": 30.1,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Accepted assignment F-5"
+    },
+    {
+      "seq": 256,
+      "t": 30.1,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Accepted F-5 (fire at Central Plaza); en route"
+    },
+    {
+      "seq": 257,
+      "t": 30.4,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Declined F-6: invalid award"
+    },
+    {
+      "seq": 258,
+      "t": 30.8,
+      "kind": "guardrail",
+      "actor": "C-1",
+      "text": "Invalid assignment to FF-3 rejected (agent already holds a task); resolution recorded"
+    },
+    {
+      "seq": 259,
+      "t": 30.9,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Task F-4 completed"
+    },
+    {
+      "seq": 260,
+      "t": 30.9,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Completed F-4 at Southwest Houses"
+    },
+    {
+      "seq": 261,
+      "t": 31.1,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "F-4 confirmed complete by Firefighter Beta; shared situation updated"
+    },
+    {
+      "seq": 262,
+      "t": 31.2,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Beta: Task announcement for F-6: fire at North Market, priority 23.7"
+    },
+    {
+      "seq": 263,
+      "t": 31.2,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-6 (priority 23.6) → Firefighter Beta"
+    },
+    {
+      "seq": 264,
+      "t": 31.4,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Bid for F-6: utility 21.1, arrival in 4.8 s"
+    },
+    {
+      "seq": 265,
+      "t": 31.4,
+      "kind": "decision",
+      "actor": "FF-2",
+      "text": "Bid on F-6 with utility 21.1 — high priority 24, far (77 m), enough water"
+    },
+    {
+      "seq": 266,
+      "t": 32.5,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Beta: Assignment decision: F-6 awarded (winning utility 21.1)"
+    },
+    {
+      "seq": 267,
+      "t": 32.5,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-6 (priority 24.3) to Firefighter Beta; bids: Firefighter Beta 21.1"
+    },
+    {
+      "seq": 268,
+      "t": 32.7,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Accepted assignment F-6"
+    },
+    {
+      "seq": 269,
+      "t": 32.7,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Accepted F-6 (fire at North Market); en route"
+    },
+    {
+      "seq": 270,
+      "t": 32.7,
+      "kind": "decision",
+      "actor": "M-1",
+      "text": "Out of supplies on M-4; requesting 1 supplies from logistics"
+    },
+    {
+      "seq": 271,
+      "t": 32.7,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Requested 1 supplies for M-4"
+    },
+    {
+      "seq": 272,
+      "t": 33,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Resupply request RS-1: 1 supplies for Medical Alpha"
+    },
+    {
+      "seq": 273,
+      "t": 33,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Dispatch RS-1: supply truck delivering 1 supplies to Medical Alpha"
+    },
+    {
+      "seq": 274,
+      "t": 33,
+      "kind": "task",
+      "actor": "TRUCK-1",
+      "text": "Loading 1 supplies at Supply Depot for Medical Alpha"
+    },
+    {
+      "seq": 275,
+      "t": 33.2,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Arrived on scene at Central Plaza; started work on F-5"
+    },
+    {
+      "seq": 276,
+      "t": 34,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New fire reported at Southwest Houses (F-7), severity 1"
+    },
+    {
+      "seq": 277,
+      "t": 34.1,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New fire at Southwest Houses [F-7], severity 1"
+    },
+    {
+      "seq": 278,
+      "t": 34.1,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "F-7 waiting: no idle fire unit available"
+    },
+    {
+      "seq": 279,
+      "t": 34.1,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Task F-5 completed"
+    },
+    {
+      "seq": 280,
+      "t": 34.1,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Completed F-5 at Central Plaza"
+    },
+    {
+      "seq": 281,
+      "t": 34.4,
       "kind": "task",
       "actor": "R-2",
       "text": "Arrived on scene at East Tower; started work on R-2"
     },
     {
-      "seq": 208,
-      "t": 39.3,
+      "seq": 282,
+      "t": 34.5,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "F-5 confirmed complete by Firefighter Gamma; shared situation updated"
+    },
+    {
+      "seq": 283,
+      "t": 35.1,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Task announcement for F-7: fire at Southwest Houses, priority 10.5"
+    },
+    {
+      "seq": 284,
+      "t": 35.1,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-7 (priority 10.4) → Firefighter Gamma"
+    },
+    {
+      "seq": 285,
+      "t": 35.5,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Bid for F-7: utility 5.3, arrival in 3.3 s"
+    },
+    {
+      "seq": 286,
+      "t": 35.5,
+      "kind": "decision",
+      "actor": "FF-3",
+      "text": "Bid on F-7 with utility 5.3 — moderate priority 11, far (54 m), enough water"
+    },
+    {
+      "seq": 287,
+      "t": 36.3,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Arrived on scene at West Clinic; started work on M-5"
+    },
+    {
+      "seq": 288,
+      "t": 36.4,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Assignment decision: F-7 awarded (winning utility 5.3)"
+    },
+    {
+      "seq": 289,
+      "t": 36.4,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-7 (priority 11.1) to Firefighter Gamma; bids: Firefighter Gamma 5.3"
+    },
+    {
+      "seq": 290,
+      "t": 36.6,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Accepted assignment F-7"
+    },
+    {
+      "seq": 291,
+      "t": 36.6,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Accepted F-7 (fire at Southwest Houses); en route"
+    },
+    {
+      "seq": 292,
+      "t": 38,
+      "kind": "env",
+      "actor": "ENV",
+      "text": "Simultaneous emergencies reported: fire + collapse / trapped"
+    },
+    {
+      "seq": 293,
+      "t": 38,
       "kind": "message",
       "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"M-4\",\"type\":\"medical\",\"site\":\"West Clinic\",\"severity\":2,\"priority\":20}"
+      "text": "→ Emergency Coordinator: New fire reported at Riverside Mall (F-8), severity 1"
     },
     {
-      "seq": 209,
-      "t": 39.3,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Casualty at West Clinic [M-4] severity 2"
-    },
-    {
-      "seq": 210,
-      "t": 39.3,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ M-1 [cfp] {\"incidentId\":\"M-4\",\"type\":\"medical\",\"site\":\"West Clinic\",\"priority\":20,\"workRemaining\":32,\"pos\":{\"x\":17,\"z\":51.5}}"
-    },
-    {
-      "seq": 211,
-      "t": 39.3,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP M-4 priority 20.0 → M-1"
-    },
-    {
-      "seq": 212,
-      "t": 39.3,
-      "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"M-4\",\"utility\":26.5,\"eta\":1.4}"
-    },
-    {
-      "seq": 213,
-      "t": 39.3,
-      "kind": "decision",
-      "actor": "M-1",
-      "text": "Bid on M-4 with utility 26.5"
-    },
-    {
-      "seq": 214,
-      "t": 40.3,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ M-1 [award] {\"incidentId\":\"M-4\",\"utility\":26.5}"
-    },
-    {
-      "seq": 215,
-      "t": 40.3,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award M-4 (medical, priority 20.5) to M-1; bids: M-1:26.5"
-    },
-    {
-      "seq": 216,
-      "t": 40.3,
-      "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"M-4\"}"
-    },
-    {
-      "seq": 217,
-      "t": 40.3,
-      "kind": "task",
-      "actor": "M-1",
-      "text": "Accept M-4 (medical at West Clinic); en route"
-    },
-    {
-      "seq": 218,
-      "t": 41.4,
+      "seq": 294,
+      "t": 38,
       "kind": "message",
       "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"R-3\",\"type\":\"rescue\",\"site\":\"South School\",\"severity\":2,\"priority\":20}"
+      "text": "→ Emergency Coordinator: New collapse / trapped reported at South School (R-3), severity 2"
     },
     {
-      "seq": 219,
-      "t": 41.4,
+      "seq": 295,
+      "t": 38.1,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New casualty reported at Riverside Mall (M-6), severity 2"
+    },
+    {
+      "seq": 296,
+      "t": 38.3,
       "kind": "event",
       "actor": "C-1",
-      "text": "New Collapse / Trapped at South School [R-3] severity 2"
+      "text": "New collapse / trapped at South School [R-3], severity 2"
     },
     {
-      "seq": 220,
-      "t": 41.4,
+      "seq": 297,
+      "t": 38.3,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New fire at Riverside Mall [F-8], severity 1"
+    },
+    {
+      "seq": 298,
+      "t": 38.3,
       "kind": "message",
       "actor": "C-1",
-      "text": "→ R-1 [cfp] {\"incidentId\":\"R-3\",\"type\":\"rescue\",\"site\":\"South School\",\"priority\":20,\"workRemaining\":64,\"pos\":{\"x\":48.5,\"z\":80}}"
+      "text": "→ Rescue Alpha: Task announcement for R-3: collapse / trapped at South School, priority 20"
     },
     {
-      "seq": 221,
-      "t": 41.4,
+      "seq": 299,
+      "t": 38.3,
       "kind": "decision",
       "actor": "C-1",
-      "text": "CFP R-3 priority 20.0 → R-1"
+      "text": "Call for proposals R-3 (priority 20.0) → Rescue Alpha"
     },
     {
-      "seq": 222,
-      "t": 41.4,
+      "seq": 300,
+      "t": 38.3,
       "kind": "decision",
-      "actor": "FF-3",
-      "text": "Tank full at HYD1"
+      "actor": "C-1",
+      "text": "F-8 waiting: no idle fire unit available"
     },
     {
-      "seq": 223,
-      "t": 41.4,
+      "seq": 301,
+      "t": 38.4,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New casualty at Riverside Mall [M-6], severity 2"
+    },
+    {
+      "seq": 302,
+      "t": 38.4,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "M-6 waiting: no idle casualty unit available"
+    },
+    {
+      "seq": 303,
+      "t": 38.6,
+      "kind": "message",
+      "actor": "TRUCK-1",
+      "text": "→ Medical Alpha: Delivered 1 supplies (request RS-1)"
+    },
+    {
+      "seq": 304,
+      "t": 38.6,
+      "kind": "message",
+      "actor": "TRUCK-1",
+      "text": "→ Emergency Coordinator: Delivery RS-1 completed for Medical Alpha"
+    },
+    {
+      "seq": 305,
+      "t": 38.6,
+      "kind": "task",
+      "actor": "TRUCK-1",
+      "text": "Delivered RS-1: 1 supplies to Medical Alpha"
+    },
+    {
+      "seq": 306,
+      "t": 38.7,
       "kind": "message",
       "actor": "R-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"R-3\",\"utility\":24.5,\"eta\":2.4}"
+      "text": "→ Emergency Coordinator: Bid for R-3: utility 31.8, arrival in 0.1 s"
     },
     {
-      "seq": 224,
-      "t": 41.4,
+      "seq": 307,
+      "t": 38.7,
       "kind": "decision",
       "actor": "R-1",
-      "text": "Bid on R-3 with utility 24.5"
+      "text": "Bid on R-3 with utility 31.8 — moderate priority 20, close, rescue kit ready"
     },
     {
-      "seq": 225,
-      "t": 42,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-3 [cfp] {\"incidentId\":\"F-7\",\"type\":\"fire\",\"site\":\"North Market\",\"priority\":32,\"workRemaining\":110,\"pos\":{\"x\":50,\"z\":18.5}}"
-    },
-    {
-      "seq": 226,
-      "t": 42,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP F-7 priority 31.9 → FF-3"
-    },
-    {
-      "seq": 227,
-      "t": 42,
-      "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-7\",\"utility\":32.9,\"eta\":5.2}"
-    },
-    {
-      "seq": 228,
-      "t": 42,
-      "kind": "decision",
-      "actor": "FF-3",
-      "text": "Bid on F-7 with utility 32.9"
-    },
-    {
-      "seq": 229,
-      "t": 42.1,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-3 [cfp] {\"incidentId\":\"F-8\",\"type\":\"fire\",\"site\":\"Central Plaza\",\"priority\":22,\"workRemaining\":85,\"pos\":{\"x\":42.5,\"z\":39.5}}"
-    },
-    {
-      "seq": 230,
-      "t": 42.1,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP F-8 priority 21.9 → FF-3"
-    },
-    {
-      "seq": 231,
-      "t": 42.1,
-      "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-8\",\"utility\":21.8,\"eta\":3.8}"
-    },
-    {
-      "seq": 232,
-      "t": 42.1,
-      "kind": "decision",
-      "actor": "FF-3",
-      "text": "Bid on F-8 with utility 21.8"
-    },
-    {
-      "seq": 233,
-      "t": 42.4,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ R-1 [award] {\"incidentId\":\"R-3\",\"utility\":24.5}"
-    },
-    {
-      "seq": 234,
-      "t": 42.4,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award R-3 (rescue, priority 20.4) to R-1; bids: R-1:24.5"
-    },
-    {
-      "seq": 235,
-      "t": 42.4,
-      "kind": "message",
-      "actor": "R-1",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"R-3\"}"
-    },
-    {
-      "seq": 236,
-      "t": 42.4,
-      "kind": "task",
-      "actor": "R-1",
-      "text": "Accept R-3 (rescue at South School); en route"
-    },
-    {
-      "seq": 237,
-      "t": 42.7,
-      "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"F-5\"}"
-    },
-    {
-      "seq": 238,
-      "t": 42.7,
-      "kind": "task",
-      "actor": "FF-1",
-      "text": "Completed F-5 at Southwest Houses"
-    },
-    {
-      "seq": 239,
-      "t": 42.8,
+      "seq": 308,
+      "t": 39,
       "kind": "task",
       "actor": "C-1",
-      "text": "F-5 confirmed complete by FF-1"
+      "text": "Delivery RS-1 delivered to Medical Alpha"
     },
     {
-      "seq": 240,
-      "t": 42.8,
-      "kind": "decision",
-      "actor": "FF-1",
-      "text": "Water low (25.8); going to HYD1 to refill"
-    },
-    {
-      "seq": 241,
-      "t": 43,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-3 [award] {\"incidentId\":\"F-7\",\"utility\":32.9}"
-    },
-    {
-      "seq": 242,
-      "t": 43,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award F-7 (fire, priority 32.5) to FF-3; bids: FF-3:32.9"
-    },
-    {
-      "seq": 243,
-      "t": 43,
-      "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"F-7\"}"
-    },
-    {
-      "seq": 244,
-      "t": 43,
-      "kind": "task",
-      "actor": "FF-3",
-      "text": "Accept F-7 (fire at North Market); en route"
-    },
-    {
-      "seq": 245,
-      "t": 43.1,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "No valid proposals for F-8; will retry announcement"
-    },
-    {
-      "seq": 246,
-      "t": 43.5,
-      "kind": "decision",
-      "actor": "FF-1",
-      "text": "Refilling water at HYD1"
-    },
-    {
-      "seq": 247,
-      "t": 44.1,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "F-8 pending: no idle Fire unit available"
-    },
-    {
-      "seq": 248,
-      "t": 44.9,
-      "kind": "message",
-      "actor": "FF-2",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"F-6\"}"
-    },
-    {
-      "seq": 249,
-      "t": 44.9,
-      "kind": "task",
-      "actor": "FF-2",
-      "text": "Completed F-6 at Riverside Mall"
-    },
-    {
-      "seq": 250,
-      "t": 45,
-      "kind": "task",
-      "actor": "C-1",
-      "text": "F-6 confirmed complete by FF-2"
-    },
-    {
-      "seq": 251,
-      "t": 45,
-      "kind": "decision",
-      "actor": "FF-2",
-      "text": "Water low (12.2); going to HYD2 to refill"
-    },
-    {
-      "seq": 252,
-      "t": 46.2,
-      "kind": "task",
-      "actor": "R-1",
-      "text": "Arrived on scene at South School; started work on R-3"
-    },
-    {
-      "seq": 253,
-      "t": 46.5,
-      "kind": "decision",
-      "actor": "FF-1",
-      "text": "Tank full at HYD1"
-    },
-    {
-      "seq": 254,
-      "t": 46.9,
+      "seq": 309,
+      "t": 39,
       "kind": "task",
       "actor": "M-1",
-      "text": "Arrived on scene at West Clinic; started work on M-4"
+      "text": "Resupply received: +1 supplies (RS-1)"
     },
     {
-      "seq": 255,
-      "t": 47.1,
+      "seq": 310,
+      "t": 39.1,
       "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-1 [cfp] {\"incidentId\":\"F-8\",\"type\":\"fire\",\"site\":\"Central Plaza\",\"priority\":24.5,\"workRemaining\":85,\"pos\":{\"x\":42.5,\"z\":39.5}}"
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Task M-5 completed"
     },
     {
-      "seq": 256,
-      "t": 47.1,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP F-8 priority 24.4 → FF-1"
-    },
-    {
-      "seq": 257,
-      "t": 47.1,
-      "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-8\",\"utility\":25.8,\"eta\":3.8}"
-    },
-    {
-      "seq": 258,
-      "t": 47.1,
-      "kind": "decision",
-      "actor": "FF-1",
-      "text": "Bid on F-8 with utility 25.8"
-    },
-    {
-      "seq": 259,
-      "t": 48.1,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-1 [award] {\"incidentId\":\"F-8\",\"utility\":25.8}"
-    },
-    {
-      "seq": 260,
-      "t": 48.1,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award F-8 (fire, priority 24.9) to FF-1; bids: FF-1:25.8"
-    },
-    {
-      "seq": 261,
-      "t": 48.1,
-      "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"F-8\"}"
-    },
-    {
-      "seq": 262,
-      "t": 48.1,
+      "seq": 311,
+      "t": 39.1,
       "kind": "task",
-      "actor": "FF-1",
-      "text": "Accept F-8 (fire at Central Plaza); en route"
+      "actor": "M-2",
+      "text": "Completed M-5 at West Clinic"
     },
     {
-      "seq": 263,
-      "t": 48.2,
+      "seq": 312,
+      "t": 39.3,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "M-5 confirmed complete by Medical Beta; shared situation updated"
+    },
+    {
+      "seq": 313,
+      "t": 39.3,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Task M-4 completed"
+    },
+    {
+      "seq": 314,
+      "t": 39.3,
+      "kind": "task",
+      "actor": "M-1",
+      "text": "Completed M-4 at Southeast Offices"
+    },
+    {
+      "seq": 315,
+      "t": 39.4,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Alpha: Task announcement for M-6: casualty at Riverside Mall, priority 20.5"
+    },
+    {
+      "seq": 316,
+      "t": 39.4,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Task announcement for M-6: casualty at Riverside Mall, priority 20.5"
+    },
+    {
+      "seq": 317,
+      "t": 39.4,
       "kind": "decision",
-      "actor": "FF-2",
-      "text": "Refilling water at HYD2"
+      "actor": "C-1",
+      "text": "Call for proposals M-6 (priority 20.4) → Medical Alpha, Medical Beta"
     },
     {
-      "seq": 264,
-      "t": 48.4,
+      "seq": 318,
+      "t": 39.5,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Rescue Alpha: Assignment decision: R-3 awarded (winning utility 31.8)"
+    },
+    {
+      "seq": 319,
+      "t": 39.5,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award R-3 (priority 20.6) to Rescue Alpha; bids: Rescue Alpha 31.8"
+    },
+    {
+      "seq": 320,
+      "t": 39.6,
       "kind": "message",
       "actor": "R-2",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"R-2\"}"
+      "text": "→ Emergency Coordinator: Task R-2 completed"
     },
     {
-      "seq": 265,
-      "t": 48.4,
+      "seq": 321,
+      "t": 39.6,
       "kind": "task",
       "actor": "R-2",
       "text": "Completed R-2 at East Tower"
     },
     {
-      "seq": 266,
-      "t": 48.5,
+      "seq": 322,
+      "t": 39.6,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Bid for M-6: utility 18.2, arrival in 3.7 s"
+    },
+    {
+      "seq": 323,
+      "t": 39.6,
+      "kind": "decision",
+      "actor": "M-2",
+      "text": "Bid on M-6 with utility 18.2 — moderate priority 21, far (67 m), supplies available"
+    },
+    {
+      "seq": 324,
+      "t": 39.7,
       "kind": "task",
       "actor": "C-1",
-      "text": "R-2 confirmed complete by R-2"
+      "text": "M-4 confirmed complete by Medical Alpha; shared situation updated"
     },
     {
-      "seq": 267,
-      "t": 50.5,
-      "kind": "failure",
-      "actor": "M-1",
-      "text": "Action failed on M-4 (attempt 1); progress set back 4.8"
-    },
-    {
-      "seq": 268,
-      "t": 50.5,
-      "kind": "adaptation",
-      "actor": "M-1",
-      "text": "Retrying M-4"
-    },
-    {
-      "seq": 269,
-      "t": 50.6,
-      "kind": "failure",
+      "seq": 325,
+      "t": 39.8,
+      "kind": "message",
       "actor": "R-1",
-      "text": "Action failed on R-3 (attempt 1); progress set back 9.6"
+      "text": "→ Emergency Coordinator: Accepted assignment R-3"
     },
     {
-      "seq": 270,
-      "t": 50.6,
-      "kind": "adaptation",
-      "actor": "R-1",
-      "text": "Retrying R-3"
-    },
-    {
-      "seq": 271,
-      "t": 51.1,
+      "seq": 326,
+      "t": 39.8,
       "kind": "task",
-      "actor": "FF-3",
-      "text": "Arrived on scene at North Market; started work on F-7"
+      "actor": "R-1",
+      "text": "Accepted R-3 (rescue at South School); en route"
     },
     {
-      "seq": 272,
-      "t": 51.6,
+      "seq": 327,
+      "t": 39.8,
       "kind": "message",
       "actor": "M-1",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"M-4\"}"
+      "text": "→ Emergency Coordinator: Declined M-6: agent busy"
     },
     {
-      "seq": 273,
-      "t": 51.6,
-      "kind": "task",
+      "seq": 328,
+      "t": 39.8,
+      "kind": "decision",
       "actor": "M-1",
-      "text": "Completed M-4 at West Clinic"
+      "text": "Declined M-6: agent busy"
     },
     {
-      "seq": 274,
-      "t": 51.7,
+      "seq": 329,
+      "t": 39.9,
+      "kind": "task",
+      "actor": "R-1",
+      "text": "Arrived on scene at South School; started work on R-3"
+    },
+    {
+      "seq": 330,
+      "t": 40,
       "kind": "task",
       "actor": "C-1",
-      "text": "M-4 confirmed complete by M-1"
+      "text": "R-2 confirmed complete by Rescue Beta; shared situation updated"
     },
     {
-      "seq": 275,
-      "t": 51.7,
+      "seq": 331,
+      "t": 40,
       "kind": "decision",
-      "actor": "M-1",
-      "text": "Supplies low (1.3); going to Medical Store to restock"
+      "actor": "C-1",
+      "text": "Medical Alpha declined M-6: agent busy"
     },
     {
-      "seq": 276,
-      "t": 51.8,
+      "seq": 332,
+      "t": 40.1,
       "kind": "decision",
-      "actor": "FF-2",
-      "text": "Tank full at HYD2"
-    },
-    {
-      "seq": 277,
-      "t": 53.7,
-      "kind": "task",
       "actor": "FF-1",
-      "text": "Arrived on scene at Central Plaza; started work on F-8"
+      "text": "Refilling water at Hydrant East"
     },
     {
-      "seq": 278,
-      "t": 53.8,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"M-5\",\"type\":\"medical\",\"site\":\"Southeast Offices\",\"severity\":2,\"priority\":20}"
-    },
-    {
-      "seq": 279,
-      "t": 53.8,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Casualty at Southeast Offices [M-5] severity 2"
-    },
-    {
-      "seq": 280,
-      "t": 53.8,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "M-5 pending: no idle Casualty unit available"
-    },
-    {
-      "seq": 281,
-      "t": 54.5,
-      "kind": "message",
-      "actor": "R-1",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"R-3\"}"
-    },
-    {
-      "seq": 282,
-      "t": 54.5,
-      "kind": "task",
-      "actor": "R-1",
-      "text": "Completed R-3 at South School"
-    },
-    {
-      "seq": 283,
-      "t": 54.6,
-      "kind": "task",
-      "actor": "C-1",
-      "text": "R-3 confirmed complete by R-1"
-    },
-    {
-      "seq": 284,
-      "t": 56.7,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"R-4\",\"type\":\"rescue\",\"site\":\"East Tower\",\"severity\":2,\"priority\":20}"
-    },
-    {
-      "seq": 285,
-      "t": 56.7,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Collapse / Trapped at East Tower [R-4] severity 2"
-    },
-    {
-      "seq": 286,
-      "t": 56.7,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ R-1 [cfp] {\"incidentId\":\"R-4\",\"type\":\"rescue\",\"site\":\"East Tower\",\"priority\":20,\"workRemaining\":64,\"pos\":{\"x\":84,\"z\":16.5}}"
-    },
-    {
-      "seq": 287,
-      "t": 56.7,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ R-2 [cfp] {\"incidentId\":\"R-4\",\"type\":\"rescue\",\"site\":\"East Tower\",\"priority\":20,\"workRemaining\":64,\"pos\":{\"x\":84,\"z\":16.5}}"
-    },
-    {
-      "seq": 288,
-      "t": 56.7,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP R-4 priority 20.0 → R-1, R-2"
-    },
-    {
-      "seq": 289,
-      "t": 56.7,
-      "kind": "message",
-      "actor": "R-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"R-4\",\"utility\":16,\"eta\":5.2}"
-    },
-    {
-      "seq": 290,
-      "t": 56.7,
-      "kind": "decision",
-      "actor": "R-1",
-      "text": "Bid on R-4 with utility 16.0"
-    },
-    {
-      "seq": 291,
-      "t": 56.7,
-      "kind": "message",
-      "actor": "R-2",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"R-4\",\"utility\":31.3,\"eta\":0.2}"
-    },
-    {
-      "seq": 292,
-      "t": 56.7,
-      "kind": "decision",
-      "actor": "R-2",
-      "text": "Bid on R-4 with utility 31.3"
-    },
-    {
-      "seq": 293,
-      "t": 57.7,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ R-2 [award] {\"incidentId\":\"R-4\",\"utility\":31.3}"
-    },
-    {
-      "seq": 294,
-      "t": 57.7,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award R-4 (rescue, priority 20.4) to R-2; bids: R-2:31.3, R-1:16.0"
-    },
-    {
-      "seq": 295,
-      "t": 57.7,
-      "kind": "message",
-      "actor": "R-2",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"R-4\"}"
-    },
-    {
-      "seq": 296,
-      "t": 57.7,
-      "kind": "task",
-      "actor": "R-2",
-      "text": "Accept R-4 (rescue at East Tower); en route"
-    },
-    {
-      "seq": 297,
-      "t": 57.9,
-      "kind": "task",
-      "actor": "R-2",
-      "text": "Arrived on scene at East Tower; started work on R-4"
-    },
-    {
-      "seq": 298,
-      "t": 58.8,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "M-5 pending: no idle Casualty unit available"
-    },
-    {
-      "seq": 299,
-      "t": 58.8,
+      "seq": 333,
+      "t": 40.1,
       "kind": "decision",
       "actor": "M-1",
       "text": "Restocked medical supplies to 6"
     },
     {
-      "seq": 300,
-      "t": 59.8,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ M-1 [cfp] {\"incidentId\":\"M-5\",\"type\":\"medical\",\"site\":\"Southeast Offices\",\"priority\":23,\"workRemaining\":32,\"pos\":{\"x\":83.5,\"z\":83.5}}"
-    },
-    {
-      "seq": 301,
-      "t": 59.8,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP M-5 priority 23.0 → M-1"
-    },
-    {
-      "seq": 302,
-      "t": 59.8,
-      "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"M-5\",\"utility\":34.8,\"eta\":0.5}"
-    },
-    {
-      "seq": 303,
-      "t": 59.8,
-      "kind": "decision",
-      "actor": "M-1",
-      "text": "Bid on M-5 with utility 34.8"
-    },
-    {
-      "seq": 304,
-      "t": 60.3,
-      "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"F-7\"}"
-    },
-    {
-      "seq": 305,
-      "t": 60.3,
-      "kind": "task",
-      "actor": "FF-3",
-      "text": "Completed F-7 at North Market"
-    },
-    {
-      "seq": 306,
-      "t": 60.4,
-      "kind": "task",
-      "actor": "C-1",
-      "text": "F-7 confirmed complete by FF-3"
-    },
-    {
-      "seq": 307,
-      "t": 60.8,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ M-1 [award] {\"incidentId\":\"M-5\",\"utility\":34.8}"
-    },
-    {
-      "seq": 308,
-      "t": 60.8,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award M-5 (medical, priority 23.5) to M-1; bids: M-1:34.8"
-    },
-    {
-      "seq": 309,
-      "t": 60.8,
-      "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"F-8\"}"
-    },
-    {
-      "seq": 310,
-      "t": 60.8,
-      "kind": "task",
-      "actor": "FF-1",
-      "text": "Completed F-8 at Central Plaza"
-    },
-    {
-      "seq": 311,
-      "t": 60.8,
-      "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"M-5\"}"
-    },
-    {
-      "seq": 312,
-      "t": 60.8,
-      "kind": "task",
-      "actor": "M-1",
-      "text": "Accept M-5 (medical at Southeast Offices); en route"
-    },
-    {
-      "seq": 313,
-      "t": 60.9,
-      "kind": "task",
-      "actor": "C-1",
-      "text": "F-8 confirmed complete by FF-1"
-    },
-    {
-      "seq": 314,
-      "t": 61.2,
-      "kind": "task",
-      "actor": "M-1",
-      "text": "Arrived on scene at Southeast Offices; started work on M-5"
-    },
-    {
-      "seq": 315,
-      "t": 61.6,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"F-9\",\"type\":\"fire\",\"site\":\"North Market\",\"severity\":2,\"priority\":20}"
-    },
-    {
-      "seq": 316,
-      "t": 61.6,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Fire at North Market [F-9] severity 2"
-    },
-    {
-      "seq": 317,
-      "t": 61.6,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-1 [cfp] {\"incidentId\":\"F-9\",\"type\":\"fire\",\"site\":\"North Market\",\"priority\":20,\"workRemaining\":85,\"pos\":{\"x\":48.5,\"z\":17}}"
-    },
-    {
-      "seq": 318,
-      "t": 61.6,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-2 [cfp] {\"incidentId\":\"F-9\",\"type\":\"fire\",\"site\":\"North Market\",\"priority\":20,\"workRemaining\":85,\"pos\":{\"x\":48.5,\"z\":17}}"
-    },
-    {
-      "seq": 319,
-      "t": 61.6,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-3 [cfp] {\"incidentId\":\"F-9\",\"type\":\"fire\",\"site\":\"North Market\",\"priority\":20,\"workRemaining\":85,\"pos\":{\"x\":48.5,\"z\":17}}"
-    },
-    {
-      "seq": 320,
-      "t": 61.6,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "CFP F-9 priority 20.0 → FF-1, FF-2, FF-3"
-    },
-    {
-      "seq": 321,
-      "t": 61.6,
-      "kind": "message",
-      "actor": "FF-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-9\",\"utility\":26.9,\"eta\":1.5}"
-    },
-    {
-      "seq": 322,
-      "t": 61.6,
-      "kind": "decision",
-      "actor": "FF-1",
-      "text": "Bid on F-9 with utility 26.9"
-    },
-    {
-      "seq": 323,
-      "t": 61.6,
-      "kind": "message",
-      "actor": "FF-2",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-9\",\"utility\":23.1,\"eta\":2.5}"
-    },
-    {
-      "seq": 324,
-      "t": 61.6,
-      "kind": "decision",
-      "actor": "FF-2",
-      "text": "Bid on F-9 with utility 23.1"
-    },
-    {
-      "seq": 325,
-      "t": 61.6,
-      "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"F-9\",\"utility\":31.5,\"eta\":0.1}"
-    },
-    {
-      "seq": 326,
-      "t": 61.6,
-      "kind": "decision",
-      "actor": "FF-3",
-      "text": "Bid on F-9 with utility 31.5"
-    },
-    {
-      "seq": 327,
-      "t": 62.6,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ FF-3 [award] {\"incidentId\":\"F-9\",\"utility\":31.5}"
-    },
-    {
-      "seq": 328,
-      "t": 62.6,
-      "kind": "decision",
-      "actor": "C-1",
-      "text": "Award F-9 (fire, priority 20.4) to FF-3; bids: FF-3:31.5, FF-1:26.9, FF-2:23.1"
-    },
-    {
-      "seq": 329,
-      "t": 62.6,
-      "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"F-9\"}"
-    },
-    {
-      "seq": 330,
-      "t": 62.6,
-      "kind": "task",
-      "actor": "FF-3",
-      "text": "Accept F-9 (fire at North Market); en route"
-    },
-    {
-      "seq": 331,
-      "t": 62.7,
-      "kind": "task",
-      "actor": "FF-3",
-      "text": "Arrived on scene at North Market; started work on F-9"
-    },
-    {
-      "seq": 332,
-      "t": 64.8,
-      "kind": "message",
-      "actor": "ENV",
-      "text": "→ C-1 [incident.new] {\"id\":\"R-5\",\"type\":\"rescue\",\"site\":\"South School\",\"severity\":1,\"priority\":10}"
-    },
-    {
-      "seq": 333,
-      "t": 64.8,
-      "kind": "event",
-      "actor": "C-1",
-      "text": "New Collapse / Trapped at South School [R-5] severity 1"
-    },
-    {
       "seq": 334,
-      "t": 64.8,
-      "kind": "message",
-      "actor": "C-1",
-      "text": "→ R-1 [cfp] {\"incidentId\":\"R-5\",\"type\":\"rescue\",\"site\":\"South School\",\"priority\":10,\"workRemaining\":46,\"pos\":{\"x\":51.5,\"z\":78.5}}"
+      "t": 40.2,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Arrived on scene at North Market; started work on F-6"
     },
     {
       "seq": 335,
-      "t": 64.8,
-      "kind": "decision",
+      "t": 40.6,
+      "kind": "message",
       "actor": "C-1",
-      "text": "CFP R-5 priority 10.0 → R-1"
+      "text": "→ Medical Beta: Assignment decision: M-6 awarded (winning utility 18.2)"
     },
     {
       "seq": 336,
-      "t": 64.8,
-      "kind": "message",
-      "actor": "R-1",
-      "text": "→ C-1 [proposal] {\"incidentId\":\"R-5\",\"utility\":15.3,\"eta\":0.2}"
+      "t": 40.6,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award M-6 (priority 21.1) to Medical Beta; bids: Medical Beta 18.2"
     },
     {
       "seq": 337,
-      "t": 64.8,
-      "kind": "decision",
-      "actor": "R-1",
-      "text": "Bid on R-5 with utility 15.3"
+      "t": 40.9,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Accepted assignment M-6"
     },
     {
       "seq": 338,
-      "t": 65.1,
-      "kind": "message",
-      "actor": "R-2",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"R-4\"}"
+      "t": 40.9,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Accepted M-6 (medical at Riverside Mall); en route"
     },
     {
       "seq": 339,
-      "t": 65.1,
+      "t": 42.7,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Arrived on scene at Southwest Houses; started work on F-7"
+    },
+    {
+      "seq": 340,
+      "t": 43,
+      "kind": "decision",
+      "actor": "FF-1",
+      "text": "Tank full at Hydrant East"
+    },
+    {
+      "seq": 341,
+      "t": 43.3,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Alpha: Task announcement for F-8: fire at Riverside Mall, priority 12.5"
+    },
+    {
+      "seq": 342,
+      "t": 43.3,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-8 (priority 12.5) → Firefighter Alpha"
+    },
+    {
+      "seq": 343,
+      "t": 43.7,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Bid for F-8: utility 9.7, arrival in 3 s"
+    },
+    {
+      "seq": 344,
+      "t": 43.7,
+      "kind": "decision",
+      "actor": "FF-1",
+      "text": "Bid on F-8 with utility 9.7 — moderate priority 13, far (48 m), enough water"
+    },
+    {
+      "seq": 345,
+      "t": 44.5,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Alpha: Assignment decision: F-8 awarded (winning utility 9.7)"
+    },
+    {
+      "seq": 346,
+      "t": 44.5,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-8 (priority 13.1) to Firefighter Alpha; bids: Firefighter Alpha 9.7"
+    },
+    {
+      "seq": 347,
+      "t": 44.5,
+      "kind": "failure",
+      "actor": "FF-3",
+      "text": "Action failed on F-7 (attempt 1); progress set back 9"
+    },
+    {
+      "seq": 348,
+      "t": 44.5,
+      "kind": "adaptation",
+      "actor": "FF-3",
+      "text": "Retrying F-7"
+    },
+    {
+      "seq": 349,
+      "t": 44.5,
+      "kind": "failure",
+      "actor": "R-1",
+      "text": "Action failed on R-3 (attempt 1); progress set back 9.6"
+    },
+    {
+      "seq": 350,
+      "t": 44.5,
+      "kind": "adaptation",
+      "actor": "R-1",
+      "text": "Retrying R-3"
+    },
+    {
+      "seq": 351,
+      "t": 44.7,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Accepted assignment F-8"
+    },
+    {
+      "seq": 352,
+      "t": 44.7,
+      "kind": "task",
+      "actor": "FF-1",
+      "text": "Accepted F-8 (fire at Riverside Mall); en route"
+    },
+    {
+      "seq": 353,
+      "t": 45.3,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Arrived on scene at Riverside Mall; started work on M-6"
+    },
+    {
+      "seq": 354,
+      "t": 46.6,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New fire reported at Central Plaza (F-9), severity 2"
+    },
+    {
+      "seq": 355,
+      "t": 46.9,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New fire at Central Plaza [F-9], severity 2"
+    },
+    {
+      "seq": 356,
+      "t": 46.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "F-9 waiting: no idle fire unit available"
+    },
+    {
+      "seq": 357,
+      "t": 47.3,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Task F-6 completed"
+    },
+    {
+      "seq": 358,
+      "t": 47.3,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Completed F-6 at North Market"
+    },
+    {
+      "seq": 359,
+      "t": 47.7,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "F-6 confirmed complete by Firefighter Beta; shared situation updated"
+    },
+    {
+      "seq": 360,
+      "t": 47.7,
+      "kind": "task",
+      "actor": "FF-1",
+      "text": "Arrived on scene at Riverside Mall; started work on F-8"
+    },
+    {
+      "seq": 361,
+      "t": 48.2,
+      "kind": "message",
+      "actor": "R-1",
+      "text": "→ Emergency Coordinator: Task R-3 completed"
+    },
+    {
+      "seq": 362,
+      "t": 48.2,
+      "kind": "task",
+      "actor": "R-1",
+      "text": "Completed R-3 at South School"
+    },
+    {
+      "seq": 363,
+      "t": 48.2,
+      "kind": "message",
+      "actor": "R-1",
+      "text": "→ Emergency Coordinator: Requested medical support at South School for R-3"
+    },
+    {
+      "seq": 364,
+      "t": 48.5,
+      "kind": "support",
+      "actor": "C-1",
+      "text": "Rescue Alpha requested medical support at South School; dispatching a medical team (M-7)"
+    },
+    {
+      "seq": 365,
+      "t": 48.5,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New casualty at South School [M-7], severity 2 — casualties found by rescue team"
+    },
+    {
+      "seq": 366,
+      "t": 48.5,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "R-3 confirmed complete by Rescue Alpha; shared situation updated"
+    },
+    {
+      "seq": 367,
+      "t": 48.5,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Alpha: Task announcement for M-7: casualty at South School, priority 20"
+    },
+    {
+      "seq": 368,
+      "t": 48.5,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals M-7 (priority 20.0) → Medical Alpha"
+    },
+    {
+      "seq": 369,
+      "t": 48.6,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Task F-7 completed"
+    },
+    {
+      "seq": 370,
+      "t": 48.6,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Completed F-7 at Southwest Houses"
+    },
+    {
+      "seq": 371,
+      "t": 48.7,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Bid for M-7: utility 22.8, arrival in 2.3 s"
+    },
+    {
+      "seq": 372,
+      "t": 48.7,
+      "kind": "decision",
+      "actor": "M-1",
+      "text": "Bid on M-7 with utility 22.8 — moderate priority 20, far (42 m), supplies available"
+    },
+    {
+      "seq": 373,
+      "t": 49,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "F-7 confirmed complete by Firefighter Gamma; shared situation updated"
+    },
+    {
+      "seq": 374,
+      "t": 49.2,
+      "kind": "decision",
+      "actor": "FF-3",
+      "text": "Refilling water at Hydrant West"
+    },
+    {
+      "seq": 375,
+      "t": 49.3,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Task M-6 completed"
+    },
+    {
+      "seq": 376,
+      "t": 49.3,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Completed M-6 at Riverside Mall"
+    },
+    {
+      "seq": 377,
+      "t": 49.6,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "M-6 confirmed complete by Medical Beta; shared situation updated"
+    },
+    {
+      "seq": 378,
+      "t": 49.7,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Alpha: Assignment decision: M-7 awarded (winning utility 22.8)"
+    },
+    {
+      "seq": 379,
+      "t": 49.7,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award M-7 (priority 20.6) to Medical Alpha; bids: Medical Alpha 22.8"
+    },
+    {
+      "seq": 380,
+      "t": 50,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Accepted assignment M-7"
+    },
+    {
+      "seq": 381,
+      "t": 50,
+      "kind": "task",
+      "actor": "M-1",
+      "text": "Accepted M-7 (medical at South School); en route"
+    },
+    {
+      "seq": 382,
+      "t": 51.8,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New collapse / trapped reported at East Tower (R-4), severity 2"
+    },
+    {
+      "seq": 383,
+      "t": 51.8,
+      "kind": "decision",
+      "actor": "M-2",
+      "text": "Restocked medical supplies to 6"
+    },
+    {
+      "seq": 384,
+      "t": 51.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "F-9 waiting: no idle fire unit available"
+    },
+    {
+      "seq": 385,
+      "t": 52.1,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New collapse / trapped at East Tower [R-4], severity 2"
+    },
+    {
+      "seq": 386,
+      "t": 52.1,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Rescue Alpha: Task announcement for R-4: collapse / trapped at East Tower, priority 20"
+    },
+    {
+      "seq": 387,
+      "t": 52.1,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Rescue Beta: Task announcement for R-4: collapse / trapped at East Tower, priority 20"
+    },
+    {
+      "seq": 388,
+      "t": 52.1,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals R-4 (priority 20.0) → Rescue Alpha, Rescue Beta"
+    },
+    {
+      "seq": 389,
+      "t": 52.3,
+      "kind": "message",
+      "actor": "R-1",
+      "text": "→ Emergency Coordinator: Bid for R-4: utility 16.1, arrival in 5.2 s"
+    },
+    {
+      "seq": 390,
+      "t": 52.3,
+      "kind": "decision",
+      "actor": "R-1",
+      "text": "Bid on R-4 with utility 16.1 — moderate priority 20, far (73 m), rescue kit ready"
+    },
+    {
+      "seq": 391,
+      "t": 52.4,
+      "kind": "message",
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Bid for R-4: utility 31.5, arrival in 0.2 s"
+    },
+    {
+      "seq": 392,
+      "t": 52.4,
+      "kind": "decision",
+      "actor": "R-2",
+      "text": "Bid on R-4 with utility 31.5 — moderate priority 20, close, rescue kit ready"
+    },
+    {
+      "seq": 393,
+      "t": 52.7,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Task F-8 completed"
+    },
+    {
+      "seq": 394,
+      "t": 52.7,
+      "kind": "task",
+      "actor": "FF-1",
+      "text": "Completed F-8 at Riverside Mall"
+    },
+    {
+      "seq": 395,
+      "t": 52.8,
+      "kind": "task",
+      "actor": "M-1",
+      "text": "Arrived on scene at South School; started work on M-7"
+    },
+    {
+      "seq": 396,
+      "t": 52.9,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "F-8 confirmed complete by Firefighter Alpha; shared situation updated"
+    },
+    {
+      "seq": 397,
+      "t": 52.9,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Alpha: Task announcement for F-9: fire at Central Plaza, priority 23"
+    },
+    {
+      "seq": 398,
+      "t": 52.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-9 (priority 22.9) → Firefighter Alpha"
+    },
+    {
+      "seq": 399,
+      "t": 53.1,
+      "kind": "decision",
+      "actor": "FF-3",
+      "text": "Tank full at Hydrant West"
+    },
+    {
+      "seq": 400,
+      "t": 53.2,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Bid for F-9: utility 26, arrival in 3.1 s"
+    },
+    {
+      "seq": 401,
+      "t": 53.2,
+      "kind": "decision",
+      "actor": "FF-1",
+      "text": "Bid on F-9 with utility 26.0 — high priority 23, far (50 m), enough water"
+    },
+    {
+      "seq": 402,
+      "t": 53.4,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Rescue Beta: Assignment decision: R-4 awarded (winning utility 31.5)"
+    },
+    {
+      "seq": 403,
+      "t": 53.4,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award R-4 (priority 20.6) to Rescue Beta; bids: Rescue Beta 31.5, Rescue Alpha 16.1"
+    },
+    {
+      "seq": 404,
+      "t": 53.7,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New fire reported at Riverside Mall (F-10), severity 2"
+    },
+    {
+      "seq": 405,
+      "t": 53.7,
+      "kind": "message",
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Accepted assignment R-4"
+    },
+    {
+      "seq": 406,
+      "t": 53.7,
+      "kind": "task",
+      "actor": "R-2",
+      "text": "Accepted R-4 (rescue at East Tower); en route"
+    },
+    {
+      "seq": 407,
+      "t": 53.9,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New fire at Riverside Mall [F-10], severity 2"
+    },
+    {
+      "seq": 408,
+      "t": 53.9,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Alpha: Task announcement for F-10: fire at Riverside Mall, priority 20"
+    },
+    {
+      "seq": 409,
+      "t": 53.9,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Task announcement for F-10: fire at Riverside Mall, priority 20"
+    },
+    {
+      "seq": 410,
+      "t": 53.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-10 (priority 20.0) → Firefighter Alpha, Firefighter Gamma"
+    },
+    {
+      "seq": 411,
+      "t": 53.9,
+      "kind": "task",
+      "actor": "R-2",
+      "text": "Arrived on scene at East Tower; started work on R-4"
+    },
+    {
+      "seq": 412,
+      "t": 54.1,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Alpha: Assignment decision: F-9 awarded (winning utility 26)"
+    },
+    {
+      "seq": 413,
+      "t": 54.1,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-9 (priority 23.6) to Firefighter Alpha; bids: Firefighter Alpha 26.0"
+    },
+    {
+      "seq": 414,
+      "t": 54.1,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Bid for F-10: utility 14.2, arrival in 5.1 s"
+    },
+    {
+      "seq": 415,
+      "t": 54.1,
+      "kind": "decision",
+      "actor": "FF-3",
+      "text": "Bid on F-10 with utility 14.2 — moderate priority 20, far (81 m), enough water"
+    },
+    {
+      "seq": 416,
+      "t": 54.2,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Bid for F-10: utility 31.5, arrival in 0.2 s"
+    },
+    {
+      "seq": 417,
+      "t": 54.2,
+      "kind": "decision",
+      "actor": "FF-1",
+      "text": "Bid on F-10 with utility 31.5 — moderate priority 20, close, enough water"
+    },
+    {
+      "seq": 418,
+      "t": 54.3,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Accepted assignment F-9"
+    },
+    {
+      "seq": 419,
+      "t": 54.3,
+      "kind": "task",
+      "actor": "FF-1",
+      "text": "Accepted F-9 (fire at Central Plaza); en route"
+    },
+    {
+      "seq": 420,
+      "t": 54.7,
+      "kind": "decision",
+      "actor": "FF-2",
+      "text": "Refilling water at Hydrant East"
+    },
+    {
+      "seq": 421,
+      "t": 55.1,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Assignment decision: F-10 awarded (winning utility 14.2)"
+    },
+    {
+      "seq": 422,
+      "t": 55.1,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-10 (priority 20.6) to Firefighter Gamma; bids: Firefighter Gamma 14.2"
+    },
+    {
+      "seq": 423,
+      "t": 55.4,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Accepted assignment F-10"
+    },
+    {
+      "seq": 424,
+      "t": 55.4,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Accepted F-10 (fire at Riverside Mall); en route"
+    },
+    {
+      "seq": 425,
+      "t": 56.8,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Task M-7 completed"
+    },
+    {
+      "seq": 426,
+      "t": 56.8,
+      "kind": "task",
+      "actor": "M-1",
+      "text": "Completed M-7 at South School"
+    },
+    {
+      "seq": 427,
+      "t": 57.1,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "M-7 confirmed complete by Medical Alpha; shared situation updated"
+    },
+    {
+      "seq": 428,
+      "t": 57.5,
+      "kind": "task",
+      "actor": "FF-1",
+      "text": "Arrived on scene at Central Plaza; started work on F-9"
+    },
+    {
+      "seq": 429,
+      "t": 58.5,
+      "kind": "decision",
+      "actor": "FF-2",
+      "text": "Tank full at Hydrant East"
+    },
+    {
+      "seq": 430,
+      "t": 59.9,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New fire reported at North Market (F-11), severity 3"
+    },
+    {
+      "seq": 431,
+      "t": 60.1,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New fire at North Market [F-11], severity 3"
+    },
+    {
+      "seq": 432,
+      "t": 60.1,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Beta: Task announcement for F-11: fire at North Market, priority 30"
+    },
+    {
+      "seq": 433,
+      "t": 60.1,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals F-11 (priority 30.0) → Firefighter Beta"
+    },
+    {
+      "seq": 434,
+      "t": 60.4,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Bid for F-11: utility 39.9, arrival in 2.3 s"
+    },
+    {
+      "seq": 435,
+      "t": 60.4,
+      "kind": "decision",
+      "actor": "FF-2",
+      "text": "Bid on F-11 with utility 39.9 — high priority 30, far (37 m), enough water"
+    },
+    {
+      "seq": 436,
+      "t": 61.1,
+      "kind": "message",
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Task R-4 completed"
+    },
+    {
+      "seq": 437,
+      "t": 61.1,
       "kind": "task",
       "actor": "R-2",
       "text": "Completed R-4 at East Tower"
     },
     {
-      "seq": 340,
-      "t": 65.2,
-      "kind": "task",
-      "actor": "C-1",
-      "text": "R-4 confirmed complete by R-2"
-    },
-    {
-      "seq": 341,
-      "t": 65.2,
+      "seq": 438,
+      "t": 61.1,
       "kind": "message",
-      "actor": "M-1",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"M-5\"}"
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Requested medical support at East Tower for R-4"
     },
     {
-      "seq": 342,
-      "t": 65.2,
-      "kind": "task",
-      "actor": "M-1",
-      "text": "Completed M-5 at Southeast Offices"
+      "seq": 439,
+      "t": 61.2,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New casualty reported at Southeast Offices (M-8), severity 2"
     },
     {
-      "seq": 343,
-      "t": 65.3,
-      "kind": "task",
+      "seq": 440,
+      "t": 61.4,
+      "kind": "event",
       "actor": "C-1",
-      "text": "M-5 confirmed complete by M-1"
+      "text": "New casualty at Southeast Offices [M-8], severity 2"
     },
     {
-      "seq": 344,
-      "t": 65.8,
+      "seq": 441,
+      "t": 61.4,
+      "kind": "support",
+      "actor": "C-1",
+      "text": "Rescue Beta requested medical support at East Tower; dispatching a medical team (M-9)"
+    },
+    {
+      "seq": 442,
+      "t": 61.4,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New casualty at East Tower [M-9], severity 2 — casualties found by rescue team"
+    },
+    {
+      "seq": 443,
+      "t": 61.4,
       "kind": "message",
       "actor": "C-1",
-      "text": "→ R-1 [award] {\"incidentId\":\"R-5\",\"utility\":15.3}"
+      "text": "→ Firefighter Beta: Assignment decision: F-11 awarded (winning utility 39.9)"
     },
     {
-      "seq": 345,
-      "t": 65.8,
+      "seq": 444,
+      "t": 61.4,
       "kind": "decision",
       "actor": "C-1",
-      "text": "Award R-5 (rescue, priority 10.5) to R-1; bids: R-1:15.3"
+      "text": "Award F-11 (priority 30.6) to Firefighter Beta; bids: Firefighter Beta 39.9"
     },
     {
-      "seq": 346,
-      "t": 65.8,
+      "seq": 445,
+      "t": 61.4,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Alpha: Task announcement for M-8: casualty at Southeast Offices, priority 20"
+    },
+    {
+      "seq": 446,
+      "t": 61.4,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Task announcement for M-8: casualty at Southeast Offices, priority 20"
+    },
+    {
+      "seq": 447,
+      "t": 61.4,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals M-8 (priority 20.0) → Medical Alpha, Medical Beta"
+    },
+    {
+      "seq": 448,
+      "t": 61.4,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Alpha: Task announcement for M-9: casualty at East Tower, priority 20"
+    },
+    {
+      "seq": 449,
+      "t": 61.4,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Task announcement for M-9: casualty at East Tower, priority 20"
+    },
+    {
+      "seq": 450,
+      "t": 61.4,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals M-9 (priority 20.0) → Medical Alpha, Medical Beta"
+    },
+    {
+      "seq": 451,
+      "t": 61.5,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "R-4 confirmed complete by Rescue Beta; shared situation updated"
+    },
+    {
+      "seq": 452,
+      "t": 61.6,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Bid for M-9: utility 17.2, arrival in 3.8 s"
+    },
+    {
+      "seq": 453,
+      "t": 61.6,
+      "kind": "decision",
+      "actor": "M-2",
+      "text": "Bid on M-9 with utility 17.2 — moderate priority 20, far (68 m), supplies available"
+    },
+    {
+      "seq": 454,
+      "t": 61.7,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Bid for M-8: utility 30.2, arrival in 0.5 s"
+    },
+    {
+      "seq": 455,
+      "t": 61.7,
+      "kind": "decision",
+      "actor": "M-2",
+      "text": "Bid on M-8 with utility 30.2 — moderate priority 20, close, supplies available"
+    },
+    {
+      "seq": 456,
+      "t": 61.8,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Accepted assignment F-11"
+    },
+    {
+      "seq": 457,
+      "t": 61.8,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Accepted F-11 (fire at North Market); en route"
+    },
+    {
+      "seq": 458,
+      "t": 61.8,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Bid for M-8: utility 24.9, arrival in 1.9 s"
+    },
+    {
+      "seq": 459,
+      "t": 61.8,
+      "kind": "decision",
+      "actor": "M-1",
+      "text": "Bid on M-8 with utility 24.9 — moderate priority 20, far (33 m), supplies available"
+    },
+    {
+      "seq": 460,
+      "t": 61.8,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Declined M-9: committed to higher-utility M-8"
+    },
+    {
+      "seq": 461,
+      "t": 61.8,
+      "kind": "conflict",
+      "actor": "M-1",
+      "text": "Declined M-9: committed to M-8 (utility conflict resolved)"
+    },
+    {
+      "seq": 462,
+      "t": 62.2,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Medical Alpha declined M-9: committed to higher-utility M-8"
+    },
+    {
+      "seq": 463,
+      "t": 62.6,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Assignment decision: M-8 awarded (winning utility 30.2)"
+    },
+    {
+      "seq": 464,
+      "t": 62.6,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award M-8 (priority 20.6) to Medical Beta; bids: Medical Beta 30.2, Medical Alpha 24.9"
+    },
+    {
+      "seq": 465,
+      "t": 62.6,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Assignment decision: M-9 awarded (winning utility 17.2)"
+    },
+    {
+      "seq": 466,
+      "t": 62.6,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award M-9 (priority 20.6) to Medical Beta; bids: Medical Beta 17.2"
+    },
+    {
+      "seq": 467,
+      "t": 62.8,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Accepted assignment M-8"
+    },
+    {
+      "seq": 468,
+      "t": 62.8,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Accepted M-8 (medical at Southeast Offices); en route"
+    },
+    {
+      "seq": 469,
+      "t": 62.9,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Declined M-9: invalid award"
+    },
+    {
+      "seq": 470,
+      "t": 63.2,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Arrived on scene at Southeast Offices; started work on M-8"
+    },
+    {
+      "seq": 471,
+      "t": 63.3,
+      "kind": "message",
+      "actor": "ENV",
+      "text": "→ Emergency Coordinator: New collapse / trapped reported at South School (R-5), severity 2"
+    },
+    {
+      "seq": 472,
+      "t": 63.3,
+      "kind": "guardrail",
+      "actor": "C-1",
+      "text": "Invalid assignment to M-2 rejected (agent already holds a task); resolution recorded"
+    },
+    {
+      "seq": 473,
+      "t": 63.3,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Arrived on scene at Riverside Mall; started work on F-10"
+    },
+    {
+      "seq": 474,
+      "t": 63.6,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New collapse / trapped at South School [R-5], severity 2"
+    },
+    {
+      "seq": 475,
+      "t": 63.6,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Rescue Alpha: Task announcement for R-5: collapse / trapped at South School, priority 20"
+    },
+    {
+      "seq": 476,
+      "t": 63.6,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Rescue Beta: Task announcement for R-5: collapse / trapped at South School, priority 20"
+    },
+    {
+      "seq": 477,
+      "t": 63.6,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals R-5 (priority 20.0) → Rescue Alpha, Rescue Beta"
+    },
+    {
+      "seq": 478,
+      "t": 63.7,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Alpha: Task announcement for M-9: casualty at East Tower, priority 21.1"
+    },
+    {
+      "seq": 479,
+      "t": 63.7,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals M-9 (priority 21.1) → Medical Alpha"
+    },
+    {
+      "seq": 480,
+      "t": 63.8,
       "kind": "message",
       "actor": "R-1",
-      "text": "→ C-1 [award.accepted] {\"incidentId\":\"R-5\"}"
+      "text": "→ Emergency Coordinator: Bid for R-5: utility 31.4, arrival in 0.2 s"
     },
     {
-      "seq": 347,
-      "t": 65.8,
+      "seq": 481,
+      "t": 63.8,
+      "kind": "decision",
+      "actor": "R-1",
+      "text": "Bid on R-5 with utility 31.4 — moderate priority 20, close, rescue kit ready"
+    },
+    {
+      "seq": 482,
+      "t": 63.8,
+      "kind": "message",
+      "actor": "R-2",
+      "text": "→ Emergency Coordinator: Bid for R-5: utility 16.6, arrival in 5 s"
+    },
+    {
+      "seq": 483,
+      "t": 63.8,
+      "kind": "decision",
+      "actor": "R-2",
+      "text": "Bid on R-5 with utility 16.6 — moderate priority 20, far (70 m), rescue kit ready"
+    },
+    {
+      "seq": 484,
+      "t": 64,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Bid for M-9: utility 17.7, arrival in 4.1 s"
+    },
+    {
+      "seq": 485,
+      "t": 64,
+      "kind": "decision",
+      "actor": "M-1",
+      "text": "Bid on M-9 with utility 17.7 — moderate priority 21, far (74 m), supplies available"
+    },
+    {
+      "seq": 486,
+      "t": 64.6,
+      "kind": "message",
+      "actor": "FF-1",
+      "text": "→ Emergency Coordinator: Task F-9 completed"
+    },
+    {
+      "seq": 487,
+      "t": 64.6,
+      "kind": "task",
+      "actor": "FF-1",
+      "text": "Completed F-9 at Central Plaza"
+    },
+    {
+      "seq": 488,
+      "t": 64.8,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "F-9 confirmed complete by Firefighter Alpha; shared situation updated"
+    },
+    {
+      "seq": 489,
+      "t": 64.9,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Rescue Alpha: Assignment decision: R-5 awarded (winning utility 31.4)"
+    },
+    {
+      "seq": 490,
+      "t": 64.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award R-5 (priority 20.6) to Rescue Alpha; bids: Rescue Alpha 31.4, Rescue Beta 16.6"
+    },
+    {
+      "seq": 491,
+      "t": 64.9,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Alpha: Assignment decision: M-9 awarded (winning utility 17.7)"
+    },
+    {
+      "seq": 492,
+      "t": 64.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award M-9 (priority 21.7) to Medical Alpha; bids: Medical Alpha 17.7"
+    },
+    {
+      "seq": 493,
+      "t": 65.1,
+      "kind": "message",
+      "actor": "R-1",
+      "text": "→ Emergency Coordinator: Accepted assignment R-5"
+    },
+    {
+      "seq": 494,
+      "t": 65.1,
       "kind": "task",
       "actor": "R-1",
-      "text": "Accept R-5 (rescue at South School); en route"
+      "text": "Accepted R-5 (rescue at South School); en route"
     },
     {
-      "seq": 348,
-      "t": 66,
+      "seq": 495,
+      "t": 65.3,
       "kind": "task",
       "actor": "R-1",
       "text": "Arrived on scene at South School; started work on R-5"
     },
     {
-      "seq": 349,
-      "t": 69.8,
+      "seq": 496,
+      "t": 65.3,
       "kind": "message",
-      "actor": "FF-3",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"F-9\"}"
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Accepted assignment M-9"
     },
     {
-      "seq": 350,
-      "t": 69.8,
+      "seq": 497,
+      "t": 65.3,
       "kind": "task",
-      "actor": "FF-3",
-      "text": "Completed F-9 at North Market"
+      "actor": "M-1",
+      "text": "Accepted M-9 (medical at East Tower); en route"
     },
     {
-      "seq": 351,
-      "t": 69.9,
+      "seq": 498,
+      "t": 67.2,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Task M-8 completed"
+    },
+    {
+      "seq": 499,
+      "t": 67.2,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Completed M-8 at Southeast Offices"
+    },
+    {
+      "seq": 500,
+      "t": 67.6,
       "kind": "task",
       "actor": "C-1",
-      "text": "F-9 confirmed complete by FF-3"
+      "text": "M-8 confirmed complete by Medical Beta; shared situation updated"
     },
     {
-      "seq": 352,
-      "t": 69.9,
+      "seq": 501,
+      "t": 69.7,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Arrived on scene at North Market; started work on F-11"
+    },
+    {
+      "seq": 502,
+      "t": 70.4,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Task F-10 completed"
+    },
+    {
+      "seq": 503,
+      "t": 70.4,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Completed F-10 at Riverside Mall"
+    },
+    {
+      "seq": 504,
+      "t": 70.6,
+      "kind": "decision",
+      "actor": "FF-1",
+      "text": "Refilling water at Hydrant West"
+    },
+    {
+      "seq": 505,
+      "t": 70.7,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "F-10 confirmed complete by Firefighter Gamma; shared situation updated"
+    },
+    {
+      "seq": 506,
+      "t": 71.9,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Request for a support unit on F-11: fire at North Market, priority 35.8 (1 unit already working)"
+    },
+    {
+      "seq": 507,
+      "t": 71.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Support request F-11 (priority 35.8) → Firefighter Gamma"
+    },
+    {
+      "seq": 508,
+      "t": 71.9,
+      "kind": "task",
+      "actor": "M-1",
+      "text": "Arrived on scene at East Tower; started work on M-9"
+    },
+    {
+      "seq": 509,
+      "t": 72.1,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Bid for F-11: utility 45.4, arrival in 3.4 s"
+    },
+    {
+      "seq": 510,
+      "t": 72.1,
       "kind": "decision",
       "actor": "FF-3",
-      "text": "Water low (12.2); going to HYD2 to refill"
+      "text": "Bid on F-11 with utility 45.4 — critical priority 36, far (55 m), enough water"
     },
     {
-      "seq": 353,
-      "t": 71.2,
+      "seq": 511,
+      "t": 72.5,
       "kind": "message",
       "actor": "R-1",
-      "text": "→ C-1 [task.complete] {\"incidentId\":\"R-5\"}"
+      "text": "→ Emergency Coordinator: Task R-5 completed"
     },
     {
-      "seq": 354,
-      "t": 71.2,
+      "seq": 512,
+      "t": 72.5,
       "kind": "task",
       "actor": "R-1",
       "text": "Completed R-5 at South School"
     },
     {
-      "seq": 355,
-      "t": 71.2,
+      "seq": 513,
+      "t": 72.5,
+      "kind": "message",
+      "actor": "R-1",
+      "text": "→ Emergency Coordinator: Requested medical support at South School for R-5"
+    },
+    {
+      "seq": 514,
+      "t": 72.7,
+      "kind": "support",
+      "actor": "C-1",
+      "text": "Rescue Alpha requested medical support at South School; dispatching a medical team (M-10)"
+    },
+    {
+      "seq": 515,
+      "t": 72.7,
+      "kind": "event",
+      "actor": "C-1",
+      "text": "New casualty at South School [M-10], severity 2 — casualties found by rescue team"
+    },
+    {
+      "seq": 516,
+      "t": 72.7,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Task announcement for M-10: casualty at South School, priority 20"
+    },
+    {
+      "seq": 517,
+      "t": 72.7,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Call for proposals M-10 (priority 20.0) → Medical Beta"
+    },
+    {
+      "seq": 518,
+      "t": 72.8,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "R-5 confirmed complete by Rescue Alpha; shared situation updated"
+    },
+    {
+      "seq": 519,
+      "t": 73,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Bid for M-10: utility 24.8, arrival in 1.9 s"
+    },
+    {
+      "seq": 520,
+      "t": 73,
+      "kind": "decision",
+      "actor": "M-2",
+      "text": "Bid on M-10 with utility 24.8 — moderate priority 20, far (33 m), supplies available"
+    },
+    {
+      "seq": 521,
+      "t": 73.2,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Firefighter Gamma: Assignment decision: F-11 awarded (winning utility 45.4)"
+    },
+    {
+      "seq": 522,
+      "t": 73.2,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award F-11 (priority 36.5) to Firefighter Gamma; bids: Firefighter Gamma 45.4"
+    },
+    {
+      "seq": 523,
+      "t": 73.3,
+      "kind": "decision",
+      "actor": "FF-1",
+      "text": "Tank full at Hydrant West"
+    },
+    {
+      "seq": 524,
+      "t": 73.4,
+      "kind": "message",
+      "actor": "FF-3",
+      "text": "→ Emergency Coordinator: Accepted assignment F-11"
+    },
+    {
+      "seq": 525,
+      "t": 73.4,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Accepted F-11 (fire at North Market); en route"
+    },
+    {
+      "seq": 526,
+      "t": 73.9,
+      "kind": "message",
+      "actor": "C-1",
+      "text": "→ Medical Beta: Assignment decision: M-10 awarded (winning utility 24.8)"
+    },
+    {
+      "seq": 527,
+      "t": 73.9,
+      "kind": "decision",
+      "actor": "C-1",
+      "text": "Award M-10 (priority 20.5) to Medical Beta; bids: Medical Beta 24.8"
+    },
+    {
+      "seq": 528,
+      "t": 74.1,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Accepted assignment M-10"
+    },
+    {
+      "seq": 529,
+      "t": 74.1,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Accepted M-10 (medical at South School); en route"
+    },
+    {
+      "seq": 530,
+      "t": 75.9,
+      "kind": "failure",
+      "actor": "FF-2",
+      "text": "Action failed on F-11 (attempt 1); progress set back 16.5"
+    },
+    {
+      "seq": 531,
+      "t": 75.9,
+      "kind": "adaptation",
+      "actor": "FF-2",
+      "text": "Retrying F-11"
+    },
+    {
+      "seq": 532,
+      "t": 75.9,
+      "kind": "message",
+      "actor": "M-1",
+      "text": "→ Emergency Coordinator: Task M-9 completed"
+    },
+    {
+      "seq": 533,
+      "t": 75.9,
+      "kind": "task",
+      "actor": "M-1",
+      "text": "Completed M-9 at East Tower"
+    },
+    {
+      "seq": 534,
+      "t": 76.1,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "M-9 confirmed complete by Medical Alpha; shared situation updated"
+    },
+    {
+      "seq": 535,
+      "t": 76.4,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Arrived on scene at South School; started work on M-10"
+    },
+    {
+      "seq": 536,
+      "t": 78.5,
+      "kind": "task",
+      "actor": "FF-3",
+      "text": "Arrived on scene at North Market; started work on F-11"
+    },
+    {
+      "seq": 537,
+      "t": 79.5,
+      "kind": "message",
+      "actor": "FF-2",
+      "text": "→ Emergency Coordinator: Task F-11 completed"
+    },
+    {
+      "seq": 538,
+      "t": 79.5,
+      "kind": "task",
+      "actor": "FF-2",
+      "text": "Completed F-11 at North Market"
+    },
+    {
+      "seq": 539,
+      "t": 79.7,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "F-11 confirmed complete by Firefighter Beta; shared situation updated"
+    },
+    {
+      "seq": 540,
+      "t": 80.4,
+      "kind": "message",
+      "actor": "M-2",
+      "text": "→ Emergency Coordinator: Task M-10 completed"
+    },
+    {
+      "seq": 541,
+      "t": 80.4,
+      "kind": "task",
+      "actor": "M-2",
+      "text": "Completed M-10 at South School"
+    },
+    {
+      "seq": 542,
+      "t": 80.7,
+      "kind": "task",
+      "actor": "C-1",
+      "text": "M-10 confirmed complete by Medical Beta; shared situation updated"
+    },
+    {
+      "seq": 543,
+      "t": 80.7,
+      "kind": "decision",
+      "actor": "M-1",
+      "text": "Restocked medical supplies to 6"
+    },
+    {
+      "seq": 544,
+      "t": 80.7,
       "kind": "system",
       "actor": "ENV",
-      "text": "All emergencies resolved at t=71.2s"
+      "text": "All emergencies resolved at t=80.7 s"
     }
   ]
 }

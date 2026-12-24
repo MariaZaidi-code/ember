@@ -1,153 +1,318 @@
 # AIDE3313 — Assignment 4 Technical Report
-## Urban Fire Emergency Response: a Three.js Multi-Agent Simulation with Publish–Subscribe Contract Net Coordination
 
-**Scenario:** Urban Fire Emergency · **Agents:** 8 (base) / 12 (scaled) · **Communication:** publish–subscribe · **Coordination:** centralized Contract Net with utility bidding · **Dynamic challenges:** simultaneous emergencies, blocked roads, resource shortages, escalating incidents, stochastic action failures, active-agent crash and recovery
+## Complete 3D Multi-Agent Urban Fire Emergency Response Simulation: a Three.js Multi-Agent System with Delayed Publish–Subscribe Messaging, Contract Net Coordination, Failure Recovery and Controlled Experiments
+
+**Scenario:** Urban Fire Emergency (fires, structural collapses, medical casualties and follow-up casualties found by rescue teams)
+**Agents:** 8 primary (1 Emergency Coordinator, 3 Firefighters, 2 Rescue, 2 Medical); presets for 6, 10 and 12 agents
+**Communication:** publish–subscribe broker with priority classes, seeded transmission delays and human-readable messages
+**Coordination:** centralized Contract Net with utility bidding, multi-unit support auctions and cross-role support requests
+**Dynamic challenges:** simultaneous emergency bursts, blocked roads, limited hydrant reserves and water tanks, medical supplies, stochastic action failures, severity escalation, active-agent crash and repair
 
 ---
 
 ## 1. Introduction and design goals
 
-This project implements an interactive 3D disaster-response simulation in which autonomous agents must handle emergencies that appear and change during a run. The design keeps the 3D world deliberately simple (a 3×3 road grid, eight site buildings, five facilities) so that the assessment focus is on multi-agent intelligence: observation, decision-making, communication, coordination, guardrails, recovery and measurable behaviour.
+This project delivers an interactive 3D disaster-response simulation in which autonomous agents must handle emergencies that appear, grow and change during a run. The design keeps the 3D world readable (a 3×3 road grid, eight site buildings, six facilities) so that the assessment focus stays on multi-agent behaviour: observation, decision-making, communication, negotiation, collaboration, guardrails, recovery and measurable results.
 
-The chosen configuration is unique: **Urban Fire Emergency** with a **publish–subscribe message bus** and a **centralized Contract Net** for task allocation. All decisions are made by the agents from their local state and from messages; the 3D scene only visualises the simulation state.
+The chosen configuration is unique: **Urban Fire Emergency** with a **publish–subscribe message bus** and a **centralized Contract Net**. No agent follows a scripted path, assignment or dialogue. The environment only generates events with a seeded random process; positions, bids, awards, route choices, refills, resupplies, reassignments and completion times are all outputs of local agent decisions and message exchange. The 3D scene only visualises simulation state.
 
-**Agent roles (8-agent base):** 1 Coordinator (C-1), 3 Firefighters (FF-1…3), 2 Rescue (R-1…2), 1 Medical (M-1), 1 Logistics (L-1). The 12-agent preset adds 2 firefighters, 1 rescue and 1 medical unit. Each role has its own goal, capability, consumable resource and state set (see `docs/architecture.md`).
+The primary roster is exactly eight agents:
 
-## 2. System architecture
+| Id | Agent | Role goal | Capability | Consumable | Base |
+|---|---|---|---|---|---|
+| C-1 | Emergency Coordinator | Resolve all emergencies fairly and quickly; keep units alive | — | — | Emergency HQ |
+| FF-1 | Firefighter Alpha | Extinguish fires and protect the city | fire | water 0–100 | Fire Station |
+| FF-2 | Firefighter Beta | same | fire | water 0–100 | Fire Station |
+| FF-3 | Firefighter Gamma | same | fire | water 0–100 | Fire Station |
+| R-1 | Rescue Alpha | Clear collapses and free trapped people | rescue | — | Supply Depot |
+| R-2 | Rescue Beta | same | rescue | — | Supply Depot |
+| M-1 | Medical Alpha | Treat casualties | medical | supplies 0–8 | Medical Store |
+| M-2 | Medical Beta | same | medical | supplies 0–8 | Medical Store |
 
-The system is split into a pure simulation engine (`src/sim/engine.js`) and a rendering/UI layer (`src/scene.js`, `src/main.js`). The 3D world is a cozy low-poly town diorama built procedurally in Three.js: grass lawn and trees, pastel houses with rooftop hazards, and articulated characters that walk, face the building they work on, and fall over when they fail. No Blender file is required or included; the scene is generated in code. The engine has no DOM or Three.js dependency; the same code drives the live browser simulation and the headless batch experiments (`scripts/run-experiments.mjs`), which guarantees that the reported numbers come from exactly the code the user runs in the browser.
+There is no logistics agent. A **supply truck** is a non-agent vehicle dispatched by the coordinator when a unit requests water or supplies. Other presets scale the field roles: 6 = 1C 2FF 1R 2M, 10 = 1C 4FF 3R 2M, 12 = 1C 5FF 4R 2M. Agents display the phases **IDLE, OBSERVING, PLANNING, NEGOTIATING, ASSIGNED, MOVING, EXECUTING, WAITING, FAILED, RECOVERING, COMPLETED** in the inspector and directory (`agent.phase`), backed by an internal movement/work state machine.
+
+## 2. System architecture and design
+
+### 2.1 Layers
+
+The system has three layers (full diagram in `docs/architecture.md`):
+
+1. **Simulation engine** (`src/sim/engine.js`, pure JavaScript, no DOM or Three.js dependency): environment, road graph, incidents, agents, message broker, Contract Net, supply truck, hydrants, failure detection, metrics.
+2. **UI controller** (`src/main.js`): top bar, city overview KPIs and chart, active emergencies, agent directory, agent and incident inspectors, believable event log with filters, communications feed, timeline, task progress, history comparison, field controls, camera views, experiments modal, exports.
+3. **Three.js view** (`src/scene.js`): a cozy low-poly rescue town diorama built procedurally — grass island with trees, 3×3 road grid, eight pastel buildings with rooftop hazard markers, fire station, emergency HQ, supply depot, medical store, hydrants, articulated characters, role vehicles (fire truck, rescue vehicle, ambulance) and the supply truck, fires, road-block barriers, selection highlights, communication arcs and short speech bubbles.
+
+The same `Simulation` class runs in the browser and headlessly in Node (`src/sim/experiments.js`, `scripts/run-experiments.mjs`), so the recorded experiment numbers come from exactly the code the user runs in the page. A browser run of the baseline configuration with seed 101 produced 26/26 completed, average response time 2.43 s, 225 control messages and 57.5 % utilization; the headless baseline trial with seed 101 produced the same values (2.43 s, 225 messages, 57.5 %). The failure configuration matched in the same way (seed 101: 3.42 s, 231 messages, 55.8 %).
+
+The work was done in JavaScript with Three.js and Vite (Node 24), seeded RNG (`src/sim/rng.js`, mulberry32), browser `localStorage` for run history and Canvas 2D for charts. The engine runs inside the page and the headless runner imports the same module, so no WebSocket or database server is needed; a split into an engine process plus a thin WebSocket client would be a direct extension (see Section 6).
+
+**Blender note.** Blender cannot run in this cloud workspace (no installation, no GUI, no root), so the diorama is generated procedurally in Three.js. The models and animation logic are built from simple geometry (houses, vehicles, characters) that can be exported as `.glb` and opened in Blender if a `.blend` file is required. No `.blend` file is claimed or included.
+
+### 2.2 Environment
+
+- **Road graph:** 3×3 grid, 9 nodes, 12 named edges. Blocked roads are removed from the graph; Dijkstra computes shortest paths for agents and the supply truck.
+- **Sites (8):** North Market, East Tower, West Clinic, Central Plaza, Riverside Mall, South School, Southwest Houses, Southeast Offices with types fire, rescue, medical.
+- **Facilities (6):** Emergency HQ, Hydrant West, Hydrant East, Supply Depot, Medical Store, Fire Station.
+- **Incidents:** fire needs water (0.45 units per work unit), medical needs supplies (0.08 per work unit), rescue needs a rescue kit only. Work = base + per-severity × severity. Priority = `severity × 10 + min(20, age × 0.5)` so neglected incidents become more attractive. A fire or rescue incident with severity 3 needs **two units** (`unitsRequired`); lower severities and all medical incidents need one.
+- **Follow-up collaboration:** a rescue unit that finishes an incident of severity ≥ 2 sends `support.request`; the coordinator creates a follow-up medical incident at the same site if none is active there.
+- **Road blocks:** two per run (at 0.2 s and about 18 s, keeping the graph connected), plus the **Block road** button. Every en-route or restocking agent and the supply truck detect the stale route and replan to the same target.
+- **Resources:** water tank 100, refill 25/s; hydrant reserve 260 with recovery 2/s and one refill slot per hydrant; medical supplies 8, restock 6 at the Medical Store; supply truck carries 65 water or 4 supplies at speed 15; resupply wait timeout 25 s with self-service fallback.
+- **Escalation:** an open incident older than 45 s gains one severity level once.
+- **Stochastic action failures:** a small seeded chance per working step sets progress back; after 2 failed attempts the agent abandons the task and the coordinator re-announces it.
+- **Fault injection:** at t = 25 s the fault configuration disables a firefighter that is currently active (busy, so pending work exists). The **Fail agent** button does the same on demand.
+
+### 2.3 Communication
+
+All messages go through a publish–subscribe broker (`publish`, `deliverDue`, `deliver`) and are delivered to inboxes of the destination (agent id, `role:<role>` or `all`). A record holds `{id, t, from, to, type, content, priority, incidentId, status, text, delay, deliverAt}`.
+
+- **Priority and delay:** critical messages (new incident, road blocked, agent failed, task failed) have base delay 0.08 s, high-priority messages (CFP, proposal, award, refuse, completion reports, support/resupply requests) 0.12 s, normal messages 0.20 s; each adds a seeded uniform 0–0.24 s. The measured average delay is 0.22–0.24 s in all configurations. Heartbeats (`status`, every 1 s) use an immediate fast path, are never logged and are excluded from the control-message count.
+- **Message types:** `incident.new`, `road.blocked`, `cfp`, `proposal`, `award`, `award.accepted`, `refuse`, `task.complete`, `task.failed`, `support.request`, `resupply.request`, `resupply.delivered`, `resupply.completed`, `agent.failed`, `agent.recovered`, `status`.
+- **Human-readable output:** `describeMessage()` converts every structured record to one plain sentence. The communications feed, event log, timeline, speech bubbles, exported log and `*.log` traces show only these sentences; structured `content` stays internal and is kept in `results/logs/*.json` for inspection.
+
+Examples from `results/logs/baseline-sample.log`:
 
 ```
-Environment ──incident.new / road.blocked──► Publish–Subscribe Bus ──► Coordinator (auctions, heartbeats, resupply queue)
-                                                    ▲   │
-                       cfp / award / task.* / status │   │ cfp / award / agent.failed
-                                                    │   ▼
-                                     Field agents (Firefighter, Rescue, Medical, Logistics)
+[   5.5s] message    C-1   → Rescue Beta: Request for a support unit on R-1: collapse / trapped at South School, priority 30.6 (1 unit already working)
+[  15.3s] message    R-2   → Emergency Coordinator: Requested medical support at South School for R-1
+[  15.6s] support    C-1   Rescue Beta requested medical support at South School; dispatching a medical team (M-3)
+[  18.0s] adaptation FF-2  Route to F-4 replanned after road block
 ```
 
-All messages are structured records `{id, t, from, to, type, content}` and every non-heartbeat message is written to a timestamped event log. The coordinator maintains shared state (incident table, open auctions, resupply queue, hydrant locks); each field agent maintains private state (position, state, task, attempt counter, water/supplies, failed/silent flags, last heartbeat time, last decision). The full diagram and state machines are in `docs/architecture.md`.
+### 2.4 Autonomous decision-making
 
-### 2.1 Autonomous decision-making
+When an incident is pending, the coordinator opens a Call for Proposals to every idle, alive unit of the matching role and opens an auction (bid window 1.2 s). Each agent evaluates every CFP it received:
 
-When a new emergency arrives, the coordinator announces a Call for Proposals (CFP) to all idle units with the matching capability. Each agent evaluates every CFP received in the same tick with a utility function:
+> `utility = 1.6 × priority − 0.22 × distance − shortfallPenalty`
 
-> `utility = 1.6 × priority − 0.22 × distance − resourceShortfallPenalty`
+`shortfallPenalty` is `max(0, waterNeeded − water) × 0.12` for fires and `max(0, suppliesNeeded − supplies) × 1.2` for medical incidents. A firefighter with less than 12 water, or a medical unit with no supplies, cannot bid. The agent bids only its best option and refuses the others with a readable reason ("agent busy", "committed to higher-utility F-3", "insufficient water"). The decision text stored in the inspector explains the bid, for example: "Bid on F-1 with utility 44.2 — critical priority 30, close, enough water".
 
-`priority = severity × 10 + min(20, age × 0.5)` grows with waiting time, so neglected incidents become more attractive. A firefighter with less than 12 water, or a medical unit with no supplies, refuses the bid. Each agent bids only its best option and refuses the others. After a 1.0 s bid window the coordinator awards the highest valid utility; ties go to the lower agent id. Decisions therefore change when priority, location, resources or agent availability change: the same firefighter picks a closer low-severity fire over a distant one, an ageing incident overtakes a fresh one, an idle low-water firefighter self-dispatches to a hydrant, and an idle medical unit with low supplies restocks at the Medical Store without being told to.
+Idle agents also act without orders: a firefighter below 35 water drives to the nearest hydrant with reserve ("Water low (16.1); going to Hydrant East to refill proactively"); a medical unit below 2 supplies restocks at the Medical Store; a working unit that runs low requests resupply from the coordinator, which dispatches the supply truck.
 
-### 2.2 Coordination, conflict resolution and adaptation
+### 2.5 Coordination, conflicts and collaboration
 
-The Contract Net resolves three kinds of conflict automatically:
+1. **Task (utility) conflict:** when two incidents are announced together, the same unit receives two CFPs in the same tick. It bids the higher-utility one and refuses the other; the refused incident gets the next bidder or is re-announced.
+2. **Bidder conflict:** several units bid for one incident; after 1.2 s only the highest valid utility receives the award (tie → lower id). Bids are valid only if the agent is still idle, alive, notified and not already on that incident.
+3. **Resource conflict:** a second firefighter at a busy hydrant waits (`refill_wait`, phase WAITING). When the slot is released, the waiting agent takes it; the conflict and resolution are logged and counted. A dry hydrant (reserve below 0.5) sends the agent to the other hydrant.
+4. **Stale / duplicate award (guardrail):** an agent may bid in successive auctions while its first proposal waits. If it wins two auctions, the second award arrives at a busy agent; the agent rejects it with `refuse invalid_award` and the coordinator logs "Invalid assignment to X rejected (agent already holds a task); resolution recorded". This guardrail fires regularly (mean 1.8 per baseline run, 7.0 under 8-agent high load, 9.0 with 6 agents). Blocking new bids while a proposal is pending was tried and reverted: it slowed response time to 5.28 s with 6 agents and completion dropped to 95.6 %. The optimistic-bid-plus-guardrail design gives faster response at the cost of rejected duplicate awards.
+5. **Multi-unit collaboration:** for a fire or rescue incident with severity 3, the coordinator awards the first unit, then opens a **support auction** to fill the second seat while the incident is still understaffed. Two units work the same incident; each has its own route and water. If no second unit is free, the incident continues with one unit.
+6. **Cross-role support:** finishing a serious rescue triggers a medical follow-up incident as described above; rescue teams therefore indirectly increase the medical workload (visible in the created-incident counts).
 
-1. **Task conflict:** two emergencies announced together give the same unit two CFPs. It commits to the higher-utility incident and refuses the other; the refused incident is awarded to the next bidder or re-announced after the bid window.
-2. **Bidder conflict:** multiple units bid for one incident; only the highest utility receives the award.
-3. **Resource conflict:** each hydrant provides one refill slot. A second firefighter waits and takes the slot when it is released.
+### 2.6 Failure detection, recovery and safeguards
 
-Adaptation to the environment is continuous: blocking a road increments a road version; every en-route or restocking agent detects that its route is stale and recomputes a Dijkstra path to the same target. When a firefighter runs out of water mid-incident, it requests resupply from the coordinator; the logistics agent loads water or medical supplies at the depot and delivers them. If the resupply does not arrive within 25 s, the waiting agent falls back to self-service (nearest hydrant or medical store). Stochastic action failures set progress back by 15 %; after 2 failed attempts the agent abandons the task and reports failure so the coordinator can re-announce it.
+- **Detection:** field agents publish a heartbeat every 1 s. If no heartbeat arrives for 3 s, the coordinator marks the agent failed (`failAgent`), logs "Agent failure detected: Firefighter Beta (heartbeat timeout)", broadcasts `agent.failed`, releases its hydrant slot and removes it from the incident it held.
+- **Reassignment:** if the failed agent was the last unit on the incident, the incident returns to `pending` and is re-announced through the normal CFP process ("Reassigning unfinished task F-4 from failed Firefighter Beta"). If another unit still works on it, a replacement support auction opens.
+- **Repair:** after 15 s the agent is repaired, enters `RECOVERING` for 2 s, then returns to `IDLE`; the log shows "Firefighter Beta repaired and back in service" and "Firefighter Beta is back online".
+- **Other guardrails:** award validation (agent and incident state, route exists, capability match, not already on the incident); retry limit 2 with progress setback; resource caps (tank 100, supplies 8, truck cargo, hydrant reserve, one refill slot); resupply timeout 25 s with self-service fallback; route replanning on road-block version changes.
 
-### 2.3 Safeguards, failure detection and recovery
+### 2.7 Monitoring, metrics and interfaces
 
-- **Failure detection:** field agents send `status` heartbeats every 1 s. The coordinator marks an agent failed when no heartbeat arrives for 3 s.
-- **Reassignment:** an unfinished task of a failed agent returns to `pending` and is re-announced through the normal CFP process to the remaining units.
-- **Repair:** a failed agent is repaired after 15 s and rejoins the pool via `agent.recovered`.
-- **Validation:** a winner validates its award (alive, idle, no task, capability, route exists) and sends `refuse invalid_award` if invalid; the coordinator returns the task to the pool and counts the prevented invalid assignment.
-- **Resource limits and retry limits:** tank 100, supplies 8, logistics trip cap 70 water / 4 supplies, 1 refill slot per hydrant, max 2 action attempts.
+The engine computes metrics from recorded events and state (`computeMetrics()`): completion rate, average response time, average completion time, response effectiveness (share of incidents first assigned within 10 s), control messages, average communication delay, utilization overall and per agent/role, failures detected, recoveries, tasks reassigned, failed tasks, action failures, conflicts resolved, invalid assignments, replans, escalations, abandoned tasks, no-bid auctions, blocked roads, resupply requests/delivered, support requests, water used and supplies used.
 
-### 2.4 Monitoring and metrics
+The UI is a command center:
 
-The dashboard updates about five times per second. All metrics are computed by `engine.computeMetrics()` from recorded engine state and event counters, not from manually entered values:
+- **Top bar:** status (Ready / Running / Paused / Complete), simulated time, active agents, active incidents, focus mode, Experiments.
+- **Left panel:** city overview KPIs, compact created/completed/open chart, active emergencies list, agent directory with phase, task and utilization, field controls (+ Emergency, Block road, Fail agent), camera views (Overview, Street, Top) and Focus.
+- **Center:** 3D diorama with vehicles, comm arcs, speech bubbles; click an agent marker or incident marker to inspect it.
+- **Right panel:** agent inspector (phase, availability, assignment, water/supplies bar, location, utilization, goals, capability, current reasoning, recent decisions, recent communications, Disable/Repair) or incident inspector (severity, priority, building, status, response time, required resources/units, requirement note, assigned agents, progress, history); below it the Event log (filters, Export) and History tabs.
+- **Bottom-center panel:** Communications (live feed with priority badges), Timeline (readable chronology) and Task progress (per-incident state).
+- **Dock:** Agents, Load, Fault @25s, Seed, Speed, Run 5 trials.
+- **Experiments modal:** three experiments with recorded repetitions, summary cards, per-trial table, bar charts, Repeat 5 trials / Run 1 trial / Open in city, Import recorded batch, Export results CSV / JSON.
 
-| Metric | Formula (from recorded events) |
-|---|---|
-| Completion rate | completed incidents / created incidents × 100 |
-| Average response time | Σ (first assignment time − creation time) / responded incidents |
-| Control messages | messages published excluding `status` heartbeats (heartbeats shown separately) |
-| Agent utilization | Σ field-agent busy time / (elapsed × number of field agents) × 100; busy = en_route, working, refilling, restocking, delivering |
-| Additional counters | action failures, conflicts resolved, invalid awards blocked, reroutes, escalations, resupplies delivered/requested, abandoned tasks, blocked roads, agent failures, tasks reassigned |
-
-The chart plots emergencies created, completed and unresolved over simulated time from recorded snapshots. Each finished run is saved with configuration, population, load, fault, seed, metrics and timestamp. After **Reset**, saved runs remain and the table compares the current run with historical averages for the same configuration (Δ column). **Run 5 trials** executes five seeded headless repetitions in the page and adds them to the history.
+All live values update from the running simulation; no number is hard-coded in the UI. Runs are saved to `localStorage` when finished and survive **Reset**. The History tab shows current versus historical average with deltas for the same configuration.
 
 ## 3. Experimental setup
 
-All experiments use fixed seeds `101, 202, 303, 404, 505` and 5 repetitions per configuration. The simulation step is 0.1 s; new emergencies appear until t = 65 s and a run ends when every emergency is completed or at t = 190 s (no run reached the limit). Environment randomness (spawn times, types, severities, sites, road blocks) and action-outcome randomness use separate seeded streams, so the baseline and failure configurations face the **same sequence of emergencies and road blocks**, enabling paired comparison.
+All experiments use fixed seeds **101, 202, 303, 404, 505** and **5 repetitions** per configuration, run headlessly by `npm run experiments` (25 runs in total, about 0.6 s). Step 0.1 s; new emergencies appear until t = 65 s; a run ends when every emergency is completed or at t = 190 s (no run reached the limit). Environment events, action outcomes and communication delays use separate seeded streams so configurations face the same emergency schedule per seed; incident totals differ slightly across populations because follow-up medical incidents from rescue teams depend on rescue behaviour. Two roads are blocked per run at 0.2 s and 18 s, and simultaneous emergency bursts at 12 s and 38 s create genuine utility conflicts (more bursts under high load).
 
-| Config | Population | Load | Fault | Purpose |
-|---|---|---|---|---|
-| Baseline | 8 | Normal (mean spawn interval 5.5 s + bursts) | none | Normal operation |
-| Failure | 8 | Normal | Active firefighter disabled at t = 25 s | Failure detection & recovery |
-| High load | 8 | 2× (mean interval 3.0 s + extra bursts) | none | Scalability: workload increase |
-| Scaled | 12 | 2× | none | Scalability: population increase |
+| Key | Experiment | Agents (C/FF/R/M) | Load | Fault | Purpose |
+|---|---|---|---|---|---|
+| `baseline` | 1 Normal operation | 8 (1/3/2/2) | Normal, mean interval 5.5 s | none | Reference behaviour |
+| `failure` | 2 Failure and recovery | 8 (1/3/2/2) | Normal | firefighter index 1 disabled at t = 25 s | Detection, reassignment, repair |
+| `small6` | 3 Scalability | 6 (1/2/1/2) | High 2×, mean interval 3.0 s | none | Under-capacity team |
+| `highload` | 3 Scalability | 8 (1/3/2/2) | High 2× | none | Reference team under stress |
+| `medium10` | 3 Scalability | 10 (1/4/3/2) | High 2× | none | Scaled team under stress |
 
-Simultaneous emergency bursts (two incidents in the same tick) occur at t = 12 s and 38 s (plus 24 s and 52 s under high load), which creates genuine utility conflicts. Two roads are blocked during each run (at 0.2 s and 18 s, keeping the road graph connected).
+Raw data: `results/summary.csv`, `results/trials.csv`, `results/experiment-results.json`; sample traces: `results/logs/{baseline,failure,highload,small6,medium10}-sample.{log,json}`. The 5-agent AIDE3313 expectation of "at least 5 trials per experiment" is met by all five configurations.
 
 ## 4. Results
 
-Values are mean ± standard deviation over 5 seeded runs; ranges in brackets. Raw data: `results/summary.csv`, `results/trials.csv`, `results/experiment-results.json`, sample traces in `results/logs/`.
+Values are mean ± standard deviation over 5 seeded runs. Raw data and per-trial values are in `results/`.
 
-| Metric (5 runs) | Baseline (8, normal) | Failure (8, normal, fault) | High load (8, 2×) | Scaled (12, 2×) |
-|---|---|---|---|---|
-| Emergencies created | 16.0 ± 2.19 [13–19] | 16.0 ± 2.19 [13–19] | 22.6 ± 1.50 [20–24] | 24.4 ± 2.65 [20–28] |
-| Emergencies completed | 16.0 ± 2.19 | 16.0 ± 2.19 | 22.6 ± 1.50 | 24.4 ± 2.65 |
-| Completion rate (%) | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 |
-| Avg response time (s) | 3.15 ± 1.30 [1.39–5.36] | 3.42 ± 1.36 [1.39–5.36] | 7.40 ± 1.54 [5.60–9.87] | 1.97 ± 0.38 [1.54–2.54] |
-| Avg completion time (s) | 13.28 ± 1.30 [11.38–15.34] | 14.56 ± 1.35 [12.88–16.18] | 17.88 ± 2.33 [15.79–22.00] | 11.07 ± 1.59 [9.78–14.17] |
-| Control messages | 126.6 ± 11.46 [109–142] | 131.0 ± 13.62 [108–148] | 186.6 ± 13.60 [167–203] | 248.2 ± 18.94 [218–277] |
-| Agent utilization (%) | 35.3 ± 6.07 [27.8–45.8] | 37.8 ± 6.05 [30.5–47.8] | 44.2 ± 4.28 [37.9–49.1] | 31.6 ± 5.76 [24.6–41.7] |
-| Agent failures / tasks reassigned | 0 / 0 | 1.0 / 1.0 (every run) | 0 / 0 | 0 / 0 |
-| Conflicts resolved | 2.0 ± 0.0 | 2.4 ± 0.49 | 6.4 ± 2.15 | 9.2 ± 1.33 |
-| Action failures (retry/setback) | 3.0 ± 1.26 | 3.0 ± 1.26 | 4.0 ± 2.19 | 4.2 ± 2.23 |
-| Resupplies delivered / requested | 0.6 / 0.6 | 0.6 / 0.6 | 1.4 / 1.4 | 1.0 / 1.0 |
-| Road-block reroutes | 2.0 ± 0.63 | 2.0 ± 0.63 | 0.8 ± 0.40 | 0.8 ± 0.40 |
-| Incidents escalated (age > 45 s) | 0 | 0 | 1.2 ± 0.75 | 0 |
-| Abandoned after retry limit | 0 | 0 | 0 | 0 |
+| Metric (5 runs) | Baseline 8, normal | Failure 8, normal, fault | Small 6, 2× | High load 8, 2× | Scaled 10, 2× |
+|---|---|---|---|---|---|
+| Emergencies created | 20.8 ± 3.87 [16–26] | 20.8 ± 3.87 [16–26] | 25.2 ± 1.72 [22–27] | 26.0 ± 2.19 [23–29] | 28.4 ± 2.73 [26–33] |
+| Emergencies completed | 20.8 ± 3.87 | 20.8 ± 3.87 | 25.2 ± 1.72 | 26.0 ± 2.19 | 28.4 ± 2.73 |
+| Completion rate (%) | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 |
+| Avg response time (s) | 2.50 ± 0.81 [1.59–3.98] | 2.77 ± 0.47 [1.97–3.42] | 6.74 ± 1.00 [5.24–8.15] | 4.25 ± 1.13 [3.35–6.37] | 3.75 ± 1.74 [1.64–6.67] |
+| Avg completion time (s) | 12.84 ± 1.54 [11.15–15.29] | 14.06 ± 1.14 [12.36–15.50] | 23.08 ± 2.42 [19.31–26.16] | 17.29 ± 2.32 [14.84–20.30] | 15.13 ± 3.57 [10.09–20.87] |
+| Response effectiveness (% ≤ 10 s) | 97.38 ± 3.39 | 95.48 ± 2.55 | 76.92 ± 5.28 | 84.30 ± 9.68 | 86.30 ± 9.25 |
+| Control messages | 182.8 ± 35.29 [142–225] | 190.2 ± 34.59 [150–231] | 254.2 ± 35.34 [214–320] | 254.4 ± 29.79 [210–291] | 290.4 ± 30.88 [234–319] |
+| Avg comm delay (s) | 0.23 ± 0.01 | 0.23 ± 0.01 | 0.24 ± 0.01 | 0.23 ± 0.01 | 0.24 ± 0.00 |
+| Agent utilization (%) | 45.14 ± 7.05 [36.1–57.5] | 46.72 ± 5.49 [39.1–55.8] | 58.92 ± 6.97 [47.3–67.9] | 55.84 ± 4.42 [49.1–62.5] | 45.30 ± 8.06 [38.8–60.5] |
+| Failures detected / recovered | 0 / 0 | 1.0 / 1.0 (every run) | 0 / 0 | 0 / 0 | 0 / 0 |
+| Tasks reassigned | 0.2 ± 0.40 | 1.0 ± 0.00 | 0 | 0.2 ± 0.40 | 0.2 ± 0.40 |
+| Failed tasks (reported by agents) | 0.4 ± 0.80 | 1.0 ± 0.00 | 0 | 0.4 ± 0.80 | 0.4 ± 0.80 |
+| Action failures (setback) | 4.0 ± 2.45 | 4.0 ± 2.45 | 4.6 ± 1.85 | 4.4 ± 2.06 | 5.2 ± 1.94 |
+| Utility conflicts resolved | 0.8 ± 0.98 | 1.0 ± 1.26 | 5.0 ± 3.16 | 3.0 ± 2.28 | 3.4 ± 2.80 |
+| Invalid awards blocked | 1.8 ± 1.17 | 2.6 ± 1.85 | 9.0 ± 2.00 | 7.0 ± 2.19 | 5.0 ± 1.67 |
+| Road-block replans | 1.6 ± 0.80 | 1.6 ± 0.80 | 1.0 ± 0.89 | 2.0 ± 1.41 | 2.2 ± 1.60 |
+| Escalations (age > 45 s) | 0 | 0 | 2.4 ± 0.80 | 0.8 ± 0.75 | 0.6 ± 1.20 |
+| Abandoned after retry limit | 0.2 ± 0.40 | 0 | 0 | 0.2 ± 0.40 | 0.2 ± 0.40 |
+| Medical support requests handled | 3.6 ± 1.50 | 3.6 ± 1.50 | 3.4 ± 1.36 | 3.6 ± 1.62 | 4.8 ± 1.17 |
+| Resupply requests | 1.4 ± 1.02 | 1.4 ± 1.02 | 2.2 ± 1.60 | 1.8 ± 0.40 | 1.8 ± 1.33 |
+| Water used (units) | 287.2 ± 86.7 | 288.7 ± 81.0 | 407.4 ± 103.7 | 424.9 ± 89.1 | 409.5 ± 100.0 |
+| Medical supplies used | 21.0 ± 4.36 | 20.9 ± 4.41 | 27.9 ± 6.42 | 26.3 ± 5.00 | 29.9 ± 4.17 |
 
 ### 4.1 Experiment 1 — Normal operation
 
-All 16 emergencies (mean) were resolved through CFP negotiation. Every emergency received proposals from the idle units of the needed role (except when all units of a role were busy, in which case the incident waited and was re-announced). The browser run with seed 101 is shown in `docs/screenshots/02-normal-operation.png`, `03-normal-midrun.png` and `04-normal-finished-dashboard.png`: 19 emergencies created, 19 completed (100 %), average response 3.53 s, 142 control messages, agent utilization 45.8 %, 2 utility conflicts resolved, 4 action-failure setbacks, 2 reroutes, 2 blocked roads. `09-focus-mode.png` shows the same 3D world with the dashboard panels hidden (Focus button). The trace in `results/logs/baseline-sample.log` shows the complete cycle for pairs of simultaneous fires at t = 12 s: all three firefighters receive both CFPs, each commits to the higher-utility fire and refuses the other, the coordinator awards both fires to different units, and the second fire is re-announced to the remaining idle firefighter.
+All five baseline runs resolved every emergency (100 %). Mean response time was 2.50 s and mean completion time 12.84 s; 97.4 % of incidents received their first unit within 10 s. Each run handled 16–26 incidents, including 2–6 follow-up medical incidents requested by rescue teams. The trace shows the full negotiation cycle: a new fire is reported by the city environment, the coordinator announces a CFP to all idle firefighters, bids arrive with utilities, the auction closes after 1.2 s and the winner is awarded; a severity-3 fire at Central Plaza receives a second firefighter through a support auction ("Request for a support unit on F-1 … 1 unit already working"). Blocked roads caused 1–3 live replans per run. Bids are human-readable with their reasons, and each agent's inspector shows its current reasoning and recent decisions.
+
+In the browser, a normal run with seed 101 completed 26/26 incidents at t = 80.7 s with average response 2.43 s, 225 control messages, 57.5 % utilization, 0 failures, 542 readable event-log entries (`docs/screenshots/02-normal-operation.png`, `03-incident-inspector.png`, `04-normal-finished-dashboard.png`). The incident inspector in `03-incident-inspector.png` shows R-1 Collapse / Trapped at South School: severity 3, two required units, Rescue Alpha (utility 39.1) and Rescue Beta (utility 39.5) both assigned, progress 31 % and a five-line history; this is the multi-unit collaboration in action. `05-history-comparison.png` shows the History tab comparing the current run with the historical average of six baseline runs. `10-focus-mode.png` shows the clean 3D view with communication arcs and speech bubbles; `01-initial.png` shows the ready state.
+
+Representative lines from `results/logs/baseline-sample.log`:
+
+```
+[   2.4s] message    C-1   → Medical Alpha: Assignment decision: M-1 awarded (winning utility 30.1)
+[   5.5s] decision   C-1   Support request R-1 (priority 30.6) → Rescue Beta
+[  15.3s] message    R-2   → Emergency Coordinator: Requested medical support at South School for R-1
+[  15.6s] support    C-1   Rescue Beta requested medical support at South School; dispatching a medical team (M-3)
+[  18.0s] adaptation FF-2  Route to F-4 replanned after road block
+```
 
 ### 4.2 Experiment 2 — Failure and recovery
 
-At t = 25 s an **active** firefighter is disabled (no longer working, no heartbeats). The fault is injected only while the target is in a busy state, so pending work always exists. The failure configuration faces the same 16 emergencies as the baseline (paired seeds). In every run the coordinator detected the failure after the 3 s heartbeat timeout, reassigned exactly one unfinished task, and the run still finished with 100 % completion. Compared with the baseline, average response time rose from 3.15 s to 3.42 s (+8.6 %) and average completion time from 13.28 s to 14.56 s (+9.6 %). Completion time increased in all 5 paired seeds; response time increased in seeds 101 and 404, and in the other three seeds the remaining firefighters absorbed the reassigned work without a change in average response time (the 5-run mean still rises because the reassigned incident was the costly one in those seeds). Sample trace (`results/logs/failure-sample.log`):
+At t = 25 s an active firefighter is disabled. The failure configuration faces the same emergency schedule as the baseline for each seed. In every run the coordinator detected the failure after the 3 s heartbeat timeout (t = 27.4 s in seed 101), reassigned exactly one unfinished task through the Contract Net, received the replacement bid, and repaired the failed agent after 15 s; all five runs again completed 100 % of incidents.
+
+Paired comparison with the baseline (same seed):
+
+| Seed | Completion time baseline → failure (s) | Response time baseline → failure (s) |
+|---|---|---|
+| 101 | 12.72 → 14.00 (+1.28) | 2.43 → 3.42 (+0.99) |
+| 202 | 13.69 → 15.06 (+1.37) | 2.49 → 2.64 (+0.15) |
+| 303 | 15.29 → 15.50 (+0.21) | 3.98 → 2.97 (−1.01) |
+| 404 | 11.34 → 12.36 (+1.02) | 2.02 → 1.97 (−0.05) |
+| 505 | 11.15 → 13.37 (+2.22) | 1.59 → 2.85 (+1.26) |
+| Mean | 12.84 → 14.06 (+1.22, +9.5 %) | 2.50 → 2.77 (+0.27, +10.8 %) |
+
+Completion time increased in all five paired seeds: losing one firefighter adds reassignment and replacement travel time. Mean response time rose by 10.8 %, but only in three seeds (101, 202, 505); in seeds 303 and 404 the reassigned incident was answered slightly faster than in the baseline because the remaining unit was closer, so the seed-level effect is not uniform. The mean response-effectiveness value fell from 97.4 % to 95.5 %, and the number of control messages rose slightly (182.8 → 190.2) from the failure broadcast and the extra auction round.
+
+Trace (`results/logs/failure-sample.log`, seed 101) — the failure is detected, the unfinished task F-4 returns to the queue, waits because no fire unit is idle, is re-announced to Firefighter Gamma, awarded, accepted, and the repaired agent returns at t = 40 s:
 
 ```
-[  12.0s] conflict   FF-1  Declined F-3: committed to F-2 (utility conflict resolved)
-[  19.9s] failure    FF-1  Action failed on F-2 (attempt 1); progress set back 12.8
-[  25.0s] env        ENV   Fault injected: FF-3 (state en_route, task F-4) stopped responding
-[  27.4s] failure    C-1   Agent failure detected: FF-3 (heartbeat timeout)
-[  27.4s] recovery   C-1   Reassigning unfinished task F-4 from failed FF-3
-[  27.4s] message    C-1   → FF-1 [cfp] {"incidentId":"F-4", ...}   (also → FF-2)
-[  28.4s] decision   C-1   Award F-4 (fire, priority 34.4) to FF-1; bids: FF-1:44.9, FF-2:40.0
-[  40.0s] recovery   ENV   FF-3 repaired and back in service
-[  40.1s] recovery   C-1   FF-3 is back online
-[  45.7s] conflict   FF-1  HYD1 busy (held by FF-2); waiting for refill slot
-[  45.8s] conflict   FF-1  Refill slot at HYD1 granted; resource conflict resolved
+[  16.6s] message    C-1   → Firefighter Beta: Assignment decision: F-4 awarded (winning utility 7.3)
+[  27.4s] failure    C-1   Agent failure detected: Firefighter Beta (heartbeat timeout)
+[  27.4s] message    C-1   → All units: Failure notification: Firefighter Beta stopped responding (heartbeat timeout)
+[  27.4s] recovery   C-1   Reassigning unfinished task F-4 from failed Firefighter Beta
+[  27.4s] decision   C-1   F-4 waiting: no idle fire unit available
+[  28.6s] decision   C-1   Support request F-5 (priority 34.8) → Firefighter Gamma
+[  28.7s] message    FF-3  → Emergency Coordinator: Bid for F-4: utility 12.5, arrival in 4.7 s
+[  29.6s] message    C-1   → Firefighter Gamma: Assignment decision: F-4 awarded (winning utility 12.5)
+[  29.8s] task       FF-3  Accepted F-4 (fire at Southwest Houses); en route
+[  40.0s] recovery   ENV   Firefighter Beta repaired and back in service
+[  40.3s] recovery   C-1   Firefighter Beta is back online
 ```
 
-The screenshot `docs/screenshots/06-failure-recovery-log.png` shows the same sequence live in the UI at t = 28.0 s with the dashboard reporting `FAILURES / REASSIGNED 1 / 1`; `07-failure-finished.png` shows the repaired FF-3 working again on F-9 and the run ending with 19/19 completed.
+Live browser evidence: `06-failure-agent-recovering.png` shows the fault run at t = 33.8 s with Firefighter Beta in state FAILED / Unavailable, failures 1/1, 6/8 agents active, and the inspector's recent decisions listing the reassigned task and a road-block replan; `07-failure-recovery-log.png` shows the Recovery filter with entries at 27.4 s (task reassigned), 40.0 s (agent repaired) and 40.3 s (back online); `08-failure-finished.png` shows the completed run (100 %, failures 1, recovered 1, failed tasks 1, repaired Firefighter Beta idle with a full tank). In the live run, Firefighter Beta rejoined the pool and continued to receive and complete tasks until the end of the run.
 
-### 4.3 Experiment 3 — Scalability and workload
+### 4.3 Experiment 3 — Scalability under high load
 
-**Workload (8 agents, 2× emergencies):** emergencies created increased by 41 % (16.0 → 22.6) while capacity stayed fixed. Completion remained 100 % but the system was clearly stressed: average response time more than doubled (3.15 → 7.40 s, +135 %), average completion time rose 35 % (13.28 → 17.88 s), agent utilization rose from 35.3 % to 44.2 %, control messages rose from 126.6 to 186.6 (+47 %), and resolved conflicts tripled to 6.4 per run. Under this load, 1.2 incidents per run on average (range 0–2) waited more than 45 s and escalated in severity, which raised their priority and pulled units away from lower-priority work; the escalation mechanism and resource limits kept the system stable (no run timed out).
+Experiment 3 compares three team sizes under the same 2× emergency rate: 6 agents (1C 2FF 1R 2M), 8 agents (1C 3FF 2R 2M) and 10 agents (1C 4FF 3R 2M).
 
-**Population (12 agents, same 2× load):** adding 4 field units restored performance: average response time fell from 7.40 s to 1.97 s (−73 %), average completion time fell from 17.88 s to 11.07 s (−38 %), and escalation dropped to 0 even though 24.4 emergencies were created on average. Utilization fell back to 31.6 %, meaning the extra capacity is available for larger loads. The cost is more communication: control messages increased by 33 % (186.6 → 248.2) because more idle units receive each CFP and send proposals or refusals; conflicts resolved also rose to 9.2 per run, which is expected when more units evaluate the same incidents simultaneously.
+| Metric (5 runs, 2× load) | Small 6 | High load 8 | Scaled 10 |
+|---|---|---|---|
+| Emergencies created | 25.2 ± 1.72 | 26.0 ± 2.19 | 28.4 ± 2.73 |
+| Completion rate (%) | 100.0 | 100.0 | 100.0 |
+| Avg response time (s) | 6.74 ± 1.00 | 4.25 ± 1.13 | 3.75 ± 1.74 |
+| Avg completion time (s) | 23.08 ± 2.42 | 17.29 ± 2.32 | 15.13 ± 3.57 |
+| Response effectiveness (% ≤ 10 s) | 76.92 ± 5.28 | 84.30 ± 9.68 | 86.30 ± 9.25 |
+| Control messages | 254.2 ± 35.34 | 254.4 ± 29.79 | 290.4 ± 30.88 |
+| Agent utilization (%) | 58.92 ± 6.97 | 55.84 ± 4.42 | 45.30 ± 8.06 |
+| Escalations (age > 45 s) | 2.4 ± 0.80 | 0.8 ± 0.75 | 0.6 ± 1.20 |
+| Utility conflicts resolved | 5.0 ± 3.16 | 3.0 ± 2.28 | 3.4 ± 2.80 |
+| Invalid awards blocked | 9.0 ± 2.00 | 7.0 ± 2.19 | 5.0 ± 1.67 |
+| Water used (units) | 407.4 ± 103.7 | 424.9 ± 89.1 | 409.5 ± 100.0 |
 
-**Screenshot evidence:** `docs/screenshots/05-history-comparison.png` shows the Compare tab with the live current-run vs historical-average table in the browser after five trials; `08-scaled-12-agents-high-load.png` shows the 12-agent, high-load configuration running with concurrent fires and 12 agents in different states.
+**Under-capacity team (6 agents):** completion stayed at 100 %, but the system was stressed. Mean response time was 6.74 s, completion time 23.08 s, agent utilization 58.9 %, and 2.4 incidents per run waited longer than 45 s and escalated. Only 76.9 % of incidents were reached within 10 s. When both firefighters were busy, incidents queued ("no idle fire unit available") and were announced again later; the small rescue and medical teams were also saturated (utility conflicts 5.0 per run).
 
-### 4.4 Emergent vs hard-coded behaviour
+**Reference team (8 agents) under 2× load versus normal load:** created incidents rose from 20.8 to 26.0 (+25 %), mean response time rose from 2.50 s to 4.25 s (+70 %), completion time from 12.84 s to 17.29 s (+35 %), utilization from 45.1 % to 55.8 %, control messages from 182.8 to 254.4 (+39 %), response effectiveness fell from 97.4 % to 84.3 %, and escalations appeared (0.8 per run). Conflicts (3.0) and invalid duplicate awards (7.0) rose as more incidents competed for the same units.
 
-No agent path, assignment, timeline or outcome is scripted. The environment only generates events (incidents, road blocks, fault) with a seeded random process. Everything else follows from local interactions: agents compute utilities from their own position and resources, bid or refuse, receive awards, route on the current road graph, and react to their own resource level and to messages. The results are emergent in the sense that they cannot be derived from a single script:
+**Scaled team (10 agents) under the same 2× load:** adding two field units (one firefighter, one rescue) reduced mean response time from 4.25 s to 3.75 s (−12 %), completion time from 17.29 s to 15.13 s (−13 %), escalations from 0.8 to 0.6, and invalid duplicate awards from 7.0 to 5.0. Against the 6-agent team the improvement is larger: response time 6.74 → 3.75 s (−44 %), completion time 23.08 → 15.13 s (−34 %), effectiveness 76.9 % → 86.3 %, escalations 2.4 → 0.6 (−75 %). Utilization fell from 55.8 % to 45.3 %, which shows spare capacity for further growth. The cost is communication: control messages rose to 290.4 (+14 % over 8 agents and +14 % over 6 agents), because more idle units receive each CFP and send bids or refusals. Note that the 10-agent runs created more incidents on average (28.4 vs 26.0) because more rescue completions generated follow-up medical incidents, and the spread across seeds is wide (response time SD 1.74 s for 10 agents), so these comparisons rest on five trials and should be read with that uncertainty.
 
-- the same rule set produces different assignments, routes and completion orders for different seeds (e.g. completion time 11.38–15.34 s in the baseline);
-- conflicts, reroutes and resupplies are not triggered at fixed times but occur only when the local conditions arise (e.g. a hydrant is already occupied when another firefighter arrives, as at t = 45.7 s in the failure trace);
-- under load, escalation of a neglected incident changes priorities and reorders the agents' choices in later auction rounds;
-- disabling an active firefighter causes a different unit to win the re-announced task, so the recovery path is the output of negotiation rather than a pre-planned hand-over.
+**Screenshot evidence:** `09-scaled-10-agents-high-load.png` shows the 10-agent, high-load configuration running live (10/10 agents, 8 active emergencies, CFP for a new fire F-7, multiple vehicles deployed); `11-experiments-modal.png` shows the Experiments & Analytics modal with the recorded batch and Experiment 1; `12-scalability-comparison.png` shows the Experiment 3 cards and bar charts for 6, 8 and 10 agents built from the recorded runs.
 
-## 5. Discussion and limitations
+### 4.4 Emergent versus hard-coded behaviour
 
-The experiments show that a simple utility-based Contract Net with heartbeats and resource guardrails is robust for this scenario: all 80 runs completed every emergency. The main costs of the approach are communication overhead (control messages scale with both incident count and number of idle agents, since every idle capable unit is invited to bid) and the centralized coordinator, which is a single point of failure not covered by this implementation. The coordinator is assumed always available; the failure experiment disables a field unit only.
+No agent path, assignment, timeline or outcome is scripted. The environment only generates events with a seeded random process. Everything else follows from local interactions:
 
-Other limitations: (1) the road network is a small static 3×3 grid, so rerouting is cheap and disconnected graphs do not occur; if a target were unreachable, the current fallback returns the task as failed rather than dispatching a road-clearing task. (2) Medical casualties and rescue sites use the same work-unit abstraction as fires; treatment quality or victim survival are not modelled. (3) Action failures use a fixed probability (about 3.5 % per 0.1 s step of work), so the retry limit was never exceeded in the reported trials and the abandon/re-assign path was exercised only in ad-hoc tests. (4) Invalid-award prevention is implemented and counted, but in normal runs the coordinator's validity filter and the agents' single-bid rule prevent stale awards, so the counter stayed at 0; the guardrail path is best demonstrated with the manual Disable button while an agent is paused between bid and award. (5) Utilization counts only active field time; waiting for resupply and waiting for a hydrant slot are treated as idle, which slightly understates busy time under contention. (6) Randomness is seeded and reproducible, but the number of incidents and completion times vary with the seed, so single runs should not be compared; the reported comparisons use five repetitions and means with standard deviations.
+- The same rules produce different assignments, routes and completion orders for different seeds (baseline completion time ranges from 11.15 s to 15.29 s; incidents from 16 to 26).
+- Conflicts, reroutes, resupplies and refills are not triggered at fixed times; they occur only when local conditions arise (a hydrant is occupied when another firefighter arrives; a road block falls on an active route; a tank runs low during a long fire).
+- Duplicate-award guardrails fire only when one unit happens to win two overlapping auctions; the count rises with load (1.8 → 7.0 → 9.0) without being scheduled.
+- Disabling an active firefighter causes a different unit to win the re-announced task (Firefighter Gamma in seed 101), so the recovery path is the output of negotiation rather than a pre-planned hand-over.
+- Cross-role follow-ups depend on which rescue incidents finish first, so the medical workload itself is an emergent consequence of rescue behaviour.
 
-## 6. Conclusion
+## 5. Analysis
 
-The project delivered an end-to-end 3D multi-agent disaster-response simulation. Agents with distinct roles and private state observe their environment, bid for emergencies through a publish–subscribe Contract Net, resolve utility and resource conflicts, adapt to blocked roads and supply shortages, detect and recover from an active-agent crash, and report live event-derived metrics against historical averages. The experiments quantify the cost of workload growth (response time +135 % at 2× load with 8 agents), the effect of a single active-agent failure (+8.6 % response time, task reassigned, completion preserved) and the benefit of a larger population (−73 % response time at 2× load with 12 agents), and demonstrate that the observed behaviour is emergent from local decisions rather than pre-programmed animation.
+**Completion was 100 % in all 25 runs**, so completion rate alone does not separate the configurations; the informative measures are response time, completion time, response effectiveness, utilization, escalations, conflict/guardrail counts and message volume.
+
+- **Robustness:** the Contract Net plus heartbeats, retry limits and resource guardrails kept every run stable. Failures were always detected at the 3 s timeout, always reassigned exactly once, and the repaired agent returned and kept working.
+- **Cost of a failure is modest and local:** one lost firefighter added about 1.2 s to mean completion time (+9.5 %) and 0.27 s to mean response time. The effect is visible in every seed for completion time but not for response time, because a closer remaining unit can offset the loss.
+- **Load hurts latency and quality before it hurts completion:** doubling the incident rate at 8 agents raised response time by 70 % and cut response effectiveness by 13 points; escalations appeared. With 6 agents and 2× load, effectiveness fell to 76.9 % and escalations tripled relative to 8 agents.
+- **Adding agents helps latency but costs communication:** 10 agents at 2× load cut response time by 44 % and escalations by 75 % relative to 6 agents, while sending 14 % more control messages. Communication overhead scales with both incident count and the number of idle capable units, because every idle unit is invited to bid.
+- **Optimistic bidding is a real trade-off:** allowing agents to bid while another proposal waits gave faster response (6.74 s vs 5.28 s with 6 agents; 100 % vs 95.6 % completion in earlier tests) but produces duplicate awards that the guardrail must reject (1.8–9.0 per run). This is a concrete example of a design decision measured by experiment.
+- **Communication delay is not the bottleneck at this scale:** mean delay stayed at 0.22–0.24 s in every configuration, while response times ranged from 1.6 s to 8.2 s, so queueing for idle units and travel time dominate.
+
+## 6. Critical evaluation and limitations
+
+1. **Single point of failure:** the coordinator is assumed always available. The failure experiment disables a field unit only. If the coordinator failed, the system would need a backup or a distributed auction protocol.
+2. **Architecture choice:** the engine runs inside the browser page and the same module runs headlessly in Node for batches, so the recorded results and the live app share one source of truth; no WebSocket backend is used. A production split (engine process + WebSocket broadcast + thin clients) would be a natural next step and is not implemented.
+3. **Ceiling effect on completion:** with 8 agents every run completed all incidents, and even 6 agents at 2× load reached 100 %. Harder settings (extreme 3× load, multiple simultaneous faults, coordinator loss) are available in the UI (Extreme load, manual Fail agent) but are not part of the 5-trial experiment set.
+4. **Small sample size:** five seeds per configuration give wide intervals for some metrics (for example 10-agent response time 1.64–6.67 s). The conclusions about scalings are directional; more seeds would narrow the spread.
+5. **Follow-up incidents change counts:** created incident totals differ across populations (20.8 baseline vs 28.4 for 10 agents at 2× load) partly because rescue completions trigger follow-up medical incidents. Comparisons across populations therefore use per-incident means (response and completion time) and rates, not raw totals.
+6. **Simple world model:** a static 3×3 grid, no disconnected graphs, no victim survival model, no fire spread between buildings. Medical and rescue sites use the same work-unit abstraction as fires.
+7. **Action failures rarely exceed the retry limit:** the abandon path ran in only a few trials (0–0.2 per run). The mechanism is exercised by unit tests/edge cases, not by frequent real events.
+8. **Visualisation limits:** the diorama is procedural Three.js, not a Blender asset. In software-rendered browsers (the test environment) the frame rate is low; the engine clamps a slow frame to 0.25 s so a lagging tab does not jump ahead, but camera animations and speech-bubble windows appear slower than on a GPU. Speech bubbles are short summaries of the event; the full text is in the communications feed and event log.
+9. **History stored in the browser:** runs are kept in `localStorage` (`aide3313-runs-v2`), so they are local to the browser profile; the bundled recorded batch can always be re-imported from `results/experiment-results.json`.
+
+## 7. Conclusion
+
+The project delivered a complete 3D multi-agent urban fire emergency simulation. A roster of one coordinator and seven field units plans, bids, negotiates, collaborates on large incidents, shares resources, detects failures and recovers, while a 3D diorama with vehicles, communication arcs and readable speech bubbles makes the process visible. Three controlled experiments with five seeded trials each quantify the behaviour: normal operation resolves all incidents (20.8 on average) with a mean response time of 2.50 s; one active firefighter failure at t = 25 s is always detected, reassigned and repaired, with 100 % completion and a 9.5 % increase in mean completion time; under 2× load, a 6-agent team responds in 6.74 s with 2.4 escalations per run, an 8-agent team in 4.25 s with 0.8 escalations, and a 10-agent team in 3.75 s with 0.6 escalations at the cost of 14 % more messages. The observed behaviour is emergent from local decisions, is fully logged in readable form, and can be reproduced from seeded runs in the browser or in Node.
+
+## 8. References
+
+- Smith, R. G. (1980). *The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver.* IEEE Transactions on Computers, C-29(12), 1104–1113.
+- Wooldridge, M. (2009). *An Introduction to MultiAgent Systems* (2nd ed.). Wiley.
+- Weiss, G. (Ed.) (2013). *Multiagent Systems* (2nd ed.). MIT Press.
+- Russell, S., & Norvig, P. (2021). *Artificial Intelligence: A Modern Approach* (4th ed.). Pearson.
+- Finin, T., Fritzson, R., McKay, D., & McEntire, R. (1994). *KQML as an Agent Communication Language.* CIKM '94.
+- Foundation for Intelligent Physical Agents (2002). *FIPA ACL Message Structure Specification.*
+- Dijkstra, E. W. (1959). *A note on two problems in connexion with graphs.* Numerische Mathematik, 1, 269–271.
+- Three.js documentation. https://threejs.org/docs/
+- Vite documentation. https://vitejs.dev/
+- ASD-STE100 Simplified Technical English specification (writing style used for messages, logs and this report).
+
+## Appendix A — Repository contents
+
+| Path | Content |
+|---|---|
+| `index.html`, `src/style.css`, `src/main.js` | HUD, styles, UI wiring, history, modal, charts, exports |
+| `src/scene.js` | Three.js diorama, vehicles, agents, comm FX, speech bubbles, picking, camera views |
+| `src/sim/config.js` | Graph, sites, facilities, roles, incident specs, limits, loads, presets, experiment configs |
+| `src/sim/engine.js` | Simulation engine |
+| `src/sim/experiments.js` | Shared trial runner and summary |
+| `src/sim/rng.js` | Seeded RNG |
+| `scripts/run-experiments.mjs` | Headless batch (5 configurations × 5 seeds) |
+| `results/` | `summary.csv`, `trials.csv`, `experiment-results.json`, `logs/*-sample.{log,json}` |
+| `docs/architecture.md` | Architecture, message table, workflows, guardrails, metrics |
+| `docs/screenshots/` | 12 evidence screenshots (see README table) |
+
+## Appendix B — Key constants (`src/sim/config.js`)
+
+`bidWindow 1.2 s`, `heartbeatInterval 1.0 s`, `heartbeatTimeout 3.0 s`, `repairDelay 15 s`, `recoveryPhaseTime 2.0 s`, `maxActionAttempts 2`, `resupplyWaitTimeout 25 s`, `lowWaterThreshold 35`, `lowSuppliesThreshold 2`, `refillRate 25/s`, `medicalRestock 6`, `supplyWater 65`, `supplySupplies 4`, `supplyTruckSpeed 15`, `hydrantSlots 1`, `hydrantReserve 260`, `hydrantRecover 2/s`, `waterMax 100`, `suppliesMax 8`, `SEEDS [101, 202, 303, 404, 505]`.
+
+## Appendix C — Reproduction commands
+
+```bash
+npm install
+npm run dev            # interactive simulation at http://localhost:3000
+npm run experiments    # regenerate results/ (25 runs, about 0.6 s)
+npm run build          # production build
+```

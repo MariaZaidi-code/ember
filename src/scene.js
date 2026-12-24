@@ -2,7 +2,7 @@
 // It only visualises Simulation state; no decisions live here.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { NODES, EDGES, ROAD_NAMES, SITES, FACILITIES, ROLE_SPECS } from './sim/config.js';
+import { NODES, EDGES, ROAD_NAMES, SITES, FACILITIES, ROLE_SPECS, facility } from './sim/config.js';
 
 const BASE_Y = 0.22; // top of the town plaza slab
 
@@ -151,12 +151,148 @@ function siteRoofY(siteId) {
 }
 
 // ---------------------------------------------------------------------------
+// vehicles (fire truck, rescue vehicle, ambulance, supply truck) and
+// communication bubbles
+// ---------------------------------------------------------------------------
+const VEHICLE_STYLE = {
+  fire: { body: 0xd9483b, stripe: 0xfff1dc, cabin: 0xf6efe2, ladder: true },
+  rescue: { body: 0x2f86c4, stripe: 0xf1f7ff, cabin: 0xe8f3ff, ladder: false },
+  ambulance: { body: 0xf4f5ef, stripe: 0x3ddc97, cabin: 0xe9f3ec, ladder: false },
+  supply: { body: 0xc98a3c, stripe: 0xfff3e0, cabin: 0xead9b8, ladder: false },
+};
+
+function makeVehicle(kind) {
+  const style = VEHICLE_STYLE[kind] || VEHICLE_STYLE.rescue;
+  const g = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: style.body, roughness: 0.55, metalness: 0.1, flatShading: true });
+  const stripeMat = new THREE.MeshStandardMaterial({ color: style.stripe, roughness: 0.55, flatShading: true });
+  const cabinMat = new THREE.MeshStandardMaterial({ color: style.cabin, roughness: 0.5, flatShading: true });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x3a4a5c, roughness: 0.25, metalness: 0.35 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.8, flatShading: true });
+  const add = (geo, mat, x, y, z) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    g.add(m);
+    return m;
+  };
+  // chassis + cabin (front is +Z)
+  add(new THREE.BoxGeometry(1.9, 0.62, 4.3), bodyMat, 0, 0.78, 0);
+  add(new THREE.BoxGeometry(1.92, 0.22, 4.32), stripeMat, 0, 1.02, 0);
+  add(new THREE.BoxGeometry(1.82, 0.78, 1.25), cabinMat, 0, 1.46, 1.28);
+  add(new THREE.BoxGeometry(1.62, 0.42, 0.1), glassMat, 0, 1.56, 1.92);
+  for (const side of [-1, 1]) add(new THREE.BoxGeometry(0.1, 0.4, 0.8), glassMat, side * 0.92, 1.56, 1.2);
+
+  // wheels
+  const wheels = [];
+  const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 12);
+  for (const [wx, wz] of [[-0.96, 1.25], [0.96, 1.25], [-0.96, -1.3], [0.96, -1.3]]) {
+    const w = new THREE.Mesh(wheelGeo, darkMat);
+    w.rotation.z = Math.PI / 2;
+    w.position.set(wx, 0.42, wz);
+    w.castShadow = true;
+    g.add(w);
+    wheels.push(w);
+  }
+
+  // flashing light bar
+  const lightMat = new THREE.MeshStandardMaterial({ color: 0xff5a4a, emissive: 0xff3b2a, emissiveIntensity: 1.6, roughness: 0.4 });
+  add(new THREE.BoxGeometry(1.2, 0.16, 0.34), lightMat, 0, 1.94, 0.95);
+
+  if (style.ladder) {
+    const metal = new THREE.MeshStandardMaterial({ color: 0xd7dde4, roughness: 0.4, metalness: 0.4 });
+    for (const sx of [-0.32, 0.32]) add(new THREE.BoxGeometry(0.1, 0.1, 3.0), metal, sx, 2.02, -0.75);
+    for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(0.74, 0.07, 0.08), metal, 0, 2.02, -2.1 + i * 0.52);
+  } else if (kind === 'rescue') {
+    add(new THREE.BoxGeometry(1.3, 0.42, 1.6), new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.6, flatShading: true }), 0, 1.34, -1.0);
+    add(new THREE.BoxGeometry(0.8, 0.34, 0.9), darkMat, 0.1, 1.7, -0.9);
+  } else if (kind === 'ambulance') {
+    const crossMat = new THREE.MeshStandardMaterial({ color: 0x3ddc97, emissive: 0x1f9f68, emissiveIntensity: 0.9, roughness: 0.5 });
+    add(new THREE.BoxGeometry(0.7, 0.2, 0.2), crossMat, 0, 1.62, -0.2);
+    add(new THREE.BoxGeometry(0.2, 0.2, 0.7), crossMat, 0, 1.62, -0.2);
+  } else if (kind === 'supply') {
+    const crateMat = new THREE.MeshStandardMaterial({ color: 0xa9714d, roughness: 0.85, flatShading: true });
+    add(new THREE.BoxGeometry(1.5, 0.7, 0.9), crateMat, 0, 1.45, -1.4);
+    add(new THREE.BoxGeometry(1.3, 0.55, 0.8), crateMat, 0, 1.4, -0.4);
+  }
+  g.scale.setScalar(1.08);
+  return { group: g, wheels, lightMat, kind };
+}
+
+function makeBubble(text, colorHex = '#ffb020') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const font = (px, w = 700) => `${w} ${px}px Inter, "Segoe UI", system-ui, sans-serif`;
+  let size = 34;
+  ctx.font = font(size);
+  let tw = ctx.measureText(text).width;
+  if (tw > 430) { size = Math.max(20, Math.floor(34 * 430 / tw)); ctx.font = font(size); tw = ctx.measureText(text).width; }
+  const w = Math.min(500, tw + 54);
+  const h = 78;
+  const x = (512 - w) / 2, y = 14;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.4)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 3;
+  roundRect2D(ctx, x, y, w, h, 22);
+  ctx.fillStyle = 'rgba(255,252,244,0.97)';
+  ctx.fill();
+  ctx.restore();
+  roundRect2D(ctx, x + 2, y + 2, w - 4, h - 4, 20);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = colorHex;
+  ctx.stroke();
+  // little tail
+  ctx.beginPath();
+  ctx.moveTo(244, y + h - 2); ctx.lineTo(268, y + h - 2); ctx.lineTo(256, y + h + 18);
+  ctx.closePath(); ctx.fillStyle = 'rgba(255,252,244,0.97)'; ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = font(size);
+  ctx.fillStyle = '#20242b';
+  ctx.fillText(text, 256, y + h / 2 + 1);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(23, 23 * (128 / 512), 1);
+  sprite.renderOrder = 34;
+  return sprite;
+}
+
+const PRIORITY_COLOR = { 3: '#ff6a5a', 2: '#ffb020', 1: '#8fd3ff' };
+
+// Short human bubble text for each message type (no raw fields / JSON).
+function bubbleShort(m) {
+  const c = m.content || {};
+  switch (m.type) {
+    case 'incident.new': return `New ${c.type} at ${c.site} (${c.id})`;
+    case 'cfp': return `${c.support ? 'Support needed' : 'Bid request'}: ${c.incidentId} · ${c.site}`;
+    case 'proposal': return `Bid ${c.incidentId} · utility ${c.utility}`;
+    case 'award': return `You get ${c.incidentId}`;
+    case 'award.accepted': return `Accepted ${c.incidentId}`;
+    case 'refuse': return `Declined ${c.incidentId}`;
+    case 'task.complete': return `${c.incidentId} resolved`;
+    case 'task.failed': return `${c.incidentId} failed · need backup`;
+    case 'resupply.request': return `Need ${c.amount} ${c.resource}`;
+    case 'resupply.delivered': return `+${c.amount} ${c.resource} delivered`;
+    case 'resupply.completed': return `Delivery ${c.reqId} done`;
+    case 'road.blocked': return `${c.road} blocked`;
+    case 'agent.failed': return 'Failure detected';
+    case 'agent.recovered': return 'Back in service';
+    case 'support.request': return `Need medical support at ${c.site}`;
+    default: return m.type;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // SceneView
 // ---------------------------------------------------------------------------
 export class SceneView {
-  constructor(container, { onSelect } = {}) {
+  constructor(container, { onSelect, onSelectIncident } = {}) {
     this.container = container;
     this.onSelect = onSelect || (() => {});
+    this.onSelectIncident = onSelectIncident || (() => {});
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x2a3531);
     this.scene.fog = new THREE.Fog(0x2a3531, 250, 520);
@@ -193,6 +329,19 @@ export class SceneView {
     this.introT = 0;
     this.introDone = false;
     this.lastT = 0;
+    this.selectedIncidentId = null;
+    this.lastMsgId = 0;
+    this.commLines = [];
+    this.bubbles = [];
+    this.vehicles = new Map();
+    this.agentDisplay = new Map();
+    this.truck = null;
+    this.viewGoal = null;
+    this.views = {
+      overview: { pos: [50, 138, 176], tgt: [50, 2, 50] },
+      street: { pos: [47, 44, 116], tgt: [49, 5, 54] },
+      top: { pos: [50, 186, 66], tgt: [50, 0, 50] },
+    };
 
     this.buildEnvironment();
     this.bindPointer();
@@ -264,6 +413,11 @@ export class SceneView {
     this.routeLine.visible = false;
     this.routeLine.renderOrder = 6;
     scene.add(this.routeLine);
+
+    // supply truck (non-agent logistics vehicle driven by the coordinator)
+    this.truck = makeVehicle('supply');
+    this.truck.group.visible = false;
+    scene.add(this.truck.group);
   }
 
   buildTrees() {
@@ -574,6 +728,19 @@ export class SceneView {
         sign.position.set(0, 3.0, 2.05);
         g.add(sign);
         ringColor = 0xb388ff;
+      } else if (f.kind === 'station') {
+        // fire station: red-roofed garage with two bay doors
+        const body = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.0, 4.0), new THREE.MeshStandardMaterial({ color: 0xf2e6d2, roughness: 0.85, flatShading: true }));
+        body.position.y = 1.5; body.castShadow = true; body.receiveShadow = true; g.add(body);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(4.5, 1.7, 4), new THREE.MeshStandardMaterial({ color: 0xc85545, roughness: 0.8, flatShading: true }));
+        roof.position.y = 3.85; roof.rotation.y = Math.PI / 4; roof.castShadow = true; g.add(roof);
+        for (const dx of [-1.2, 1.2]) {
+          const bay = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.9, 0.14), new THREE.MeshStandardMaterial({ color: 0x8f3b32, roughness: 0.7 }));
+          bay.position.set(dx, 1.0, 2.02); g.add(bay);
+        }
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.5, 0.14), new THREE.MeshStandardMaterial({ color: 0xd9483b, emissive: 0x7a1f16, emissiveIntensity: 0.5 }));
+        sign.position.set(0, 2.55, 2.04); g.add(sign);
+        ringColor = 0xff5a36;
       } else {
         // medical store: white clinic with green cross
         const body = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.9, 4.2), new THREE.MeshStandardMaterial({ color: 0xf2f7ef, roughness: 0.85, flatShading: true }));
@@ -596,7 +763,7 @@ export class SceneView {
       ring.position.y = 0.06;
       g.add(ring);
 
-      const sub = f.kind === 'hydrant' ? 'Hydrant' : f.kind === 'command' ? 'Command' : f.kind === 'depot' ? 'Logistics' : 'Medical';
+      const sub = f.kind === 'hydrant' ? 'Hydrant' : f.kind === 'command' ? 'Command' : f.kind === 'depot' ? 'Logistics' : f.kind === 'station' ? 'Fire station' : 'Medical';
       const label = makeBadge(f.name, sub, { scale: 5.8, titleSize: 40, subSize: 23 });
       label.position.set(0, f.kind === 'hydrant' ? 4.6 : f.kind === 'command' ? 10.4 : 6.8, 0);
       g.add(label);
@@ -731,7 +898,7 @@ export class SceneView {
     group.add(ring);
 
     // name badge
-    const label = makeBadge(agent.id, agent.label, { scale: 6.0, titleSize: 56, subSize: 28, dotColor: `#${roleColor.getHexString()}` });
+    const label = makeBadge(agent.id, agent.name, { scale: 6.6, titleSize: 54, subSize: 26, dotColor: `#${roleColor.getHexString()}` });
     label.position.set(0, 5.55, 0);
     group.add(label);
 
@@ -765,6 +932,7 @@ export class SceneView {
     const typeColor = inc.type === 'fire' ? 0xff7a1f : inc.type === 'rescue' ? 0x4cc9f0 : 0x3ddc97;
     const group = new THREE.Group();
     group.position.set(inc.x, siteRoofY(inc.siteId), inc.z);
+    group.userData.incidentId = inc.id;
 
     const marker = new THREE.Group();
     const parts = {};
@@ -895,13 +1063,24 @@ export class SceneView {
     this.raycaster = this.raycaster || new THREE.Raycaster();
     this.raycaster.setFromCamera(mouse, this.camera);
     const groups = [...this.agentMeshes.values()].map((a) => a.group);
-    const hits = this.raycaster.intersectObjects(groups, true);
-    if (!hits.length) return false;
-    let obj = hits[0].object;
-    while (obj && !obj.userData.agentId) obj = obj.parent;
-    if (obj && obj.userData.agentId) {
-      if (!silent) this.onSelect(obj.userData.agentId);
-      return true;
+    let hits = this.raycaster.intersectObjects(groups, true);
+    if (hits.length) {
+      let obj = hits[0].object;
+      while (obj && !obj.userData.agentId) obj = obj.parent;
+      if (obj && obj.userData.agentId) {
+        if (!silent) this.onSelect(obj.userData.agentId);
+        return true;
+      }
+    }
+    const incGroups = [...this.incidentMeshes.values()].map((i) => i.group);
+    hits = this.raycaster.intersectObjects(incGroups, true);
+    if (hits.length) {
+      let obj = hits[0].object;
+      while (obj && !obj.userData.incidentId) obj = obj.parent;
+      if (obj && obj.userData.incidentId) {
+        if (!silent) this.onSelectIncident(obj.userData.incidentId);
+        return true;
+      }
     }
     return false;
   }
@@ -920,6 +1099,29 @@ export class SceneView {
 
   setSelected(id) {
     this.selectedId = id;
+  }
+
+  setSelectedIncident(id) {
+    this.selectedIncidentId = id;
+  }
+
+  // Camera views (overview / street / top-down) animate smoothly to their target.
+  setView(name) {
+    const v = this.views[name];
+    if (!v) return;
+    this.introDone = true;
+    this.viewGoal = { pos: new THREE.Vector3(...v.pos), tgt: new THREE.Vector3(...v.tgt) };
+  }
+
+  // Clear transient communication effects (called on Reset).
+  resetFX() {
+    for (const fx of this.commLines) { this.scene.remove(fx.line); fx.line.geometry.dispose(); fx.line.material.dispose(); }
+    for (const fx of this.bubbles) { this.scene.remove(fx.sprite); fx.sprite.material.map?.dispose(); fx.sprite.material.dispose(); }
+    this.commLines = [];
+    this.bubbles = [];
+    this.lastMsgId = 0;
+    for (const v of this.vehicles.values()) this.scene.remove(v.group);
+    this.vehicles.clear();
   }
 
   // -------------------------------------------------------------------------
@@ -982,6 +1184,7 @@ export class SceneView {
         }
       }
       entry.group.position.set(vx, BASE_Y, vz);
+      this.agentDisplay.set(a.id, { x: vx, z: vz });
 
       // ---- facing: turn the body toward the path point or the target it is working on ----
       let desiredYaw = entry.yaw;
@@ -1091,12 +1294,83 @@ export class SceneView {
         entry.bar.quaternion.copy(this._barQ).multiply(this.camera.quaternion);
       }
       entry.label.material.opacity = dead ? 0.5 : 1;
+
+      // ---- vehicle: agents ride their fire truck / rescue vehicle / ambulance on the roads,
+      // and park it next to the site while they work on foot ----
+      let veh = this.vehicles.get(a.id);
+      if (!veh) {
+        veh = makeVehicle(a.vehicle || 'rescue');
+        this.scene.add(veh.group);
+        this.vehicles.set(a.id, veh);
+      }
+      const inVehicle = moving;
+      entry.floaty.visible = !inVehicle;
+      entry.label.position.y = inVehicle ? 7.4 : 5.55;
+      let vX = a.pos.x, vZ = a.pos.z, vYaw = entry.yaw, vPulse = false;
+      if (inVehicle) {
+        const p = a.path[0];
+        vYaw = p ? Math.atan2(p.x - a.pos.x, p.z - a.pos.z) : entry.yaw;
+        vPulse = true;
+        veh.wheels.forEach((w) => { w.rotation.x += dt * 16; });
+      } else if (!a.taskId && a.state === 'idle' && !a.target) {
+        // idle units park neatly at their home base (fire station, depot, medical store)
+        const slot = (parseInt(String(a.id).split('-')[1], 10) || 1) - 1;
+        const base = a.role === 'firefighter' ? facility('FIRESTATION') : a.role === 'medical' ? facility('MEDDEPOT') : facility('LOGISTICS');
+        if (a.role === 'firefighter') { vX = base.x - 4.6 + slot * 4.6; vZ = base.z + 6.0; vYaw = Math.PI; }
+        else if (a.role === 'medical') { vX = base.x - 6.2 + slot * 3.4; vZ = base.z - 5.6; vYaw = 0; }
+        else { vX = base.x - 4.4 + slot * 4.4; vZ = base.z - 6.0; vYaw = 0; }
+        vPulse = false;
+      } else if (pushedToSite) {
+        const dx = vx - pushedToSite.x, dz = vz - pushedToSite.z;
+        const d = Math.hypot(dx, dz) || 1;
+        vX = pushedToSite.x + (dx / d) * 7.7;
+        vZ = pushedToSite.z + (dz / d) * 7.7;
+        vYaw = entry.yaw;
+        vPulse = a.state === 'working' || a.state === 'waiting_resupply';
+      } else {
+        vX = vx + Math.cos(entry.yaw) * 1.0 + 2.7;
+        vZ = vz - Math.sin(entry.yaw) * 1.0 + 1.9;
+        vYaw = entry.yaw + 0.3;
+        vPulse = a.state === 'refilling' || a.state === 'restocking' || a.state === 'refill_wait';
+      }
+      veh.group.position.set(vX, BASE_Y, vZ);
+      veh.group.rotation.y = vYaw;
+      veh.group.visible = true;
+      const lamp = Math.sin(t * 8 + entry.phase);
+      if (dead) {
+        veh.lightMat.color.setHex(0x6b7079);
+        veh.lightMat.emissive.setHex(0x000000);
+        veh.lightMat.emissiveIntensity = 0;
+      } else {
+        veh.lightMat.color.setHex(lamp > 0 ? 0xff5a4a : 0x4aa8ff);
+        veh.lightMat.emissive.setHex(lamp > 0 ? 0xff3b2a : 0x2f7dff);
+        veh.lightMat.emissiveIntensity = vPulse ? 0.7 + 1.5 * Math.abs(lamp) : 0.25;
+      }
     }
     for (const [id, entry] of [...this.agentMeshes]) {
       if (!seen.has(id)) {
         this.scene.remove(entry.group);
         this.agentMeshes.delete(id);
+        const veh = this.vehicles.get(id);
+        if (veh) { this.scene.remove(veh.group); this.vehicles.delete(id); }
       }
+    }
+
+    // supply truck (driven by the coordinator, not an agent)
+    const tr = sim.supplyTruck;
+    if (tr && this.truck) {
+      const tg = this.truck.group;
+      tg.visible = true;
+      const movingTruck = tr.state === 'to_requester' || tr.state === 'returning';
+      let th = tr.heading || 0;
+      if (tr.path && tr.path.length) th = Math.atan2(tr.path[0].x - tr.pos.x, tr.path[0].z - tr.pos.z);
+      tg.position.set(tr.pos.x, BASE_Y, tr.pos.z);
+      tg.rotation.y = th;
+      if (movingTruck) this.truck.wheels.forEach((w) => { w.rotation.x += dt * 12; });
+      const tl = Math.sin(t * 6);
+      this.truck.lightMat.color.setHex(movingTruck && tl > 0 ? 0xff5a4a : 0xffc64a);
+      this.truck.lightMat.emissive.setHex(movingTruck && tl > 0 ? 0xff3b2a : 0xffa71a);
+      this.truck.lightMat.emissiveIntensity = movingTruck ? 0.6 + 1.4 * Math.abs(tl) : 0.2;
     }
 
     // incidents
@@ -1159,7 +1433,9 @@ export class SceneView {
         entry.progArc.geometry.dispose();
         entry.progArc.geometry = new THREE.RingGeometry(3.12, 3.46, 48, 1, Math.PI / 2, Math.max(0.0001, frac * Math.PI * 2));
       }
-      entry.progMat.color.set(inc.status === 'assigned' ? 0xffffff : 0x8ad8ff);
+      const selInc = this.selectedIncidentId === inc.id;
+      entry.progMat.color.set(selInc ? 0xffe066 : inc.status === 'assigned' ? 0xffffff : 0x8ad8ff);
+      if (selInc) entry.ring.scale.multiplyScalar(1.16);
 
       entry.label = swapBadge(entry.group, entry.label, inc.id, `severity ${inc.severity}`, {
         scale: 5.6, titleSize: 50, subSize: 26,
@@ -1180,6 +1456,9 @@ export class SceneView {
       }
     }
 
+    // communication lines + bubbles
+    this.syncCommunication(sim, t);
+
     // selected agent route
     const sel = this.selectedId ? sim.agentById(this.selectedId) : null;
     if (sel && !sel.failed && sel.path && sel.path.length) {
@@ -1193,7 +1472,84 @@ export class SceneView {
     }
   }
 
+  // ---- communication FX: temporary signal lines between agents + message bubbles ----
+  syncCommunication(sim, t) {
+    const msgs = sim.messages || [];
+    if (!msgs.length) return;
+    const fresh = msgs.filter((m) => m.id > this.lastMsgId && m.type !== 'status');
+    if (fresh.length) {
+      this.lastMsgId = fresh[fresh.length - 1].id;
+      for (const m of fresh.slice(-6)) this.spawnCommFX(m, t);
+    }
+    this.commLines = this.commLines.filter((fx) => {
+      const age = t - fx.born;
+      if (age > fx.life) {
+        this.scene.remove(fx.line); fx.line.geometry.dispose(); fx.line.material.dispose();
+        return false;
+      }
+      fx.line.material.opacity = Math.max(0, 1 - age / fx.life) * 0.9;
+      return true;
+    });
+    this.bubbles = this.bubbles.filter((fx) => {
+      const age = t - fx.born;
+      if (age > fx.life) {
+        this.scene.remove(fx.sprite); fx.sprite.material.map?.dispose(); fx.sprite.material.dispose();
+        return false;
+      }
+      const k = age / fx.life;
+      fx.sprite.position.y = fx.baseY + k * 3.4;
+      fx.sprite.material.opacity = k < 0.72 ? 1 : Math.max(0, (1 - k) / 0.28);
+      return true;
+    });
+  }
+
+  spawnCommFX(m, t) {
+    const fromPos = this.agentDisplay.get(m.from);
+    const toPos = this.agentDisplay.get(m.to);
+    const colorHex = PRIORITY_COLOR[m.priority] || '#8fd3ff';
+    const direct = fromPos && toPos && m.from !== m.to && !m.to.startsWith('role:') && m.to !== 'all';
+    if (direct) {
+      const a = new THREE.Vector3(fromPos.x, BASE_Y + 9.5, fromPos.z);
+      const b = new THREE.Vector3(toPos.x, BASE_Y + 9.5, toPos.z);
+      const mid = a.clone().add(b).multiplyScalar(0.5);
+      mid.y += 3.5 + a.distanceTo(b) * 0.14;
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+      const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(22));
+      const mat = new THREE.LineBasicMaterial({ color: new THREE.Color(colorHex), transparent: true, opacity: 0.9, depthWrite: false, depthTest: false });
+      const line = new THREE.Line(geo, mat);
+      line.renderOrder = 32;
+      this.scene.add(line);
+      this.commLines.push({ line, born: t, life: 2.4 });
+      if (this.commLines.length > 14) {
+        const old = this.commLines.shift();
+        this.scene.remove(old.line); old.line.geometry.dispose(); old.line.material.dispose();
+      }
+    }
+    // bubble over the speaking agent; coordinator / environment / truck messages appear over
+    // the receiving agent so the whole map shows who is being told what
+    let anchor = fromPos;
+    if (m.from === 'C-1' || m.from === 'ENV' || m.from === 'TRUCK-1') anchor = direct ? toPos : fromPos;
+    if (!anchor) anchor = toPos;
+    if (!anchor) return;
+    while (this.bubbles.length >= 6) {
+      const old = this.bubbles.shift();
+      this.scene.remove(old.sprite); old.sprite.material.map?.dispose(); old.sprite.material.dispose();
+    }
+    const spr = makeBubble(bubbleShort(m), colorHex);
+    const baseY = 13.6;
+    spr.position.set(anchor.x, baseY, anchor.z);
+    spr.material.opacity = 1;
+    this.scene.add(spr);
+    this.bubbles.push({ sprite: spr, born: t, life: 4.4, baseY });
+  }
+
   render() {
+    if (this.viewGoal) {
+      const k = 0.075;
+      this.camera.position.lerp(this.viewGoal.pos, k);
+      this.controls.target.lerp(this.viewGoal.tgt, k);
+      if (this.camera.position.distanceTo(this.viewGoal.pos) < 0.7 && this.controls.target.distanceTo(this.viewGoal.tgt) < 0.4) this.viewGoal = null;
+    }
     if (!this.introDone) {
       if (this.introStart == null) this.introStart = performance.now();
       this.introT = Math.min(1, (performance.now() - this.introStart) / 1600);

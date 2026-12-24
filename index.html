@@ -48,83 +48,128 @@
         <span>Reset</span>
       </button>
       <span class="transport-sep"></span>
-      <button id="btn-focus" class="tbtn ghost" title="Hide the panels to view the 3D map" aria-pressed="false">
+      <button id="btn-focus" class="tbtn ghost" title="Hide the panels to view the 3D city" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         <span>Focus</span>
       </button>
     </div>
 
-    <div class="status-cluster">
-      <div id="status-pill" class="status-pill" data-state="ready"><span class="sdot"></span><span id="status-text">Ready</span></div>
-      <span id="outcome-tag" class="outcome-tag">ready</span>
-      <div class="clock">
-        <span class="clock-label">Sim time</span>
-        <div class="clock-value"><span id="hud-time">0.0</span><span class="clock-unit">s</span></div>
+    <div class="topstats">
+      <div class="tstat">
+        <span class="tstat-k">Status</span>
+        <div id="status-pill" class="status-pill" data-state="ready"><span class="sdot"></span><span id="status-text">Ready</span></div>
+      </div>
+      <div class="tstat">
+        <span class="tstat-k">Sim time</span>
+        <span id="hud-time" class="tstat-v mono">0.0<span class="unit">s</span></span>
+      </div>
+      <div class="tstat">
+        <span class="tstat-k">Active agents</span>
+        <span id="hud-agents" class="tstat-v mono">8</span>
+      </div>
+      <div class="tstat">
+        <span class="tstat-k">Active incidents</span>
+        <span id="hud-incidents" class="tstat-v mono">0</span>
       </div>
     </div>
+
+    <button id="btn-experiments" class="tbtn accent" title="Open experiments and analytics">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+      <span>Experiments</span>
+    </button>
   </header>
 
-  <!-- left: telemetry -->
+  <!-- left: city overview, emergencies, agents -->
   <aside id="left-panel" class="floating glass panel-left">
     <div class="p-head">
-      <span class="kicker">Live telemetry</span>
-      <span class="hint">computed from events</span>
+      <span class="kicker">City overview</span>
+      <span class="hint">live, from recorded events</span>
     </div>
-
     <div class="runbar">
       <div class="runbar-track"><i id="run-progress"></i></div>
-      <div class="runbar-labels"><span>Incident generation</span><span>Drain &amp; recovery</span></div>
     </div>
-
     <div class="metrics" id="metrics"></div>
+    <div class="chart-legend">
+      <span><i style="background:#ffb020"></i>Created</span>
+      <span><i style="background:#3ddc97"></i>Completed</span>
+      <span><i style="background:#ff6b6b"></i>Open</span>
+    </div>
+    <div class="chart-wrap compact"><canvas id="chart"></canvas></div>
 
     <div class="divider"></div>
 
     <div class="p-head">
-      <span class="kicker">Progress</span>
-      <div class="chart-legend">
-        <span><i style="background:#ffb020"></i>Created</span>
-        <span><i style="background:#3ddc97"></i>Completed</span>
-        <span><i style="background:#ff6b6b"></i>Open</span>
-      </div>
+      <span class="kicker">Active emergencies</span>
+      <span class="hint" id="inc-count"></span>
     </div>
-    <div class="chart-wrap"><canvas id="chart"></canvas></div>
+    <div id="incident-list" class="incident-list"></div>
 
     <div class="divider"></div>
 
-    <div class="legend-row">
-      <span><i class="dot" style="background:#ffd166"></i>Coordinator</span>
-      <span><i class="dot" style="background:#ff5a36"></i>Firefighter</span>
-      <span><i class="dot" style="background:#4cc9f0"></i>Rescue</span>
-      <span><i class="dot" style="background:#52b788"></i>Medical</span>
-      <span><i class="dot" style="background:#b388ff"></i>Logistics</span>
+    <div class="p-head">
+      <span class="kicker">Agent directory</span>
+      <span class="hint" id="agent-count"></span>
     </div>
-    <div class="hint-line">Drag to orbit · scroll to zoom · click any agent to inspect it</div>
+    <div id="agent-list" class="agent-list"></div>
+
+    <div class="divider"></div>
+
+    <div class="map-tools">
+      <button id="btn-new-incident" class="btn small">+ Emergency</button>
+      <button id="btn-block-road" class="btn small">Block road</button>
+      <button id="btn-fail-agent" class="btn small danger">Fail agent</button>
+    </div>
+    <div class="view-row">
+      <span class="hint">Camera</span>
+      <button class="view-btn active" data-view="overview">Overview</button>
+      <button class="view-btn" data-view="street">Street</button>
+      <button class="view-btn" data-view="top">Top</button>
+    </div>
   </aside>
 
-  <!-- right: agents / compare / log -->
+  <!-- right: selected agent / incident + event log -->
   <aside id="right-panel" class="floating glass panel-right">
-    <div id="selection-card" class="inspector hidden">
+    <div id="selection-card" class="inspector">
       <div class="insp-head">
-        <div id="selection-title">—</div>
+        <div id="selection-title">Nothing selected</div>
         <button id="btn-clear-sel" class="icon-btn" title="Close inspector">✕</button>
       </div>
-      <div id="selection-body" class="insp-body"></div>
-      <div class="sel-actions">
+      <div id="selection-body" class="insp-body">
+        <div class="insp-empty">Click an agent or an emergency marker on the map, or a row in the lists on the left, to inspect it.</div>
+      </div>
+      <div class="sel-actions" id="sel-actions">
         <button id="btn-disable" class="btn small danger">Disable agent</button>
         <button id="btn-repair" class="btn small">Repair agent</button>
       </div>
     </div>
 
     <div class="tabs" role="tablist">
-      <button class="tab active" data-tab="agents" role="tab">Agents</button>
-      <button class="tab" data-tab="compare" role="tab">Compare</button>
-      <button class="tab" data-tab="log" role="tab">Event log</button>
+      <button class="tab active" data-tab="log" role="tab">Event log</button>
+      <button class="tab" data-tab="compare" role="tab">History</button>
     </div>
 
     <div class="tab-panes">
-      <section class="tab-pane active" data-pane="agents">
-        <div id="agent-list" class="agent-list"></div>
+      <section class="tab-pane active" data-pane="log">
+        <div class="log-tools">
+          <span class="hint" id="log-count"></span>
+          <div class="log-tools-right">
+            <select id="sel-logfilter">
+              <option value="all">All events</option>
+              <option value="task">Tasks</option>
+              <option value="decision">Decisions</option>
+              <option value="message">Messages</option>
+              <option value="failure">Failures</option>
+              <option value="recovery">Recovery</option>
+              <option value="conflict">Conflicts</option>
+              <option value="adaptation">Adaptation</option>
+              <option value="support">Support</option>
+              <option value="guardrail">Guardrails</option>
+              <option value="event">Emergencies</option>
+            </select>
+            <button id="btn-export-log" class="btn small ghost" title="Download the readable event log">Export</button>
+          </div>
+        </div>
+        <div id="log" class="log"></div>
       </section>
 
       <section class="tab-pane" data-pane="compare">
@@ -134,48 +179,47 @@
         </div>
         <table id="history-table" class="hist-table">
           <thead>
-            <tr><th>Metric</th><th>Current</th><th>Hist. avg (n)</th><th>Δ</th></tr>
+            <tr><th>Metric</th><th>Current</th><th>Hist. avg</th><th>Δ</th></tr>
           </thead>
           <tbody></tbody>
         </table>
         <div id="history-note" class="note"></div>
       </section>
-
-      <section class="tab-pane" data-pane="log">
-        <div class="log-tools">
-          <span class="hint" id="log-count"></span>
-          <select id="sel-logfilter">
-            <option value="all">All events</option>
-            <option value="decision">Decisions</option>
-            <option value="message">Messages</option>
-            <option value="task">Tasks</option>
-            <option value="conflict">Conflicts</option>
-            <option value="failure">Failures</option>
-            <option value="recovery">Recovery</option>
-            <option value="adaptation">Adaptation</option>
-            <option value="guardrail">Guardrails</option>
-            <option value="event">Events</option>
-          </select>
-        </div>
-        <div id="log" class="log"></div>
-      </section>
     </div>
   </aside>
 
-  <!-- bottom: configuration dock -->
+  <!-- bottom: live communications / timeline / tasks -->
+  <section id="bottom-panel" class="floating glass panel-bottom">
+    <div class="bp-head">
+      <div class="tabs mini" role="tablist">
+        <button class="tab active" data-btab="comms" role="tab">Communications</button>
+        <button class="tab" data-btab="timeline" role="tab">Timeline</button>
+        <button class="tab" data-btab="tasks" role="tab">Task progress</button>
+      </div>
+      <span class="hint" id="bp-count"></span>
+    </div>
+    <div id="bp-comms" class="bp-pane active"></div>
+    <div id="bp-timeline" class="bp-pane"></div>
+    <div id="bp-tasks" class="bp-pane"></div>
+  </section>
+
+  <!-- bottom: scenario configuration dock -->
   <footer id="dock" class="glass">
     <label class="dock-field">
       <span>Agents</span>
       <select id="sel-pop">
-        <option value="8" selected>8 · 1C 3FF 2R 1M 1L</option>
-        <option value="12">12 · 1C 5FF 3R 2M 1L</option>
+        <option value="6">6 · 1C 2FF 1R 2M</option>
+        <option value="8" selected>8 · 1C 3FF 2R 2M</option>
+        <option value="10">10 · 1C 4FF 3R 2M</option>
+        <option value="12">12 · 1C 5FF 4R 2M</option>
       </select>
     </label>
     <label class="dock-field">
-      <span>Load</span>
+      <span>Workload</span>
       <select id="sel-load">
         <option value="normal" selected>Normal</option>
         <option value="high">High 2×</option>
+        <option value="extreme">Extreme 3×</option>
       </select>
     </label>
     <label class="dock-toggle" title="Disable an active firefighter at t = 25 s">
@@ -197,8 +241,26 @@
       </select>
     </label>
     <span class="dock-sep"></span>
-    <button id="btn-trials" class="tbtn accent" title="Run 5 seeded headless trials and save them to history">Run 5 trials</button>
+    <button id="btn-trials" class="tbtn accent" title="Run 5 seeded trials for the selected configuration and save them to history">Run 5 trials</button>
   </footer>
+
+  <!-- experiments and analytics -->
+  <div id="experiments-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="exp-title">
+    <div class="modal-card glass-strong">
+      <div class="modal-head">
+        <div>
+          <span class="kicker">Experiments &amp; analytics</span>
+          <h2 id="exp-title">Three experiments, recorded repetitions, real data</h2>
+        </div>
+        <div class="modal-head-actions">
+          <button id="btn-export-csv" class="btn small">Export results CSV</button>
+          <button id="btn-export-json" class="btn small">Export JSON</button>
+          <button id="btn-close-exp" class="icon-btn big" title="Close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="exp-body"></div>
+    </div>
+  </div>
 
   <div id="focus-hint" class="focus-hint glass">Click an agent to inspect · press Focus again to bring the panels back</div>
   <script type="module" src="/src/main.js"></script>

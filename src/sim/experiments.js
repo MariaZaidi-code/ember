@@ -42,9 +42,10 @@ export function runExperiment(configKey, { reps, keepLog = false, onProgress } =
 export function summarize(records) {
   const keys = [
     'completionRate', 'avgResponseTime', 'avgCompletionTime', 'controlMessages', 'messagesTotal',
-    'utilization', 'failuresDetected', 'tasksReassigned', 'actionFailures', 'conflictsResolved',
-    'invalidAssignments', 'replans', 'escalations', 'abandonedTasks', 'created', 'completed',
-    'resupplyRequests', 'resupplyDelivered', 'faultInjected',
+    'utilization', 'failuresDetected', 'recoveries', 'tasksReassigned', 'failedTasks', 'actionFailures',
+    'conflictsResolved', 'invalidAssignments', 'replans', 'escalations', 'abandonedTasks', 'created',
+    'completed', 'resupplyRequests', 'resupplyDelivered', 'supportRequests', 'waterUsed', 'suppliesUsed',
+    'avgCommDelay', 'responseEffectiveness', 'faultInjected',
   ];
   const out = { runs: records.length, mean: {}, std: {}, min: {}, max: {} };
   for (const key of keys) {

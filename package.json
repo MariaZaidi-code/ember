@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "AIDE3313 Assignment 4 - Urban Fire Emergency multi-agent 3D simulation with Three.js",
+  "description": "AIDE3313 Assignment 4 - Urban Fire Emergency multi-agent 3D simulation with Three.js: Contract Net, publish-subscribe messaging, failure recovery, live metrics and experiments",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "vite build",

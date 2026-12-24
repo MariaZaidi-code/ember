@@ -1,0 +1,379 @@
+[   0.0s] system     ENV   Simulation created: seed=101, agents=8, load=normal
+[   0.2s] env        ENV   Road blocked: East Blvd (n1–n2)
+[   0.2s] message    ENV   → all [road.blocked] {"edge":"n1|n2","road":"East Blvd","from":"n1","to":"n2"}
+[   0.8s] message    ENV   → C-1 [incident.new] {"id":"M-1","type":"medical","site":"Southeast Offices","severity":2,"priority":20}
+[   0.8s] event      C-1   New Casualty at Southeast Offices [M-1] severity 2
+[   0.8s] message    C-1   → M-1 [cfp] {"incidentId":"M-1","type":"medical","site":"Southeast Offices","priority":20,"workRemaining":32,"pos":{"x":82,"z":86.5}}
+[   0.8s] decision   C-1   CFP M-1 priority 20.0 → M-1
+[   0.8s] message    M-1   → C-1 [proposal] {"incidentId":"M-1","utility":19.9,"eta":3.1}
+[   0.8s] decision   M-1   Bid on M-1 with utility 19.9
+[   1.8s] message    C-1   → M-1 [award] {"incidentId":"M-1","utility":19.9}
+[   1.8s] decision   C-1   Award M-1 (medical, priority 20.4) to M-1; bids: M-1:19.9
+[   1.8s] message    M-1   → C-1 [award.accepted] {"incidentId":"M-1"}
+[   1.8s] task       M-1   Accept M-1 (medical at Southeast Offices); en route
+[   6.2s] message    ENV   → C-1 [incident.new] {"id":"M-2","type":"medical","site":"West Clinic","severity":1,"priority":10}
+[   6.2s] event      C-1   New Casualty at West Clinic [M-2] severity 1
+[   6.2s] decision   C-1   M-2 pending: no idle Casualty unit available
+[   6.5s] task       M-1   Arrived on scene at Southeast Offices; started work on M-1
+[   9.5s] message    ENV   → C-1 [incident.new] {"id":"M-3","type":"medical","site":"Central Plaza","severity":1,"priority":10}
+[   9.5s] event      C-1   New Casualty at Central Plaza [M-3] severity 1
+[   9.5s] decision   C-1   M-3 pending: no idle Casualty unit available
+[  10.5s] message    ENV   → C-1 [incident.new] {"id":"F-1","type":"fire","site":"Southwest Houses","severity":1,"priority":10}
+[  10.5s] event      C-1   New Fire at Southwest Houses [F-1] severity 1
+[  10.5s] message    C-1   → FF-1 [cfp] {"incidentId":"F-1","type":"fire","site":"Southwest Houses","priority":10,"workRemaining":60,"pos":{"x":16,"z":86.5}}
+[  10.5s] message    C-1   → FF-2 [cfp] {"incidentId":"F-1","type":"fire","site":"Southwest Houses","priority":10,"workRemaining":60,"pos":{"x":16,"z":86.5}}
+[  10.5s] message    C-1   → FF-3 [cfp] {"incidentId":"F-1","type":"fire","site":"Southwest Houses","priority":10,"workRemaining":60,"pos":{"x":16,"z":86.5}}
+[  10.5s] decision   C-1   CFP F-1 priority 10.0 → FF-1, FF-2, FF-3
+[  10.5s] message    FF-1  → C-1 [proposal] {"incidentId":"F-1","utility":2.1,"eta":4}
+[  10.5s] decision   FF-1  Bid on F-1 with utility 2.1
+[  10.5s] message    FF-2  → C-1 [proposal] {"incidentId":"F-1","utility":2.9,"eta":3.7}
+[  10.5s] decision   FF-2  Bid on F-1 with utility 2.9
+[  10.5s] message    FF-3  → C-1 [proposal] {"incidentId":"F-1","utility":3.7,"eta":3.5}
+[  10.5s] decision   FF-3  Bid on F-1 with utility 3.7
+[  10.5s] message    M-1   → C-1 [task.complete] {"incidentId":"M-1"}
+[  10.5s] task       M-1   Completed M-1 at Southeast Offices
+[  10.6s] task       C-1   M-1 confirmed complete by M-1
+[  11.2s] message    C-1   → M-1 [cfp] {"incidentId":"M-2","type":"medical","site":"West Clinic","priority":12.5,"workRemaining":22,"pos":{"x":18.5,"z":48.5}}
+[  11.2s] decision   C-1   CFP M-2 priority 12.4 → M-1
+[  11.2s] message    M-1   → C-1 [proposal] {"incidentId":"M-2","utility":3.6,"eta":4.1}
+[  11.2s] decision   M-1   Bid on M-2 with utility 3.6
+[  11.5s] message    ENV   → C-1 [incident.new] {"id":"R-1","type":"rescue","site":"East Tower","severity":2,"priority":20}
+[  11.5s] event      C-1   New Collapse / Trapped at East Tower [R-1] severity 2
+[  11.5s] message    C-1   → FF-3 [award] {"incidentId":"F-1","utility":3.7}
+[  11.5s] decision   C-1   Award F-1 (fire, priority 10.4) to FF-3; bids: FF-3:3.7, FF-2:2.9, FF-1:2.1
+[  11.5s] message    C-1   → R-1 [cfp] {"incidentId":"R-1","type":"rescue","site":"East Tower","priority":20,"workRemaining":64,"pos":{"x":84,"z":16.5}}
+[  11.5s] message    C-1   → R-2 [cfp] {"incidentId":"R-1","type":"rescue","site":"East Tower","priority":20,"workRemaining":64,"pos":{"x":84,"z":16.5}}
+[  11.5s] decision   C-1   CFP R-1 priority 20.0 → R-1, R-2
+[  11.5s] message    C-1   → M-1 [cfp] {"incidentId":"M-3","type":"medical","site":"Central Plaza","priority":11,"workRemaining":22,"pos":{"x":39.5,"z":41}}
+[  11.5s] decision   C-1   CFP M-3 priority 10.9 → M-1
+[  11.5s] message    FF-3  → C-1 [award.accepted] {"incidentId":"F-1"}
+[  11.5s] task       FF-3  Accept F-1 (fire at Southwest Houses); en route
+[  11.5s] message    R-1   → C-1 [proposal] {"incidentId":"R-1","utility":22.6,"eta":3.1}
+[  11.5s] decision   R-1   Bid on R-1 with utility 22.6
+[  11.5s] message    R-2   → C-1 [proposal] {"incidentId":"R-1","utility":23,"eta":2.9}
+[  11.5s] decision   R-2   Bid on R-1 with utility 23.0
+[  11.5s] message    M-1   → C-1 [proposal] {"incidentId":"M-3","utility":3.8,"eta":3.5}
+[  11.5s] decision   M-1   Bid on M-3 with utility 3.8
+[  12.0s] env        ENV   Simultaneous emergencies reported: fire + fire
+[  12.0s] message    ENV   → C-1 [incident.new] {"id":"F-2","type":"fire","site":"Riverside Mall","severity":2,"priority":20}
+[  12.0s] message    ENV   → C-1 [incident.new] {"id":"F-3","type":"fire","site":"North Market","severity":2,"priority":20}
+[  12.0s] event      C-1   New Fire at Riverside Mall [F-2] severity 2
+[  12.0s] event      C-1   New Fire at North Market [F-3] severity 2
+[  12.0s] message    C-1   → FF-1 [cfp] {"incidentId":"F-2","type":"fire","site":"Riverside Mall","priority":20,"workRemaining":85,"pos":{"x":84.5,"z":57}}
+[  12.0s] message    C-1   → FF-2 [cfp] {"incidentId":"F-2","type":"fire","site":"Riverside Mall","priority":20,"workRemaining":85,"pos":{"x":84.5,"z":57}}
+[  12.0s] decision   C-1   CFP F-2 priority 20.0 → FF-1, FF-2
+[  12.0s] message    C-1   → FF-1 [cfp] {"incidentId":"F-3","type":"fire","site":"North Market","priority":20,"workRemaining":85,"pos":{"x":48.5,"z":17}}
+[  12.0s] message    C-1   → FF-2 [cfp] {"incidentId":"F-3","type":"fire","site":"North Market","priority":20,"workRemaining":85,"pos":{"x":48.5,"z":17}}
+[  12.0s] decision   C-1   CFP F-3 priority 20.0 → FF-1, FF-2
+[  12.0s] message    FF-1  → C-1 [proposal] {"incidentId":"F-2","utility":26.2,"eta":1.7}
+[  12.0s] decision   FF-1  Bid on F-2 with utility 26.2
+[  12.0s] message    FF-1  → C-1 [refuse] {"incidentId":"F-3","reason":"committed to higher-utility F-2"}
+[  12.0s] conflict   FF-1  Declined F-3: committed to F-2 (utility conflict resolved)
+[  12.0s] message    FF-2  → C-1 [proposal] {"incidentId":"F-2","utility":26.2,"eta":1.6}
+[  12.0s] decision   FF-2  Bid on F-2 with utility 26.2
+[  12.0s] message    FF-2  → C-1 [refuse] {"incidentId":"F-3","reason":"committed to higher-utility F-2"}
+[  12.0s] conflict   FF-2  Declined F-3: committed to F-2 (utility conflict resolved)
+[  12.1s] decision   C-1   Refusal noted for F-3: committed to higher-utility F-2
+[  12.1s] decision   C-1   Refusal noted for F-3: committed to higher-utility F-2
+[  12.2s] message    C-1   → M-1 [award] {"incidentId":"M-2","utility":3.6}
+[  12.2s] decision   C-1   Award M-2 (medical, priority 12.9) to M-1; bids: M-1:3.6
+[  12.2s] message    M-1   → C-1 [award.accepted] {"incidentId":"M-2"}
+[  12.2s] task       M-1   Accept M-2 (medical at West Clinic); en route
+[  12.5s] message    C-1   → R-2 [award] {"incidentId":"R-1","utility":23}
+[  12.5s] decision   C-1   Award R-1 (rescue, priority 20.4) to R-2; bids: R-2:23.0, R-1:22.6
+[  12.5s] decision   C-1   No valid proposals for M-3; will retry announcement
+[  12.5s] message    R-2   → C-1 [award.accepted] {"incidentId":"R-1"}
+[  12.5s] task       R-2   Accept R-1 (rescue at East Tower); en route
+[  13.0s] message    C-1   → FF-1 [award] {"incidentId":"F-2","utility":26.2}
+[  13.0s] decision   C-1   Award F-2 (fire, priority 20.4) to FF-1; bids: FF-1:26.2, FF-2:26.2
+[  13.0s] decision   C-1   No valid proposals for F-3; will retry announcement
+[  13.0s] message    FF-1  → C-1 [award.accepted] {"incidentId":"F-2"}
+[  13.0s] task       FF-1  Accept F-2 (fire at Riverside Mall); en route
+[  14.0s] message    C-1   → FF-2 [cfp] {"incidentId":"F-3","type":"fire","site":"North Market","priority":21,"workRemaining":85,"pos":{"x":48.5,"z":17}}
+[  14.0s] decision   C-1   CFP F-3 priority 20.9 → FF-2
+[  14.0s] message    FF-2  → C-1 [proposal] {"incidentId":"F-3","utility":26.5,"eta":2}
+[  14.0s] decision   FF-2  Bid on F-3 with utility 26.5
+[  14.5s] decision   C-1   M-3 pending: no idle Casualty unit available
+[  15.0s] message    C-1   → FF-2 [award] {"incidentId":"F-3","utility":26.5}
+[  15.0s] decision   C-1   Award F-3 (fire, priority 21.4) to FF-2; bids: FF-2:26.5
+[  15.0s] message    FF-2  → C-1 [award.accepted] {"incidentId":"F-3"}
+[  15.0s] task       FF-2  Accept F-3 (fire at North Market); en route
+[  15.3s] task       FF-1  Arrived on scene at Riverside Mall; started work on F-2
+[  17.3s] task       FF-3  Arrived on scene at Southwest Houses; started work on F-1
+[  17.8s] task       FF-2  Arrived on scene at North Market; started work on F-3
+[  18.0s] env        ENV   Road blocked: Central St (n3–n4)
+[  18.0s] message    ENV   → all [road.blocked] {"edge":"n3|n4","road":"Central St","from":"n3","to":"n4"}
+[  18.0s] adaptation R-2   Route to incident:R-1 replanned after road block
+[  18.0s] adaptation M-1   Route to incident:M-2 replanned after road block
+[  18.2s] task       M-1   Arrived on scene at West Clinic; started work on M-2
+[  18.5s] task       R-2   Arrived on scene at East Tower; started work on R-1
+[  19.5s] decision   C-1   M-3 pending: no idle Casualty unit available
+[  19.6s] message    ENV   → C-1 [incident.new] {"id":"F-4","type":"fire","site":"South School","severity":3,"priority":30}
+[  19.6s] event      C-1   New Fire at South School [F-4] severity 3
+[  19.6s] decision   C-1   F-4 pending: no idle Fire unit available
+[  19.9s] failure    FF-1  Action failed on F-2 (attempt 1); progress set back 12.8
+[  19.9s] adaptation FF-1  Retrying F-2
+[  21.0s] message    M-1   → C-1 [task.complete] {"incidentId":"M-2"}
+[  21.0s] task       M-1   Completed M-2 at West Clinic
+[  21.1s] task       C-1   M-2 confirmed complete by M-1
+[  21.1s] decision   M-1   Supplies low (0.7); going to Medical Store to restock
+[  22.3s] message    FF-3  → C-1 [task.complete] {"incidentId":"F-1"}
+[  22.3s] task       FF-3  Completed F-1 at Southwest Houses
+[  22.4s] task       C-1   F-1 confirmed complete by FF-3
+[  22.6s] message    C-1   → FF-3 [cfp] {"incidentId":"F-4","type":"fire","site":"South School","priority":31.5,"workRemaining":110,"pos":{"x":50,"z":81.5}}
+[  22.6s] decision   C-1   CFP F-4 priority 31.4 → FF-3
+[  22.6s] message    FF-3  → C-1 [proposal] {"incidentId":"F-4","utility":42.8,"eta":2.1}
+[  22.6s] decision   FF-3  Bid on F-4 with utility 42.8
+[  23.6s] message    C-1   → FF-3 [award] {"incidentId":"F-4","utility":42.8}
+[  23.6s] decision   C-1   Award F-4 (fire, priority 31.9) to FF-3; bids: FF-3:42.8
+[  23.6s] message    FF-1  → C-1 [task.complete] {"incidentId":"F-2"}
+[  23.6s] task       FF-1  Completed F-2 at Riverside Mall
+[  23.6s] message    FF-3  → C-1 [award.accepted] {"incidentId":"F-4"}
+[  23.6s] task       FF-3  Accept F-4 (fire at South School); en route
+[  23.7s] task       C-1   F-2 confirmed complete by FF-1
+[  24.5s] decision   C-1   M-3 pending: no idle Casualty unit available
+[  24.9s] message    FF-2  → C-1 [task.complete] {"incidentId":"F-3"}
+[  24.9s] task       FF-2  Completed F-3 at North Market
+[  25.0s] env        ENV   Fault injected: FF-3 (state en_route, task F-4) stopped responding
+[  25.0s] env        ENV   FF-3 went silent (no heartbeat)
+[  25.0s] task       C-1   F-3 confirmed complete by FF-2
+[  25.7s] message    R-2   → C-1 [task.complete] {"incidentId":"R-1"}
+[  25.7s] task       R-2   Completed R-1 at East Tower
+[  25.8s] task       C-1   R-1 confirmed complete by R-2
+[  27.4s] failure    C-1   Agent failure detected: FF-3 (heartbeat timeout)
+[  27.4s] message    C-1   → all [agent.failed] {"agentId":"FF-3","reason":"heartbeat timeout"}
+[  27.4s] recovery   C-1   Reassigning unfinished task F-4 from failed FF-3
+[  27.4s] message    C-1   → FF-1 [cfp] {"incidentId":"F-4","type":"fire","site":"South School","priority":33.9,"workRemaining":110,"pos":{"x":50,"z":81.5}}
+[  27.4s] message    C-1   → FF-2 [cfp] {"incidentId":"F-4","type":"fire","site":"South School","priority":33.9,"workRemaining":110,"pos":{"x":50,"z":81.5}}
+[  27.4s] decision   C-1   CFP F-4 priority 33.9 → FF-1, FF-2
+[  27.4s] message    FF-1  → C-1 [proposal] {"incidentId":"F-4","utility":44.9,"eta":2.6}
+[  27.4s] decision   FF-1  Bid on F-4 with utility 44.9
+[  27.4s] message    FF-2  → C-1 [proposal] {"incidentId":"F-4","utility":40,"eta":4}
+[  27.4s] decision   FF-2  Bid on F-4 with utility 40.0
+[  28.2s] message    ENV   → C-1 [incident.new] {"id":"F-5","type":"fire","site":"Southwest Houses","severity":1,"priority":10}
+[  28.2s] event      C-1   New Fire at Southwest Houses [F-5] severity 1
+[  28.2s] message    C-1   → FF-1 [cfp] {"incidentId":"F-5","type":"fire","site":"Southwest Houses","priority":10,"workRemaining":60,"pos":{"x":17.5,"z":83.5}}
+[  28.2s] message    C-1   → FF-2 [cfp] {"incidentId":"F-5","type":"fire","site":"Southwest Houses","priority":10,"workRemaining":60,"pos":{"x":17.5,"z":83.5}}
+[  28.2s] decision   C-1   CFP F-5 priority 10.0 → FF-1, FF-2
+[  28.2s] message    FF-1  → C-1 [proposal] {"incidentId":"F-5","utility":0.1,"eta":4.5}
+[  28.2s] decision   FF-1  Bid on F-5 with utility 0.1
+[  28.2s] message    FF-2  → C-1 [proposal] {"incidentId":"F-5","utility":-0.1,"eta":4.6}
+[  28.2s] decision   FF-2  Bid on F-5 with utility -0.1
+[  28.4s] message    C-1   → FF-1 [award] {"incidentId":"F-4","utility":44.9}
+[  28.4s] decision   C-1   Award F-4 (fire, priority 34.4) to FF-1; bids: FF-1:44.9, FF-2:40.0
+[  28.4s] message    FF-1  → C-1 [award.accepted] {"incidentId":"F-4"}
+[  28.4s] task       FF-1  Accept F-4 (fire at South School); en route
+[  28.4s] decision   M-1   Restocked medical supplies to 6
+[  28.5s] message    C-1   → M-1 [cfp] {"incidentId":"M-3","type":"medical","site":"Central Plaza","priority":19.5,"workRemaining":22,"pos":{"x":39.5,"z":41}}
+[  28.5s] decision   C-1   CFP M-3 priority 19.4 → M-1
+[  28.5s] message    M-1   → C-1 [proposal] {"incidentId":"M-3","utility":16.5,"eta":3.7}
+[  28.5s] decision   M-1   Bid on M-3 with utility 16.5
+[  29.2s] message    C-1   → FF-2 [award] {"incidentId":"F-5","utility":-0.1}
+[  29.2s] decision   C-1   Award F-5 (fire, priority 10.5) to FF-2; bids: FF-2:-0.1
+[  29.2s] message    FF-2  → C-1 [award.accepted] {"incidentId":"F-5"}
+[  29.2s] task       FF-2  Accept F-5 (fire at Southwest Houses); en route
+[  29.5s] message    C-1   → M-1 [award] {"incidentId":"M-3","utility":16.5}
+[  29.5s] decision   C-1   Award M-3 (medical, priority 19.9) to M-1; bids: M-1:16.5
+[  29.5s] message    M-1   → C-1 [award.accepted] {"incidentId":"M-3"}
+[  29.5s] task       M-1   Accept M-3 (medical at Central Plaza); en route
+[  29.6s] message    ENV   → C-1 [incident.new] {"id":"F-6","type":"fire","site":"Riverside Mall","severity":3,"priority":30}
+[  29.6s] event      C-1   New Fire at Riverside Mall [F-6] severity 3
+[  29.6s] decision   C-1   F-6 pending: no idle Fire unit available
+[  33.6s] task       FF-1  Arrived on scene at South School; started work on F-4
+[  34.2s] task       M-1   Arrived on scene at Central Plaza; started work on M-3
+[  34.6s] decision   C-1   F-6 pending: no idle Fire unit available
+[  37.0s] message    M-1   → C-1 [task.complete] {"incidentId":"M-3"}
+[  37.0s] task       M-1   Completed M-3 at Central Plaza
+[  37.1s] task       C-1   M-3 confirmed complete by M-1
+[  37.2s] task       FF-2  Arrived on scene at Southwest Houses; started work on F-5
+[  38.0s] env        ENV   Simultaneous emergencies reported: fire + rescue
+[  38.0s] message    ENV   → C-1 [incident.new] {"id":"F-7","type":"fire","site":"North Market","severity":3,"priority":30}
+[  38.0s] message    ENV   → C-1 [incident.new] {"id":"R-2","type":"rescue","site":"East Tower","severity":3,"priority":30}
+[  38.0s] event      C-1   New Fire at North Market [F-7] severity 3
+[  38.0s] event      C-1   New Collapse / Trapped at East Tower [R-2] severity 3
+[  38.0s] decision   C-1   F-7 pending: no idle Fire unit available
+[  38.0s] message    C-1   → R-1 [cfp] {"incidentId":"R-2","type":"rescue","site":"East Tower","priority":30,"workRemaining":82,"pos":{"x":85.5,"z":13.5}}
+[  38.0s] message    C-1   → R-2 [cfp] {"incidentId":"R-2","type":"rescue","site":"East Tower","priority":30,"workRemaining":82,"pos":{"x":85.5,"z":13.5}}
+[  38.0s] decision   C-1   CFP R-2 priority 30.0 → R-1, R-2
+[  38.0s] message    R-1   → C-1 [proposal] {"incidentId":"R-2","utility":37.9,"eta":3.3}
+[  38.0s] decision   R-1   Bid on R-2 with utility 37.9
+[  38.0s] message    R-2   → C-1 [proposal] {"incidentId":"R-2","utility":47.3,"eta":0.2}
+[  38.0s] decision   R-2   Bid on R-2 with utility 47.3
+[  38.1s] message    ENV   → C-1 [incident.new] {"id":"F-8","type":"fire","site":"Central Plaza","severity":2,"priority":20}
+[  38.1s] event      C-1   New Fire at Central Plaza [F-8] severity 2
+[  38.1s] decision   C-1   F-8 pending: no idle Fire unit available
+[  39.0s] message    C-1   → R-2 [award] {"incidentId":"R-2","utility":47.3}
+[  39.0s] decision   C-1   Award R-2 (rescue, priority 30.4) to R-2; bids: R-2:47.3, R-1:37.9
+[  39.0s] message    R-2   → C-1 [award.accepted] {"incidentId":"R-2"}
+[  39.0s] task       R-2   Accept R-2 (rescue at East Tower); en route
+[  39.2s] task       R-2   Arrived on scene at East Tower; started work on R-2
+[  39.3s] message    ENV   → C-1 [incident.new] {"id":"M-4","type":"medical","site":"West Clinic","severity":2,"priority":20}
+[  39.3s] event      C-1   New Casualty at West Clinic [M-4] severity 2
+[  39.3s] message    C-1   → M-1 [cfp] {"incidentId":"M-4","type":"medical","site":"West Clinic","priority":20,"workRemaining":32,"pos":{"x":17,"z":51.5}}
+[  39.3s] decision   C-1   CFP M-4 priority 20.0 → M-1
+[  39.3s] message    M-1   → C-1 [proposal] {"incidentId":"M-4","utility":26.5,"eta":1.4}
+[  39.3s] decision   M-1   Bid on M-4 with utility 26.5
+[  39.6s] decision   C-1   F-6 pending: no idle Fire unit available
+[  40.0s] recovery   ENV   FF-3 repaired and back in service
+[  40.0s] message    FF-3  → C-1 [agent.recovered] {"agentId":"FF-3"}
+[  40.1s] recovery   C-1   FF-3 is back online
+[  40.1s] message    C-1   → FF-3 [cfp] {"incidentId":"F-8","type":"fire","site":"Central Plaza","priority":21,"workRemaining":85,"pos":{"x":42.5,"z":39.5}}
+[  40.1s] decision   C-1   CFP F-8 priority 20.9 → FF-3
+[  40.1s] message    FF-3  → C-1 [proposal] {"incidentId":"F-8","utility":22.6,"eta":3.1}
+[  40.1s] decision   FF-3  Bid on F-8 with utility 22.6
+[  40.3s] message    C-1   → M-1 [award] {"incidentId":"M-4","utility":26.5}
+[  40.3s] decision   C-1   Award M-4 (medical, priority 20.5) to M-1; bids: M-1:26.5
+[  40.3s] message    M-1   → C-1 [award.accepted] {"incidentId":"M-4"}
+[  40.3s] task       M-1   Accept M-4 (medical at West Clinic); en route
+[  40.6s] message    C-1   → FF-3 [cfp] {"incidentId":"F-6","type":"fire","site":"Riverside Mall","priority":35.5,"workRemaining":110,"pos":{"x":84.5,"z":57}}
+[  40.6s] decision   C-1   CFP F-6 priority 35.5 → FF-3
+[  40.6s] message    FF-3  → C-1 [proposal] {"incidentId":"F-6","utility":44.4,"eta":3.5}
+[  40.6s] decision   FF-3  Bid on F-6 with utility 44.4
+[  40.6s] failure    R-2   Action failed on R-2 (attempt 1); progress set back 11.7
+[  40.6s] adaptation R-2   Retrying R-2
+[  41.0s] message    C-1   → FF-3 [cfp] {"incidentId":"F-7","type":"fire","site":"North Market","priority":31.5,"workRemaining":110,"pos":{"x":50,"z":18.5}}
+[  41.0s] decision   C-1   CFP F-7 priority 31.4 → FF-3
+[  41.0s] message    FF-3  → C-1 [proposal] {"incidentId":"F-7","utility":34.6,"eta":4.5}
+[  41.0s] decision   FF-3  Bid on F-7 with utility 34.6
+[  41.1s] message    C-1   → FF-3 [award] {"incidentId":"F-8","utility":22.6}
+[  41.1s] decision   C-1   Award F-8 (fire, priority 21.4) to FF-3; bids: FF-3:22.6
+[  41.1s] message    FF-3  → C-1 [award.accepted] {"incidentId":"F-8"}
+[  41.1s] task       FF-3  Accept F-8 (fire at Central Plaza); en route
+[  41.4s] message    ENV   → C-1 [incident.new] {"id":"R-3","type":"rescue","site":"Southeast Offices","severity":2,"priority":20}
+[  41.4s] event      C-1   New Collapse / Trapped at Southeast Offices [R-3] severity 2
+[  41.4s] message    C-1   → R-1 [cfp] {"incidentId":"R-3","type":"rescue","site":"Southeast Offices","priority":20,"workRemaining":64,"pos":{"x":80.5,"z":85}}
+[  41.4s] decision   C-1   CFP R-3 priority 20.0 → R-1
+[  41.4s] message    R-1   → C-1 [proposal] {"incidentId":"R-3","utility":21.5,"eta":3.4}
+[  41.4s] decision   R-1   Bid on R-3 with utility 21.5
+[  41.6s] decision   C-1   No valid proposals for F-6; will retry announcement
+[  42.0s] decision   C-1   No valid proposals for F-7; will retry announcement
+[  42.2s] message    FF-2  → C-1 [task.complete] {"incidentId":"F-5"}
+[  42.2s] task       FF-2  Completed F-5 at Southwest Houses
+[  42.3s] task       C-1   F-5 confirmed complete by FF-2
+[  42.3s] decision   FF-2  Water low (34.7); going to HYD1 to refill
+[  42.4s] message    C-1   → R-1 [award] {"incidentId":"R-3","utility":21.5}
+[  42.4s] decision   C-1   Award R-3 (rescue, priority 20.4) to R-1; bids: R-1:21.5
+[  42.4s] message    R-1   → C-1 [award.accepted] {"incidentId":"R-3"}
+[  42.4s] task       R-1   Accept R-3 (rescue at Southeast Offices); en route
+[  42.8s] message    FF-1  → C-1 [task.complete] {"incidentId":"F-4"}
+[  42.8s] task       FF-1  Completed F-4 at South School
+[  42.9s] task       C-1   F-4 confirmed complete by FF-1
+[  42.9s] decision   FF-1  Water low (6.5); going to HYD1 to refill
+[  43.0s] decision   C-1   F-7 pending: no idle Fire unit available
+[  43.0s] decision   FF-2  Refilling water at HYD1
+[  44.4s] task       FF-3  Arrived on scene at Central Plaza; started work on F-8
+[  44.6s] decision   C-1   F-6 pending: no idle Fire unit available
+[  45.7s] conflict   FF-1  HYD1 busy (held by FF-2); waiting for refill slot
+[  45.7s] decision   FF-2  Tank full at HYD1
+[  45.8s] conflict   FF-1  Refill slot at HYD1 granted; resource conflict resolved
+[  46.0s] message    C-1   → FF-2 [cfp] {"incidentId":"F-7","type":"fire","site":"North Market","priority":34,"workRemaining":110,"pos":{"x":50,"z":18.5}}
+[  46.0s] decision   C-1   CFP F-7 priority 34.0 → FF-2
+[  46.0s] message    FF-2  → C-1 [proposal] {"incidentId":"F-7","utility":36.1,"eta":5.2}
+[  46.0s] decision   FF-2  Bid on F-7 with utility 36.1
+[  46.6s] message    C-1   → FF-2 [cfp] {"incidentId":"F-6","type":"fire","site":"Riverside Mall","priority":38.5,"workRemaining":110,"pos":{"x":84.5,"z":57}}
+[  46.6s] decision   C-1   CFP F-6 priority 38.5 → FF-2
+[  46.6s] message    FF-2  → C-1 [proposal] {"incidentId":"F-6","utility":43.8,"eta":5}
+[  46.6s] decision   FF-2  Bid on F-6 with utility 43.8
+[  46.9s] task       M-1   Arrived on scene at West Clinic; started work on M-4
+[  47.0s] message    C-1   → FF-2 [award] {"incidentId":"F-7","utility":36.1}
+[  47.0s] decision   C-1   Award F-7 (fire, priority 34.5) to FF-2; bids: FF-2:36.1
+[  47.0s] message    FF-2  → C-1 [award.accepted] {"incidentId":"F-7"}
+[  47.0s] task       FF-2  Accept F-7 (fire at North Market); en route
+[  47.6s] decision   C-1   No valid proposals for F-6; will retry announcement
+[  48.6s] task       R-1   Arrived on scene at Southeast Offices; started work on R-3
+[  49.6s] decision   C-1   F-6 pending: no idle Fire unit available
+[  49.6s] decision   FF-1  Tank full at HYD1
+[  49.8s] message    R-2   → C-1 [task.complete] {"incidentId":"R-2"}
+[  49.8s] task       R-2   Completed R-2 at East Tower
+[  49.9s] task       C-1   R-2 confirmed complete by R-2
+[  50.6s] message    C-1   → FF-1 [cfp] {"incidentId":"F-6","type":"fire","site":"Riverside Mall","priority":40.5,"workRemaining":110,"pos":{"x":84.5,"z":57}}
+[  50.6s] decision   C-1   CFP F-6 priority 40.5 → FF-1
+[  50.6s] message    FF-1  → C-1 [proposal] {"incidentId":"F-6","utility":47,"eta":5}
+[  50.6s] decision   FF-1  Bid on F-6 with utility 47.0
+[  50.9s] message    M-1   → C-1 [task.complete] {"incidentId":"M-4"}
+[  50.9s] task       M-1   Completed M-4 at West Clinic
+[  51.0s] task       C-1   M-4 confirmed complete by M-1
+[  51.0s] decision   M-1   Supplies low (1.7); going to Medical Store to restock
+[  51.5s] message    FF-3  → C-1 [task.complete] {"incidentId":"F-8"}
+[  51.5s] task       FF-3  Completed F-8 at Central Plaza
+[  51.6s] task       C-1   F-8 confirmed complete by FF-3
+[  51.6s] message    C-1   → FF-1 [award] {"incidentId":"F-6","utility":47}
+[  51.6s] decision   C-1   Award F-6 (fire, priority 41.0) to FF-1; bids: FF-1:47.0
+[  51.6s] message    FF-1  → C-1 [award.accepted] {"incidentId":"F-6"}
+[  51.6s] task       FF-1  Accept F-6 (fire at Riverside Mall); en route
+[  51.6s] decision   FF-3  Water low (34.7); going to HYD2 to refill
+[  53.8s] message    ENV   → C-1 [incident.new] {"id":"M-5","type":"medical","site":"West Clinic","severity":2,"priority":20}
+[  53.8s] event      C-1   New Casualty at West Clinic [M-5] severity 2
+[  53.8s] decision   C-1   M-5 pending: no idle Casualty unit available
+[  53.9s] failure    R-1   Action failed on R-3 (attempt 1); progress set back 9.6
+[  53.9s] adaptation R-1   Retrying R-3
+[  54.0s] failure    R-1   Action failed on R-3 (attempt 2); progress set back 9.6
+[  54.0s] adaptation R-1   Retrying R-3
+[  55.1s] task       FF-2  Arrived on scene at North Market; started work on F-7
+[  56.7s] message    ENV   → C-1 [incident.new] {"id":"R-4","type":"rescue","site":"East Tower","severity":2,"priority":20}
+[  56.7s] event      C-1   New Collapse / Trapped at East Tower [R-4] severity 2
+[  56.7s] message    C-1   → R-2 [cfp] {"incidentId":"R-4","type":"rescue","site":"East Tower","priority":20,"workRemaining":64,"pos":{"x":84,"z":16.5}}
+[  56.7s] decision   C-1   CFP R-4 priority 20.0 → R-2
+[  56.7s] message    R-2   → C-1 [proposal] {"incidentId":"R-4","utility":31.3,"eta":0.2}
+[  56.7s] decision   R-2   Bid on R-4 with utility 31.3
+[  57.4s] decision   FF-3  Refilling water at HYD2
+[  57.7s] message    C-1   → R-2 [award] {"incidentId":"R-4","utility":31.3}
+[  57.7s] decision   C-1   Award R-4 (rescue, priority 20.4) to R-2; bids: R-2:31.3
+[  57.7s] message    R-2   → C-1 [award.accepted] {"incidentId":"R-4"}
+[  57.7s] task       R-2   Accept R-4 (rescue at East Tower); en route
+[  57.9s] task       R-2   Arrived on scene at East Tower; started work on R-4
+[  58.1s] message    R-1   → C-1 [task.complete] {"incidentId":"R-3"}
+[  58.1s] task       R-1   Completed R-3 at Southeast Offices
+[  58.1s] decision   M-1   Restocked medical supplies to 6
+[  58.2s] task       C-1   R-3 confirmed complete by R-1
+[  58.8s] message    C-1   → M-1 [cfp] {"incidentId":"M-5","type":"medical","site":"West Clinic","priority":22.5,"workRemaining":32,"pos":{"x":18.5,"z":48.5}}
+[  58.8s] decision   C-1   CFP M-5 priority 22.5 → M-1
+[  58.8s] message    M-1   → C-1 [proposal] {"incidentId":"M-5","utility":18.1,"eta":4.5}
+[  58.8s] decision   M-1   Bid on M-5 with utility 18.1
+[  59.5s] task       FF-1  Arrived on scene at Riverside Mall; started work on F-6
+[  59.8s] message    C-1   → M-1 [award] {"incidentId":"M-5","utility":18.1}
+[  59.8s] decision   C-1   Award M-5 (medical, priority 23.0) to M-1; bids: M-1:18.1
+[  59.8s] message    M-1   → C-1 [award.accepted] {"incidentId":"M-5"}
+[  59.8s] task       M-1   Accept M-5 (medical at West Clinic); en route
+[  60.1s] decision   FF-3  Tank full at HYD2
+[  61.6s] message    ENV   → C-1 [incident.new] {"id":"F-9","type":"fire","site":"Central Plaza","severity":2,"priority":20}
+[  61.6s] event      C-1   New Fire at Central Plaza [F-9] severity 2
+[  61.6s] message    C-1   → FF-3 [cfp] {"incidentId":"F-9","type":"fire","site":"Central Plaza","priority":20,"workRemaining":85,"pos":{"x":39.5,"z":41}}
+[  61.6s] decision   C-1   CFP F-9 priority 20.0 → FF-3
+[  61.6s] message    FF-3  → C-1 [proposal] {"incidentId":"F-9","utility":19.1,"eta":3.7}
+[  61.6s] decision   FF-3  Bid on F-9 with utility 19.1
+[  62.6s] message    C-1   → FF-3 [award] {"incidentId":"F-9","utility":19.1}
+[  62.6s] decision   C-1   Award F-9 (fire, priority 20.4) to FF-3; bids: FF-3:19.1
+[  62.6s] message    FF-3  → C-1 [award.accepted] {"incidentId":"F-9"}
+[  62.6s] task       FF-3  Accept F-9 (fire at Central Plaza); en route
+[  64.3s] message    FF-2  → C-1 [task.complete] {"incidentId":"F-7"}
+[  64.3s] task       FF-2  Completed F-7 at North Market
+[  64.4s] task       C-1   F-7 confirmed complete by FF-2
+[  64.8s] message    ENV   → C-1 [incident.new] {"id":"R-5","type":"rescue","site":"South School","severity":1,"priority":10}
+[  64.8s] event      C-1   New Collapse / Trapped at South School [R-5] severity 1
+[  64.8s] message    C-1   → R-1 [cfp] {"incidentId":"R-5","type":"rescue","site":"South School","priority":10,"workRemaining":46,"pos":{"x":51.5,"z":78.5}}
+[  64.8s] decision   C-1   CFP R-5 priority 10.0 → R-1
+[  64.8s] message    R-1   → C-1 [proposal] {"incidentId":"R-5","utility":9.5,"eta":2.1}
+[  64.8s] decision   R-1   Bid on R-5 with utility 9.5
+[  65.1s] message    R-2   → C-1 [task.complete] {"incidentId":"R-4"}
+[  65.1s] task       R-2   Completed R-4 at East Tower
+[  65.2s] task       C-1   R-4 confirmed complete by R-2
+[  65.8s] message    C-1   → R-1 [award] {"incidentId":"R-5","utility":9.5}
+[  65.8s] decision   C-1   Award R-5 (rescue, priority 10.5) to R-1; bids: R-1:9.5
+[  65.8s] message    R-1   → C-1 [award.accepted] {"incidentId":"R-5"}
+[  65.8s] task       R-1   Accept R-5 (rescue at South School); en route
+[  67.0s] task       M-1   Arrived on scene at West Clinic; started work on M-5
+[  68.5s] task       FF-3  Arrived on scene at Central Plaza; started work on F-9
+[  68.7s] message    FF-1  → C-1 [task.complete] {"incidentId":"F-6"}
+[  68.7s] task       FF-1  Completed F-6 at Riverside Mall
+[  68.8s] task       C-1   F-6 confirmed complete by FF-1
+[  68.8s] task       R-1   Arrived on scene at South School; started work on R-5
+[  71.0s] message    M-1   → C-1 [task.complete] {"incidentId":"M-5"}
+[  71.0s] task       M-1   Completed M-5 at West Clinic
+[  71.1s] task       C-1   M-5 confirmed complete by M-1
+[  74.0s] message    R-1   → C-1 [task.complete] {"incidentId":"R-5"}
+[  74.0s] task       R-1   Completed R-5 at South School
+[  74.1s] task       C-1   R-5 confirmed complete by R-1
+[  75.6s] message    FF-3  → C-1 [task.complete] {"incidentId":"F-9"}
+[  75.6s] task       FF-3  Completed F-9 at Central Plaza
+[  75.6s] system     ENV   All emergencies resolved at t=75.6s

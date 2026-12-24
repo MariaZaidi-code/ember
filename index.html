@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIDE3313 · Urban Fire Response</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff8c1a'/%3E%3Cpath d='M16 6c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 1 .5 2 1.5 2C15 11 15 8 16 6z' fill='%231a1000'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <!-- full-bleed 3D stage -->
+  <div id="scene-root"></div>
+  <div id="scene-vignette"></div>
+
+  <!-- top command bar -->
+  <header id="topbar" class="glass">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+          <path d="M12 2.5c.9 3.4 4.5 4.6 4.5 9a4.5 4.5 0 0 1-9 0c0-1.7.9-2.7 1.8-3.6.1 1.1.6 1.8 1.4 1.8C11.3 7 11.3 4.6 12 2.5Z" fill="#1a1000"/>
+          <path d="M8 17.5c1.3 1.6 2.6 2.2 4 2.2s2.7-.6 4-2.2" stroke="#1a1000" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Urban Fire Response</h1>
+        <p>Multi-agent command center <span class="sep">·</span> AIDE3313</p>
+      </div>
+    </div>
+
+    <div class="transport" role="group" aria-label="Simulation controls">
+      <button id="btn-start" class="tbtn primary" title="Start simulation">
+        <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 4.5v15l13-7.5-13-7.5Z" fill="currentColor"/></svg>
+        <span>Start</span>
+      </button>
+      <button id="btn-pause" class="tbtn" disabled title="Pause simulation">
+        <svg viewBox="0 0 24 24" width="14" height="14"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>
+        <span>Pause</span>
+      </button>
+      <button id="btn-resume" class="tbtn" disabled title="Resume simulation">
+        <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 4.5v15l13-7.5-13-7.5Z" fill="currentColor"/></svg>
+        <span>Resume</span>
+      </button>
+      <button id="btn-reset" class="tbtn ghost" disabled title="Reset simulation">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M4.5 10A8 8 0 1 1 6 17.2"/></svg>
+        <span>Reset</span>
+      </button>
+      <span class="transport-sep"></span>
+      <button id="btn-focus" class="tbtn ghost" title="Hide the panels to view the 3D map" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Focus</span>
+      </button>
+    </div>
+
+    <div class="status-cluster">
+      <div id="status-pill" class="status-pill" data-state="ready"><span class="sdot"></span><span id="status-text">Ready</span></div>
+      <span id="outcome-tag" class="outcome-tag">ready</span>
+      <div class="clock">
+        <span class="clock-label">Sim time</span>
+        <div class="clock-value"><span id="hud-time">0.0</span><span class="clock-unit">s</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- left: telemetry -->
+  <aside id="left-panel" class="floating glass panel-left">
+    <div class="p-head">
+      <span class="kicker">Live telemetry</span>
+      <span class="hint">computed from events</span>
+    </div>
+
+    <div class="runbar">
+      <div class="runbar-track"><i id="run-progress"></i></div>
+      <div class="runbar-labels"><span>Incident generation</span><span>Drain &amp; recovery</span></div>
+    </div>
+
+    <div class="metrics" id="metrics"></div>
+
+    <div class="divider"></div>
+
+    <div class="p-head">
+      <span class="kicker">Progress</span>
+      <div class="chart-legend">
+        <span><i style="background:#ffb020"></i>Created</span>
+        <span><i style="background:#3ddc97"></i>Completed</span>
+        <span><i style="background:#ff6b6b"></i>Open</span>
+      </div>
+    </div>
+    <div class="chart-wrap"><canvas id="chart"></canvas></div>
+
+    <div class="divider"></div>
+
+    <div class="legend-row">
+      <span><i class="dot" style="background:#ffd166"></i>Coordinator</span>
+      <span><i class="dot" style="background:#ff5a36"></i>Firefighter</span>
+      <span><i class="dot" style="background:#4cc9f0"></i>Rescue</span>
+      <span><i class="dot" style="background:#52b788"></i>Medical</span>
+      <span><i class="dot" style="background:#b388ff"></i>Logistics</span>
+    </div>
+    <div class="hint-line">Drag to orbit · scroll to zoom · click any agent to inspect it</div>
+  </aside>
+
+  <!-- right: agents / compare / log -->
+  <aside id="right-panel" class="floating glass panel-right">
+    <div id="selection-card" class="inspector hidden">
+      <div class="insp-head">
+        <div id="selection-title">—</div>
+        <button id="btn-clear-sel" class="icon-btn" title="Close inspector">✕</button>
+      </div>
+      <div id="selection-body" class="insp-body"></div>
+      <div class="sel-actions">
+        <button id="btn-disable" class="btn small danger">Disable agent</button>
+        <button id="btn-repair" class="btn small">Repair agent</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="agents" role="tab">Agents</button>
+      <button class="tab" data-tab="compare" role="tab">Compare</button>
+      <button class="tab" data-tab="log" role="tab">Event log</button>
+    </div>
+
+    <div class="tab-panes">
+      <section class="tab-pane active" data-pane="agents">
+        <div id="agent-list" class="agent-list"></div>
+      </section>
+
+      <section class="tab-pane" data-pane="compare">
+        <div class="p-head">
+          <span class="kicker">Current run vs historical</span>
+          <span class="hint">saved in browser</span>
+        </div>
+        <table id="history-table" class="hist-table">
+          <thead>
+            <tr><th>Metric</th><th>Current</th><th>Hist. avg (n)</th><th>Δ</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="history-note" class="note"></div>
+      </section>
+
+      <section class="tab-pane" data-pane="log">
+        <div class="log-tools">
+          <span class="hint" id="log-count"></span>
+          <select id="sel-logfilter">
+            <option value="all">All events</option>
+            <option value="decision">Decisions</option>
+            <option value="message">Messages</option>
+            <option value="task">Tasks</option>
+            <option value="conflict">Conflicts</option>
+            <option value="failure">Failures</option>
+            <option value="recovery">Recovery</option>
+            <option value="adaptation">Adaptation</option>
+            <option value="guardrail">Guardrails</option>
+            <option value="event">Events</option>
+          </select>
+        </div>
+        <div id="log" class="log"></div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- bottom: configuration dock -->
+  <footer id="dock" class="glass">
+    <label class="dock-field">
+      <span>Agents</span>
+      <select id="sel-pop">
+        <option value="8" selected>8 · 1C 3FF 2R 1M 1L</option>
+        <option value="12">12 · 1C 5FF 3R 2M 1L</option>
+      </select>
+    </label>
+    <label class="dock-field">
+      <span>Load</span>
+      <select id="sel-load">
+        <option value="normal" selected>Normal</option>
+        <option value="high">High 2×</option>
+      </select>
+    </label>
+    <label class="dock-toggle" title="Disable an active firefighter at t = 25 s">
+      <input type="checkbox" id="chk-fault" />
+      <span class="switch"></span>
+      <span>Fault @25s</span>
+    </label>
+    <label class="dock-field narrow">
+      <span>Seed</span>
+      <input type="number" id="inp-seed" value="101" min="1" step="1" />
+    </label>
+    <label class="dock-field">
+      <span>Speed</span>
+      <select id="sel-speed">
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+        <option value="8">8×</option>
+      </select>
+    </label>
+    <span class="dock-sep"></span>
+    <button id="btn-trials" class="tbtn accent" title="Run 5 seeded headless trials and save them to history">Run 5 trials</button>
+  </footer>
+
+  <div id="focus-hint" class="focus-hint glass">Click an agent to inspect · press Focus again to bring the panels back</div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -147,26 +147,3 @@ table td:first-child,table th:first-child{text-align:left}
 @media(max-width:1100px){.left{width:235px}.right{width:280px}.legend{left:265px}}
 @media(max-width:900px){.panel{width:210px}.legend{left:230px}}
 @media(max-width:640px){body:not(.show) .panel{display:none!important}.panel{left:8px;right:8px;width:auto;top:8px;bottom:64px}.right{top:auto;height:46vh}.legend{left:10px;bottom:56px;max-width:70vw}#bar{padding:5px}}
-/* living city additions */
-.panel-tabs{display:flex;gap:5px;padding:10px 12px 8px;border-bottom:1px solid #1e3347;position:sticky;top:0;background:#091725f2;z-index:2}
-.ptab{flex:1;padding:6px 8px;font-size:9px;letter-spacing:.5px;text-transform:uppercase;background:#0e2033;border:1px solid #233b50;color:#8da4b9;border-radius:7px}
-.ptab.active{color:var(--cyan);border-color:#2f6b86;background:#10293b}
-.districtnav{display:flex;flex-wrap:wrap;gap:5px}
-.districtnav button{padding:5px 8px;font-size:9px;border-radius:6px;background:#10253a}
-.districtnav button i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px}
-#cityStats{grid-template-columns:1fr 1fr}
-.crow{display:flex;gap:7px;align-items:center;padding:6px 0;border-bottom:1px solid #1b3044;cursor:pointer}
-.crow:hover{background:#0f2135}
-.crow.selected{background:#122b40;border-radius:6px}
-.crow .dot{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:8px;font-weight:800;color:#07111c}
-.crow .cmain{min-width:0;flex:1}
-.crow b{font-size:9.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.crow small{font-size:8.5px;color:#829bb1;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.crow .cstate{font-size:8px;color:var(--amber);font-weight:700;flex-shrink:0;text-align:right;max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.crow .cstate.ok{color:var(--green)}.crow .cstate.bad{color:var(--red)}
-#cityActivityList{max-height:180px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a4359 transparent}
-#citizenList,#vehicleList{max-height:230px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a4359 transparent}
-.subtitle{position:fixed;z-index:8;left:50%;bottom:58px;transform:translateX(-50%);max-width:min(620px,68vw);padding:7px 13px;border-radius:9px;background:#03101ce8;border:1px solid #2f6b86;color:#ffe39a;font-size:11.5px;line-height:1.4;text-align:center;box-shadow:0 6px 22px #0008;pointer-events:none}
-.subtitle b{color:var(--cyan);margin-right:6px}
-#voiceVol{width:70px;height:30px;accent-color:#5ce1ed;padding:0}
-.personality-tag{font-weight:800;padding:1px 6px;border-radius:5px;border:1px solid currentColor;font-size:8.5px}

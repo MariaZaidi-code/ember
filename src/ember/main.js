@@ -2,13 +2,11 @@
 import './ember.css';
 import { Simulation, PRIORITY_NAME } from '../sim/engine.js';
 import {
-  ROLE_SPECS, PHASE_LABEL, INCIDENT_SPECS, LOAD_SPECS, SITES, FACILITIES, SEEDS, resourceRequired,
+  ROLE_SPECS, PHASE_LABEL, INCIDENT_SPECS, LOAD_SPECS, SITES, FACILITIES, SEEDS,
 } from '../sim/config.js';
 import { runTrial, summarize } from '../sim/experiments.js';
 import recordedData from '../../results/experiment-results.json';
-import { EmberScene, toWorld } from './scene.js';
-import { VoiceController } from './voice.js';
-import { PERSONALITIES, BUILDING_TYPE_LABELS } from '../sim/livingCity.js';
+import { EmberScene } from './scene.js';
 import {
   SCENARIOS, scenarioByKey, scenarioKeyFor, scenarioLabel, runRecord, meanStd, historyFor,
   upsertRecord, fmt, esc, agentDestName, truncate, KEY_METRICS,
@@ -35,10 +33,6 @@ const dom = {
   labels: $('labels'), follow: $('follow'), viewReset: $('viewReset'), panel: $('panel'),
   modal: $('experiments-modal'), expTabs: $('expTabs'), expBody: $('expBody'), expClose: $('expClose'),
   toast: $('toast'),
-  tabCommand: $('tabCommand'), tabCity: $('tabCity'), commandPanel: $('commandPanel'), cityPanel: $('cityPanel'),
-  cityStats: $('cityStats'), cityCount: $('cityCount'), cityDistrict: $('cityDistrict'), cityActivity: $('cityActivity'),
-  cityActivityList: $('cityActivityList'), citizenList: $('citizenList'), vehicleList: $('vehicleList'), districtNav: $('districtNav'),
-  voiceBtn: $('voiceBtn'), voiceVol: $('voiceVol'), subtitle: $('subtitle'),
 };
 
 // ---------------------------------------------------------------- state
@@ -59,7 +53,6 @@ let acc = 0;
 let lastFrame = 0;
 let lastUi = 0;
 let lastInsp = 0;
-let lastCityUi = 0;
 let runSaved = false;
 let histVersion = 0;
 let history = loadJson(HISTORY_KEY, []);
@@ -67,11 +60,6 @@ let expRecords = loadJson(EXP_KEY, []);
 let activeExpTab = 'exp1';
 let expBusy = false;
 let expStatus = {};
-let leftTab = 'command';
-let lastCityMsgId = 0;
-let cityLog = [];
-let subtitleUntil = 0;
-const voice = new VoiceController();
 
 const scene = new EmberScene($('scene'));
 scene.onClick = (x, y) => onSceneClick(x, y);
@@ -116,16 +104,13 @@ function readConfig() {
 
 function createSim() {
   const cfg = readConfig();
-  sim = new Simulation({ ...cfg, maxTime: 190, spawnEnd: 65, city: true });
-  scene.setCity(sim.city);
+  sim = new Simulation({ ...cfg, maxTime: 190, spawnEnd: 65 });
   running = false;
   acc = 0;
   runSaved = false;
   lastMsgId = 0;
   lastLogSeq = 0;
-  lastCityMsgId = 0;
   messageLog = [];
-  cityLog = [];
   feedVersion++;
   lastRenderedMessageKey = '';
   lastRenderedLogSeq = -1;
@@ -175,42 +160,12 @@ function collectNewEvents(now) {
     messageLog.push(m);
     if (messageLog.length > 400) messageLog.shift();
     scene.onMessage(sim, m, now);
-    if (['incident.new', 'award', 'support.request', 'agent.failed', 'road.blocked'].includes(m.type)) {
-      announce(m.from, m.to, m.text, m.type, m.priority === 'high' || m.priority === 'critical' ? 'high' : 'normal');
-    }
     feedVersion++;
-  }
-  if (sim.city) {
-    for (const m of sim.city.messages) {
-      if (m.id <= lastCityMsgId) continue;
-      lastCityMsgId = m.id;
-      const entry = { ...m, source: 'city' };
-      cityLog.push(entry);
-      if (cityLog.length > 240) cityLog.shift();
-      messageLog.push(entry);
-      if (messageLog.length > 420) messageLog.shift();
-      const quiet = m.type === 'conversation' || (m.type === 'status' && m.id % 4 !== 0);
-      if (!quiet) {
-        scene.onMessage(sim, m, now);
-        announce(m.from, m.to, m.text, m.type, m.priority);
-      }
-      feedVersion++;
-    }
   }
   if (sim.log.length) {
     const last = sim.log[sim.log.length - 1];
     if (last.seq !== lastLogSeq) { lastLogSeq = last.seq; feedVersion++; }
   }
-}
-
-// Subtitle always shows the real message; speech is optional.
-function announce(from, to, text, type, priority) {
-  if (!sim || !text) return;
-  const speaker = from === 'C-1' && sim.city ? 'Coordinator' : sim.actorName(from);
-  dom.subtitle.innerHTML = `<b>${esc(speaker)}${to ? ` → ${esc(agentDestName(sim, to))}` : ''}</b>${esc(text)}`;
-  dom.subtitle.hidden = false;
-  subtitleUntil = performance.now() + 4800;
-  if (voice.enabled) voice.speak(sim, { from, text, kind: type, priority });
 }
 
 // ---------------------------------------------------------------- DOM rendering
@@ -320,88 +275,6 @@ function renderAgents() {
   }).join(''));
 }
 
-function districtOfPos(city, pos) {
-  let best = city.layout.districts[0], bestD = Infinity;
-  for (const d of city.layout.districts) {
-    const dist = Math.hypot(d.center.x - pos.x, d.center.z - pos.z);
-    if (dist < bestD) { bestD = dist; best = d; }
-  }
-  return best;
-}
-function buildingName(city, id) {
-  return city.buildingById.get(id)?.name || (id ? id : '—');
-}
-const ACTIVITY_TEXT = {
-  at_home: 'At home', working: 'At work', walking: 'Walking', commuting: 'Commuting', returning: 'Heading home',
-  talking: 'Talking', driving: 'Driving', evacuating: 'Evacuating', sheltering: 'Sheltering', seeking_help: 'Needs help',
-  curious_watching: 'Watching from a distance', helping: 'Helping others', alerting: 'Alerting others', relaxing: 'Relaxing', idle: 'Idle',
-};
-
-function renderCityPanel() {
-  if (!sim || !sim.city || leftTab !== 'city') return;
-  const city = sim.city;
-  const cs = city.computeStats();
-  dom.cityCount.textContent = `${cs.population} citizens · ${cs.vehicles} cars`;
-  const card = (value, label, cls = '') => `<div class="stat"><b class="${cls}">${value}</b><span>${label}</span></div>`;
-  const onFoot = cs.population - (cs.byActivity.driving || 0);
-  setHTML(dom.cityStats, 'cityStats', [
-    card(cs.population, 'Citizens', 'cyan'),
-    card(onFoot, 'On foot / indoors', ''),
-    card(cs.byActivity.driving || 0, 'Driving', ''),
-    card(cs.conversationsActive || 0, `Talking · ${cs.conversationsStarted} chats`),
-    card((cs.byActivity.evacuating || 0) + (cs.byActivity.sheltering || 0), `Evac + shelter · ${cs.evacuations} moves`, 'amber'),
-    card(cs.rescued, 'Rescued', cs.rescued ? 'green' : ''),
-    card(`${cs.carTripsCompleted}/${cs.carTrips}`, 'Car trips done', ''),
-    card(cs.alerts, `Citizen alerts · ${cs.warnings} warnings`, cs.alerts ? 'amber' : ''),
-  ].join(''));
-
-  if (!htmlCache.districtNav) {
-    setHTML(dom.districtNav, 'districtNav', city.layout.districts.map((d) => `<button data-district="${esc(d.id)}"><i style="background:${d.color}"></i>${esc(d.name)}</button>`).join('') + '<button data-district="all">Whole city</button>');
-  }
-
-  const wantD = dom.cityDistrict.value;
-  const wantA = dom.cityActivity.value;
-  const ofDistrict = (pos) => wantD === 'all' || districtOfPos(city, pos).id === wantD;
-  const activityRows = cityLog.filter((m) => m.type !== 'conversation' && (m.type !== 'status' || m.id % 4 === 0)).slice(-26).reverse();
-  setHTML(dom.cityActivityList, 'cityActivity', activityRows.length ? activityRows.map((m) => {
-    const isCit = /^C-\d+$/.test(m.from);
-    const isVeh = /^CAR-\d+$/.test(m.from);
-    const level = m.type === 'alert' || m.type === 'request' || m.type === 'warning' ? 'critical' : m.type === 'response' ? 'high' : 'normal';
-    return `<div class="feed" ${isCit ? `data-citizen="${esc(m.from)}"` : isVeh ? `data-vehicle="${esc(m.from)}"` : ''}>
-      <div class="bullet ${level}"></div>
-      <div class="fmain"><b><time>${fmt(m.t)}s</time>${esc(sim.actorName(m.from))} → ${esc(agentDestName(sim, m.to))}<span class="ftag kind">${esc(m.type)}</span></b><small>${esc(m.text)}</small></div>
-    </div>`;
-  }).join('') : '<div class="empty">No city transmissions yet. Start the run to watch citizens report smoke, ask for help and receive warnings.</div>');
-
-  const order = { seeking_help: 0, evacuating: 1, talking: 2, driving: 3, curious_watching: 4, helping: 5, alerting: 6 };
-  const citizens = city.citizens
-    .filter((c) => ofDistrict(c.pos) && (wantA === 'all' || c.activity === wantA || (wantA === 'walking' && c.mode === 'walk' && c.path.length > 0 && c.activity !== 'talking')))
-    .slice().sort((a, b) => (order[a.activity] ?? 9) - (order[b.activity] ?? 9) || a.id.localeCompare(b.id));
-  setHTML(dom.citizenList, 'citizenList', citizens.length ? citizens.slice(0, 46).map((c) => {
-    const prof = PERSONALITIES[c.personality] || { label: c.personality, color: '#9bb0c3' };
-    const sel = selection && selection.type === 'citizen' && selection.id === c.id ? ' selected' : '';
-    const cls = c.activity === 'seeking_help' ? 'bad' : ['evacuating', 'sheltering'].includes(c.activity) ? 'ok' : '';
-    return `<div class="crow${sel}" data-citizen="${esc(c.id)}">
-      <span class="dot" style="background:${prof.color}">${esc(prof.label[0])}</span>
-      <div class="cmain"><b>${esc(c.id)} · ${esc(c.name)}</b><small>${esc(prof.label)} · ${esc(c.activityLabel)}</small></div>
-      <span class="cstate ${cls}">${esc(ACTIVITY_TEXT[c.activity] || c.activity)}</span>
-    </div>`;
-  }).join('') : '<div class="empty">No citizens match this filter right now.</div>');
-
-  const vehicles = city.vehicles.filter((v) => ofDistrict(v.pos));
-  setHTML(dom.vehicleList, 'vehicleList', vehicles.map((v) => {
-    const d = city.citizenById.get(v.driverId);
-    const sel = selection && selection.type === 'vehicle' && selection.id === v.id ? ' selected' : '';
-    const cls = v.state === 'driving' ? 'ok' : '';
-    const info = v.state === 'driving' ? `${d ? d.name : 'Driver'} → ${d?.destination?.label || 'destination'} · ${fmt(v.speed)} m/s` : (d ? `Parked · driver ${d.name}: ${ACTIVITY_TEXT[d.activity] || d.activity}` : 'Parked');
-    return `<div class="crow${sel}" data-vehicle="${esc(v.id)}">
-      <span class="dot" style="background:#${(v.color ?? 0x3d6ea8).toString(16).padStart(6, '0')}">${v.id.slice(-1)}</span>
-      <div class="cmain"><b>${esc(v.id)}${d ? ` · ${esc(d.name)}` : ''}</b><small>${esc(info)}</small></div>
-      <span class="cstate ${cls}">${esc(v.state)}</span>
-    </div>`;
-  }).join(''));
-}
-
 function renderHistoryTable() {
   if (!sim) return;
   const m = sim.computeMetrics();
@@ -474,107 +347,6 @@ function renderInspector() {
       <div class="insp-actions">${actions.join('')}</div>`);
     return;
   }
-  const city = sim.city;
-  if (city && selection.type === 'citizen') {
-    const c = city.citizenById.get(selection.id);
-    if (!c) { selection = null; return renderInspector(); }
-    const prof = PERSONALITIES[c.personality] || { label: c.personality, color: '#9bb0c3', description: '' };
-    const dist = districtOfPos(city, c.pos);
-    const car = c.vehicleId ? city.vehicleById.get(c.vehicleId) : null;
-    const rel = (c.relations || []).map((r) => {
-      const o = city.citizenById.get(r.citizenId);
-      return o ? `${o.name} (${r.type})` : null;
-    }).filter(Boolean);
-    const memories = (c.memory || []).slice(-6).reverse();
-    const decisions = (c.decisions || []).slice(-6).reverse();
-    const comms = cityLog.filter((m) => m.from === c.id || m.to === c.id).slice(-5).reverse();
-    if (dom.inspTitle.textContent !== `Citizen inspector · ${c.id}`) dom.inspTitle.textContent = `Citizen inspector · ${c.id}`;
-    setHTML(dom.inspBody, 'inspBody', `
-      <div class="insp-title">${esc(c.name)} <span class="personality-tag" style="color:${prof.color}">${esc(prof.label)}</span></div>
-      <div class="insp-sub">${esc(c.id)} · ${esc(c.profile?.description || prof.description || '')}</div>
-      <div class="insp-grid">
-        <div><span class="insp-k">Current activity</span><span class="insp-v">${esc(c.activityLabel)}</span></div>
-        <div><span class="insp-k">Destination</span><span class="insp-v">${esc(c.destination?.label || 'None (staying here)')}</span></div>
-        <div><span class="insp-k">Home</span><span class="insp-v">${esc(buildingName(city, c.homeId))}</span></div>
-        <div><span class="insp-k">Workplace</span><span class="insp-v">${esc(buildingName(city, c.workId))}</span></div>
-        <div><span class="insp-k">District</span><span class="insp-v">${esc(dist.name)}</span></div>
-        <div><span class="insp-k">Movement</span><span class="insp-v">${esc(c.mode === 'walk' ? `On foot · ${fmt(c.baseSpeed)} m/s` : c.mode === 'driving' ? `Driving ${car ? car.id : ''}` : c.mode)}</span></div>
-        <div class="full"><span class="insp-k">Emotional state</span>
-          <div class="bar fire"><i style="width:${Math.round(c.emotion.fear)}%"></i></div><span class="insp-v">Fear ${Math.round(c.emotion.fear)} / 100 · calm ${Math.round(c.emotion.calm)}</span></div>
-        <div class="full"><span class="insp-k">Emergency strategy</span><span class="insp-v">${esc(c.profile?.evacuation || '—')} · awareness ${c.profile?.awareness ?? '—'} m</span></div>
-        <div class="full"><span class="insp-k">Relationships</span><span class="insp-v">${rel.length ? esc(rel.join(', ')) : 'No close contacts recorded'}</span></div>
-      </div>
-      <div class="insp-section">Latest decision</div>
-      <div>${esc(c.decisions?.[c.decisions.length - 1]?.text || 'Following daily schedule')}</div>
-      <div class="insp-section">Recent decisions</div>
-      ${decisions.length ? `<ul class="insp-list">${decisions.map((d) => `<li><time>${fmt(d.t)}s</time>${esc(d.text)}</li>`).join('')}</ul>` : '<div class="empty">No decisions recorded yet.</div>'}
-      <div class="insp-section">Memory of events</div>
-      ${memories.length ? `<ul class="insp-list">${memories.map((mm) => `<li><time>${fmt(mm.t)}s</time>${esc(mm.text)}</li>`).join('')}</ul>` : '<div class="empty">Nothing memorable has happened yet.</div>'}
-      <div class="insp-section">Communication</div>
-      ${comms.length ? `<ul class="insp-list">${comms.map((m) => `<li><time>${fmt(m.t)}s</time>${esc(sim.actorName(m.from))} → ${esc(agentDestName(sim, m.to))}: ${esc(m.text)} <i>[${esc(m.type)} · ${esc(m.status)}]</i></li>`).join('')}</ul>` : '<div class="empty">No messages yet.</div>'}
-      <div class="insp-actions">
-        <button data-act="locate-citizen" data-id="${esc(c.id)}">Locate</button>
-        ${car ? `<button data-act="select-vehicle" data-id="${esc(car.id)}">Vehicle ${esc(car.id)}</button>` : ''}
-      </div>`);
-    return;
-  }
-  if (city && selection.type === 'vehicle') {
-    const v = city.vehicleById.get(selection.id);
-    if (!v) { selection = null; return renderInspector(); }
-    const d = city.citizenById.get(v.driverId);
-    if (dom.inspTitle.textContent !== `Vehicle inspector · ${v.id}`) dom.inspTitle.textContent = `Vehicle inspector · ${v.id}`;
-    setHTML(dom.inspBody, 'inspBody', `
-      <div class="insp-title">${esc(v.id)} <span class="personality-tag" style="color:#7fe3f0">${esc(v.state)}</span></div>
-      <div class="insp-sub">Civilian car · colour #${(v.color ?? 0).toString(16).padStart(6, '0')} · max ${fmt(v.maxSpeed)} m/s</div>
-      <div class="insp-grid">
-        <div><span class="insp-k">State</span><span class="insp-v">${esc(v.state)}</span></div>
-        <div><span class="insp-k">Speed</span><span class="insp-v">${fmt(v.speed)} m/s</span></div>
-        <div><span class="insp-k">Driver</span><span class="insp-v">${d ? esc(`${d.name} (${d.id})`) : 'None'}</span></div>
-        <div><span class="insp-k">Intent</span><span class="insp-v">${esc(v.intent || (d ? ACTIVITY_TEXT[d.activity] || d.activity : '—'))}</span></div>
-        <div><span class="insp-k">Target</span><span class="insp-v">${esc(d?.destination?.label || (v.state === 'parked' ? `Parked at ${buildingName(city, v.parkedAt)}` : '—'))}</span></div>
-        <div><span class="insp-k">Road state</span><span class="insp-v">${v.waitSignal ? 'Waiting at red signal' : v.yielding ? 'Yielding to emergency vehicle' : v.yieldTimer > 0 ? 'Waiting in traffic' : v.state === 'driving' ? 'Moving' : 'Parked'}</span></div>
-        <div><span class="insp-k">Trip</span><span class="insp-v">${v.tripCount || 0} trips · ${v.path.length} waypoints left</span></div>
-        <div><span class="insp-k">Position</span><span class="insp-v">x ${fmt(v.pos.x)}, z ${fmt(v.pos.z)}</span></div>
-      </div>
-      <div class="insp-section">Driver activity</div>
-      <div>${d ? esc(d.activityLabel) : 'No driver assigned'}</div>
-      <div class="insp-actions">
-        <button data-act="locate-vehicle" data-id="${esc(v.id)}">Locate</button>
-        ${d ? `<button data-act="select-citizen" data-id="${esc(d.id)}">Driver ${esc(d.id)}</button>` : ''}
-      </div>`);
-    return;
-  }
-  if (city && selection.type === 'building') {
-    const b = city.buildingById.get(selection.id);
-    if (!b) { selection = null; return renderInspector(); }
-    const dist = city.layout.districts.find((d) => d.id === b.district);
-    const openInc = b.siteId ? sim.incidents.find((i) => i.siteId === b.siteId && i.status !== 'completed') : null;
-    const atHome = city.citizens.filter((c) => c.homeId === b.id).length;
-    const atWork = city.citizens.filter((c) => c.workId === b.id).length;
-    const inside = city.citizens.filter((c) => c.atBuildingId === b.id && c.path.length === 0).length;
-    if (dom.inspTitle.textContent !== `Building inspector · ${b.id}`) dom.inspTitle.textContent = `Building inspector · ${b.id}`;
-    setHTML(dom.inspBody, 'inspBody', `
-      <div class="insp-title">${esc(b.name)}</div>
-      <div class="insp-sub">${esc(b.id)} · ${esc(BUILDING_TYPE_LABELS[b.type] || b.type)} · ${esc(dist?.name || b.district)} district</div>
-      <div class="insp-grid">
-        <div><span class="insp-k">District</span><span class="insp-v">${esc(dist?.name || b.district)}</span></div>
-        <div><span class="insp-k">Fire risk</span><span class="insp-v">${esc(b.fireRisk)}</span></div>
-        <div><span class="insp-k">Residents</span><span class="insp-v">${atHome}</span></div>
-        <div><span class="insp-k">Workers</span><span class="insp-v">${atWork}</span></div>
-        <div><span class="insp-k">Inside now</span><span class="insp-v">${inside}</span></div>
-        <div><span class="insp-k">Height</span><span class="insp-v">${fmt(b.h)} m</span></div>
-        <div class="full"><span class="insp-k">Emergency site</span><span class="insp-v">${b.siteId ? `Site ${esc(b.siteId)}${openInc ? ` · active incident ${esc(openInc.id)} (${esc(openInc.status)})` : ' · no active incident'}` : 'Not an emergency site'}</span></div>
-      </div>
-      <div class="insp-section">Incident</div>
-      ${openInc ? `<div>${esc(openInc.id)} · ${esc(INCIDENT_SPECS[openInc.type].label)} · sev ${openInc.severity} · ${esc(openInc.status)}</div>` : '<div class="empty">This building has no open emergency.</div>'}
-      <div class="insp-actions">
-        <button data-act="locate-building" data-id="${esc(b.id)}">Locate</button>
-        ${b.siteId && !openInc ? `<button data-act="report-building" data-id="${esc(b.id)}">Report emergency here</button>` : ''}
-        ${selection ? '' : ''}
-      </div>`);
-    return;
-  }
-
   // Incident inspector
   const inc = sim.incidents.find((i) => i.id === selection.id);
   if (!inc) { selection = null; return renderInspector(); }
@@ -609,17 +381,13 @@ function renderInspector() {
 
 function renderFeed(force = false) {
   if (!sim) return;
-  const city = sim.city;
   const filter = dom.feedFilter.value;
   let html = '';
   let count = 0;
   if (feedTab === 'messages') {
     const match = {
       all: () => true,
-      message: (m) => m.source !== 'city',
-      city: (m) => m.source === 'city',
-      conversation: (m) => m.type === 'conversation',
-      alert: (m) => ['alert', 'warning', 'request', 'response'].includes(m.type) && (m.source === 'city' || m.priority === 'critical' || m.priority === 'high'),
+      message: () => true,
       task: (m) => ['award', 'award.accepted', 'task.complete', 'task.failed', 'resupply.delivered', 'resupply.completed'].includes(m.type),
       decision: (m) => ['cfp', 'proposal', 'award', 'refuse'].includes(m.type),
       recovery: (m) => ['agent.failed', 'agent.recovered'].includes(m.type),
@@ -629,34 +397,28 @@ function renderFeed(force = false) {
     const list = match ? messageLog.filter(match) : [];
     const shown = list.slice(-90).reverse();
     count = list.length;
-    const liveCity = new Map((city?.messages || []).map((x) => [x.id, x]));
-    html = shown.map((entry) => {
-      // City entries keep a snapshot for the log; show the live delivery / ack status.
-      const m = entry.source === 'city' ? { ...entry, ...(liveCity.get(entry.id) || {}) } : entry;
+    html = shown.map((m) => {
       const pr = PRIORITY_NAME[m.priority] || 'normal';
       const fromAgent = sim.agentById(m.from);
       const toAgent = sim.agentById(m.to);
-      const citizenAttr = (id) => (city && city.citizenById.has(id) ? `data-citizen="${esc(id)}"` : '');
-      const cityState = m.source === 'city' ? `<span class="ftag kind">${esc(m.status || 'sent')}${m.status === 'delivered' && m.ackComplete ? ' ✓ ack' : m.ackBy && m.status === 'delivered' ? ' · ack by coord' : ''}</span>` : '';
-      return `<div class="feed" ${fromAgent ? `data-agent="${esc(m.from)}"` : citizenAttr(m.from)} ${toAgent ? `data-agent="${esc(m.to)}"` : citizenAttr(m.to)} ${m.incidentId ? `data-incident="${esc(m.incidentId)}"` : ''} title="${esc(m.text)}">
+      return `<div class="feed" ${fromAgent ? `data-agent="${esc(m.from)}"` : ''} ${toAgent ? `data-agent="${esc(m.to)}"` : ''} ${m.incidentId ? `data-incident="${esc(m.incidentId)}"` : ''} title="${esc(m.text)}">
         <div class="bullet ${pr}"></div>
         <div class="fmain">
-          <b><time>${fmt(m.t)}s</time>${esc(sim.actorName(m.from))} → ${esc(agentDestName(sim, m.to))}<span class="ftag kind">${esc(m.type)}</span><span class="ftag ${pr}">${pr}</span>${cityState}</b>
+          <b><time>${fmt(m.t)}s</time>${esc(sim.actorName(m.from))} → ${esc(agentDestName(sim, m.to))}<span class="ftag kind">${esc(m.type)}</span><span class="ftag ${pr}">${pr}</span></b>
           <small>${esc(m.text)}${m.incidentId ? ` · ${esc(m.incidentId)}` : ''}${m.delay != null ? ` · delay ${fmt(m.delay, 2)}s` : ''}</small>
         </div>
       </div>`;
     }).join('');
     if (!shown.length) html = `<div class="empty">${match ? 'No messages in this filter yet. Start the simulation to watch agents bid, negotiate and report.' : 'This filter applies to the Event log tab.'}</div>`;
   } else {
-    const kindMap = { emergency: 'event', citylog: 'city' };
+    const kindMap = { emergency: 'event' };
     const want = kindMap[filter] || filter;
     const list = sim.log.filter((e) => filter === 'all' || e.kind === want);
     const shown = list.slice(-120).reverse();
     count = list.length;
     html = shown.map((e) => {
       const actorAgent = sim.agentById(e.actor);
-      const actorCit = city && city.citizenById.has(e.actor) ? `data-citizen="${esc(e.actor)}"` : '';
-      return `<div class="feed" ${actorAgent ? `data-agent="${esc(e.actor)}"` : actorCit}>
+      return `<div class="feed" ${actorAgent ? `data-agent="${esc(e.actor)}"` : ''}>
         <div class="bullet ${e.kind === 'failure' ? 'critical' : e.kind === 'recovery' ? 'high' : 'normal'}"></div>
         <div class="fmain">
           <b><time>${fmt(e.t)}s</time>${esc(sim.actorName(e.actor))}<span class="ftag kind">${esc(e.kind)}</span></b>
@@ -678,7 +440,6 @@ function updateAll(force = false) {
   renderIncidents();
   renderAgents();
   renderHistoryTable();
-  renderCityPanel();
   renderInspector();
   renderFeed(force);
 }
@@ -711,38 +472,16 @@ function clearSelection() {
   renderInspector();
 }
 
-function selectCitizen(id) {
-  if (!sim?.city?.citizenById.has(id)) return;
-  selection = { type: 'citizen', id };
-  scene.setSelected('citizen', id);
-  renderInspector();
-}
-function selectVehicle(id) {
-  if (!sim?.city?.vehicleById.has(id)) return;
-  selection = { type: 'vehicle', id };
-  scene.setSelected('vehicle', id);
-  renderInspector();
-}
-function selectBuilding(id) {
-  if (!sim?.city?.buildingById.has(id)) return;
-  selection = { type: 'building', id };
-  scene.setSelected('building', id);
-  renderInspector();
-}
 function onSceneClick(x, y) {
   if (!sim) return;
   const res = scene.pick(x, y);
   if (res.pick) {
-    const { type, id } = res.pick;
-    if (type === 'agent') selectAgent(id, true);
-    else if (type === 'incident') selectIncident(id);
-    else if (type === 'citizen') selectCitizen(id);
-    else if (type === 'vehicle') selectVehicle(id);
-    else if (type === 'building') selectBuilding(id);
+    if (res.pick.type === 'agent') selectAgent(res.pick.id, true);
+    else if (res.pick.type === 'incident') selectIncident(res.pick.id);
     return;
   }
   const top = scene.buildingAt(res.hit);
-  if (top) selectBuilding(top.id);
+  if (top) reportEmergency();
 }
 
 function reportEmergency() {
@@ -842,12 +581,6 @@ function doExport() {
   if (!sim) return;
   const payload = {
     exportedAt: new Date().toISOString(), config: sim.config, metrics: sim.computeMetrics(),
-    city: sim.city ? {
-      stats: sim.city.computeStats(),
-      citizens: sim.city.citizens.map((c) => ({ id: c.id, name: c.name, personality: c.personality, activity: c.activity, activityLabel: c.activityLabel, emotion: c.emotion, memory: c.memory, decisions: c.decisions.slice(-10), homeId: c.homeId, workId: c.workId })),
-      vehicles: sim.city.vehicles.map((v) => ({ id: v.id, state: v.state, driverId: v.driverId, pos: v.pos, target: v.target, intent: v.intent })),
-      messages: sim.city.messages,
-    } : null,
     log: sim.log, messages: sim.messages, incidents: sim.incidents.map((i) => ({ id: i.id, type: i.type, site: i.siteName, severity: i.severity, priority: i.priority, status: i.status, workRequired: i.workRequired, workDone: i.workDone, assignedTo: i.assignedTo, units: i.units, history: i.history })),
     history, experiments: expRecords,
   };
@@ -1037,11 +770,6 @@ dom.panel.onclick = () => {
   document.body.classList.toggle('focus');
   dom.panel.classList.toggle('selected', document.body.classList.contains('focus'));
 };
-
-dom.cityDistrict.onchange = () => renderCityPanel();
-dom.cityActivity.onchange = () => renderCityPanel();
-
-dom.feedFilter.addEventListener('change', () => setTimeout(() => renderFeed(true), 0));
 dom.exportBtn.onclick = doExport;
 dom.batch.onclick = runBatchCurrent;
 dom.experiments.onclick = openExperiments;
@@ -1060,24 +788,10 @@ function switchFeedTab(tab) {
 
 dom.inspClose.onclick = clearSelection;
 
-function locateAt(pos, zoom = 34) {
-  const t = toWorld(pos.x, pos.z);
-  scene.target.set(t.x, 1.2, t.z);
-  scene.zoomD = zoom;
-  scene.followId = null;
-}
-
 dom.inspBody.addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-act]');
   if (!btn || !sim) return;
   const id = btn.dataset.id;
-  const act = btn.dataset.act;
-  if (act === 'select-vehicle') return selectVehicle(id);
-  if (act === 'select-citizen') return selectCitizen(id);
-  if (act === 'locate-citizen') { const c = sim.city?.citizenById.get(id); if (c) locateAt(c.pos); return; }
-  if (act === 'locate-vehicle') { const v = sim.city?.vehicleById.get(id); if (v) locateAt(v.pos); return; }
-  if (act === 'locate-building') { const b = sim.city?.buildingById.get(id); if (b) locateAt(b, 38); return; }
-  if (act === 'report-building') { reportEmergency(); return; }
   const a = sim.agentById(id);
   if (!a) return;
   if (btn.dataset.act === 'disable') {
@@ -1097,65 +811,20 @@ dom.inspBody.addEventListener('click', (e) => {
   }
 });
 
-function selectFromRow(row) {
-  if (!row) return false;
-  if (row.dataset.incident) { selectIncident(row.dataset.incident); return true; }
-  if (row.dataset.agent) { selectAgent(row.dataset.agent); return true; }
-  if (row.dataset.citizen) { selectCitizen(row.dataset.citizen); return true; }
-  if (row.dataset.vehicle) { selectVehicle(row.dataset.vehicle); return true; }
-  if (row.dataset.building) { selectBuilding(row.dataset.building); return true; }
-  return false;
-}
-
 document.addEventListener('click', (e) => {
-  if (e.target.closest('#experiments-modal, #inspBody, #feed, #bar, .tab, .exp-tabs, #cityActivityList')) return;
-  const row = e.target.closest('[data-incident], [data-agent], [data-citizen], [data-vehicle], [data-building]');
-  if (row) selectFromRow(row);
+  if (e.target.closest('#experiments-modal, #inspBody, #feed, #bar, .tab, .exp-tabs')) return;
+  const agentRow = e.target.closest('[data-agent]');
+  const incRow = e.target.closest('[data-incident]');
+  if (incRow) selectIncident(incRow.dataset.incident);
+  else if (agentRow) selectAgent(agentRow.dataset.agent);
 });
 
 dom.feed.addEventListener('click', (e) => {
-  selectFromRow(e.target.closest('[data-incident], [data-agent], [data-citizen], [data-vehicle]'));
+  const row = e.target.closest('[data-incident], [data-agent]');
+  if (!row) return;
+  if (row.dataset.incident) selectIncident(row.dataset.incident);
+  else if (row.dataset.agent) selectAgent(row.dataset.agent);
 });
-
-dom.cityActivityList.addEventListener('click', (e) => {
-  selectFromRow(e.target.closest('[data-citizen], [data-vehicle]'));
-});
-
-dom.cityDistrict.onchange = () => renderCityPanel();
-dom.cityActivity.onchange = () => renderCityPanel();
-
-dom.districtNav.addEventListener('click', (e) => {
-  const btn = e.target.closest('button[data-district]');
-  if (!btn) return;
-  const id = btn.dataset.district;
-  if (id === 'all') { scene.resetView(); toast('Camera: whole city.'); }
-  else { scene.focusDistrict(id); toast(`Camera: ${id} district.`); }
-});
-
-function switchLeftTab(tab) {
-  leftTab = tab;
-  dom.tabCommand.classList.toggle('active', tab === 'command');
-  dom.tabCity.classList.toggle('active', tab === 'city');
-  dom.commandPanel.hidden = tab !== 'command';
-  dom.cityPanel.hidden = tab !== 'city';
-  if (tab === 'city') renderCityPanel();
-}
-dom.tabCommand.onclick = () => switchLeftTab('command');
-dom.tabCity.onclick = () => switchLeftTab('city');
-
-dom.voiceBtn.onclick = () => {
-  if (!voice.supported) {
-    toast('Speech synthesis is not available in this browser. Subtitles remain visible.');
-    dom.voiceBtn.textContent = 'Voice n/a';
-    return;
-  }
-  const on = voice.setEnabled(!voice.enabled);
-  dom.voiceBtn.textContent = on ? 'Voice on' : 'Voice off';
-  dom.voiceBtn.classList.toggle('selected', on);
-  toast(on ? 'Voice on: real agent and citizen messages will be spoken, with subtitles.' : 'Voice muted. Subtitles stay visible.');
-};
-dom.voiceVol.oninput = () => voice.setVolume(Number(dom.voiceVol.value) / 100);
-voice.setVolume(Number(dom.voiceVol.value) / 100);
 
 dom.expTabs.addEventListener('click', (e) => {
   const tab = e.target.closest('[data-tab]');
@@ -1212,13 +881,11 @@ function frame(now) {
       // keep message visuals alive while paused
     }
     scene.sync(sim, { now, running: running && !sim.finished, speed });
-    if (now > subtitleUntil && !dom.subtitle.hidden) dom.subtitle.hidden = true;
     if (now - lastUi > 180) {
       lastUi = now;
       renderOverview();
       renderIncidents();
       renderAgents();
-      if (leftTab === 'city' && now - lastCityUi > 340) { lastCityUi = now; renderCityPanel(); }
       if (now - lastInsp > 450) { lastInsp = now; renderInspector(); }
       if (histVersion !== renderedHistVersion) { renderedHistVersion = histVersion; renderHistoryTable(); }
       const key = `${feedTab}|${dom.feedFilter.value}|${feedVersion}`;

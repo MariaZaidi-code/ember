@@ -35,7 +35,7 @@ test('city layout is deterministic and matches the target scale', () => {
   for (const d of a.districts) assert.ok(a.buildings.some((x) => x.district === d.id), `${d.id} has buildings`);
 });
 
-test('the city layer is optional: headless experiments stay off, live UI turns it on', () => {
+test('the city layer is optional and leaves headless experiment metrics unchanged', () => {
   const off = new Simulation({ population: 8, load: 'normal', seed: 101 });
   assert.equal(off.city, null);
   const on = new Simulation({ population: 8, load: 'normal', seed: 101, city: true });

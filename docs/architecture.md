@@ -243,3 +243,62 @@ Configurations and seeds: `baseline` (8, normal), `failure` (8, normal, firefigh
 - **`src/ember/scene.js`** (`EmberScene`) builds the EMBER city once: roads, blocks of lit buildings, trees, street lamps, facility labels at the real engine facility positions, and ambient pedestrians. `ensure`-style maps hold visuals per agent id and incident id. `sync(sim, opts)` updates agent positions and headings from `agent.pos`/`agent.heading`, truck lamps and walking animation, fire-truck crews spraying at fire incidents they work on, incident markers (flames for fire; pulsing beacons for collapse and casualty), blocked-road barriers from `sim.blocked`/`sim.edges`, the supply truck, the selection ring, beams and speech bubbles, then renders. `onMessage(sim, m, now)` draws a cyan beam from sender to receiver and a short human-readable speech bubble. Agents and incidents carry `userData.pick` for raycast selection.
 - **Camera:** orbit drag and wheel zoom are handled in `EmberScene.bindInput`; **Follow truck** cycles through active firefighter trucks and the overview; **Reset view** restores the default angle.
 - **Exports:** **Export** downloads `ember-trace.json` (config, metrics, log, messages, incidents, history, experiments) and `ember-history.csv`.
+
+## 12. Optional living-city simulation layer
+
+`src/sim/livingCity.js` contains a miniature city layer written in pure JavaScript (no DOM, no Three.js). `src/sim/engine.js` imports `CityLife` and attaches it only when a simulation is created with `{ city: true }`. The EMBER interface, `src/sim/experiments.js` and `scripts/run-experiments.mjs` do not pass that flag, so the interface, the rendering and all recorded experiments stay exactly as described in sections 1–11. The layer is verified headlessly in `tests/city.test.mjs`.
+
+**State separation.** The emergency `sim` object remains the single source of truth. `sim.city` reads `sim.incidents`, `sim.t`, `sim.blocked` and agent positions. It stores its own messages in `sim.city.messages` and logs them with `sim.logEvent('city' | 'alert', ...)`. It never calls `sim.publish()`, so the emergency broker, `controlMessages` and `messagesTotal` do not change when the layer is on.
+
+### 12.1 Layout (`buildCityLayout(2026)`)
+
+- 5 districts by nearest district centre: Residential, Commercial, Industrial, Civic, Transport. The city is 1500 m wide (15 m per world unit).
+- 60 buildings on a 4 × 4 lot grid in four quadrants, each with type, district, size, height, fire risk and name. Four park slots become parks.
+- 4 parks plus 2 edge staging areas = 6 evacuation points (`EV-1` … `EV-6`).
+- 9 intersections from the engine road graph `NODES`, with roads from `EDGES`.
+- The 8 engine emergency sites (`SITES`) attach to the nearest buildings.
+- The layout is deterministic: the default seed always builds the same city.
+
+### 12.2 Citizens
+
+`CityLife` creates 120 citizens (`C-001` …). Each has a persistent ID, name, look, personality, home, workplace, daily schedule, relationships, awareness radius, walking speed, emotions (`fear`, `calm`), memory, decision log and current activity.
+
+| Personality | Speed × | Awareness | Evacuation rule | Behaviour |
+|---|---|---|---|---|
+| Cautious | 0.92 | 24 | early | Avoids risky streets, leaves the hazard area early |
+| Social | 1.00 | 14 | after alert | Starts conversations more often, shares news |
+| Curious | 1.05 | 20 | late | Watches the incident from a safe viewpoint |
+| Helpful | 0.98 | 18 | guide | Alerts neighbours, guides people to an evacuation point |
+| Anxious | 1.12 | 26 | first | Moves to safety as soon as danger appears |
+| Routine-driven | 0.96 | 10 | on warning | Keeps the schedule until a warning or close danger |
+
+Each citizen cycles through `work → errand → leisure → home` with seeded durations. A citizen walks on sidewalks, or walks to its car, drives, parks and walks the last part. Conversations between nearby citizens use the topic `greeting`, `alert` or `incident`, based on the nearest hazard. Each line is a real `conversation` city message.
+
+When a citizen is within its awareness radius of an active incident, it reacts by personality: alerting neighbours, helping people to an evacuation point, watching from a viewpoint, avoiding the area, evacuating on foot or by car, sheltering in a safe building, or keeping the schedule. Fear rises near a hazard and falls after the citizen reaches safety. When no hazard threatens the citizen, it returns home and resumes its schedule. A citizen inside or next to an incident can become trapped (`seeking_help`, at most two per incident), sends a critical `request` to `C-1`, and is freed by a rescue or medical unit on scene.
+
+### 12.3 Civilian traffic
+
+24 civilian cars (`CAR-01` …) drive only on the engine road graph. Routes come from `buildRoadPath()` with Dijkstra over `NODES` / `EDGES`. Cars keep to the right lane, move along waypoints at their current speed (no jumping), wait at red signals (6 s east–west green, then 6 s north–south green), yield to moving emergency vehicles within 5.5 units and to pedestrians ahead, stop behind the car in front, rebuild the route when a road edge is in `sim.blocked`, and creep forward after 2.5 s to clear a jam.
+
+### 12.4 City messages
+
+City messages are separate from the emergency broker:
+
+```
+{ id, t, from, to, type, priority, incidentId, text, delay, deliverAt, status, ackAt, ackBy, city: true }
+```
+
+| Type | Priority | Sender → Receiver | Purpose |
+|---|---|---|---|
+| `conversation` | normal / high | citizen ↔ citizen | Dialogue line from a conversation topic |
+| `alert` | critical / high | citizen → `C-1` or citizen → citizen | Smoke report or neighbour warning |
+| `request` | critical | citizen → `C-1` | Trapped or injured citizen asks for help |
+| `warning` | critical / high | `C-1` → `citizens` | Coordinator warning with incident, site and evacuation advice |
+| `response` | same as cause | `C-1` → citizen | Help is on the way, or report received |
+| `status` | high | rescue / medical unit → `C-1` | A trapped citizen was located and evacuated |
+
+Messages move from `sending` to `delivered` at `deliverAt`. `alert`, `request` and `warning` also record an acknowledgement (`ackAt`, `ackBy`) about 0.5 s later. All text is a template sentence built from live simulation state.
+
+### 12.5 Tests
+
+`tests/city.test.mjs` has 8 tests: deterministic layout and target scale; optional layer and unchanged emergency metrics; citizen identities, appearances, homes, jobs and relationships; schedules, walking paths and conversations; civilian traffic on roads without teleport; structured city messages with delivery and acknowledgement, separate from emergency messaging; personality effects on emergency decisions; and responsiveness with 120 citizens, 24 cars and 8 agents.

@@ -4,6 +4,8 @@ An interactive 3D disaster-response simulation built with **Three.js**. Autonomo
 
 The interface is **EMBER**: a dark command map of a dense 3D city with glass side panels and a bottom control bar. EMBER is now the single frontend and is wired directly to the real simulation engine in `src/sim/` — the same engine used by the headless experiment runner. Every number, list row, marker, message and log line in EMBER comes from live simulation state. EMBER does not use a CDN; Three.js is bundled by Vite.
 
+> **Living-city simulation layer (optional, not attached to the EMBER interface).** `src/sim/livingCity.js` adds a pure-JavaScript miniature city layer: 5 districts, 60 buildings, 4 parks, 6 evacuation points, 9 signalised intersections, 120 citizens with names, appearances, 6 personalities, homes, workplaces, daily schedules, relationships, emotions, memory and emergency plans, 24 civilian cars, structured city messages with delivery and acknowledgement, hazard reactions, evacuation, sheltering, and rescue of trapped citizens. The engine attaches it only when `Simulation` is started with `{ city: true }`. The EMBER interface and the headless experiments do not attach it, so the EMBER interface and all recorded results stay exactly as before. The layer has its own tests in `tests/city.test.mjs`. Details are in [docs/architecture.md](docs/architecture.md) section 12.
+
 > **Blender:** no `.blend` file is included, because Blender cannot run in this cloud workspace (no install, no GUI, no root). The city is generated procedurally in Three.js (`src/ember/scene.js`). The models use simple geometry that can be exported to `.glb` for Blender if needed.
 
 > **Group variation (unique configuration)**
@@ -96,7 +98,7 @@ Running **Repeat 5 trials** for Experiment 1 or 2 in EMBER gives the same means 
 
 | Deliverable | Location |
 |---|---|
-| Runnable source code | `index.html`, `src/ember/{main,scene,logic}.js`, `src/ember/ember.css`, `src/sim/{engine,config,experiments,rng}.js` |
+| Runnable source code | `index.html`, `src/ember/{main,scene,logic}.js`, `src/ember/ember.css`, `src/sim/{engine,config,experiments,rng,livingCity}.js` |
 | Automated tests | `tests/*.test.mjs` (`npm test`) |
 | Setup and run instructions | this README |
 | Architecture diagram and workflow | [docs/architecture.md](docs/architecture.md) |
@@ -126,12 +128,14 @@ src/ember/
   logic.js                  Pure helpers: scenarios, history records, averages, formatting (tested headless)
 src/sim/
   config.js                 road graph, sites, facilities, roles, incident specs, limits, loads, presets, experiment configs
-  engine.js                 simulation engine: environment, broker with delays, agents, Contract Net, supply truck, failures, metrics
+  engine.js                 simulation engine: environment, broker with delays, agents, Contract Net, supply truck, failures, metrics; optional living-city layer with `city: true`
+  livingCity.js             optional living-city layer: CityLife, deterministic layout, citizens, personalities, schedules, conversations, hazard response, civilian traffic, city messages (pure JS, no DOM)
   experiments.js            runTrial / runExperiment / summarize shared by Node and the browser
   rng.js                    seeded random generator (mulberry32)
 tests/
   engine.test.mjs           presets, Contract Net messages, failure/recovery, controls, experiments, determinism
   logic.test.mjs            scenarios, history averaging/upsert, metric records, formatting
+  city.test.mjs             optional living-city layer: layout, citizens, schedules, traffic, city messages, personality effects, rescue, unchanged emergency metrics
   ui-wiring.test.mjs        single-entry UI, element-id wiring, removed old UI files, required controls
 scripts/
   run-experiments.mjs       headless batch runner -> results/
@@ -164,4 +168,5 @@ The old command-centre UI files (`src/main.js`, `src/scene.js`, `src/style.css`)
 - The simulation step is 0.1 s; the speed control only changes how many steps run per real second (the browser clamps a slow frame to 0.25 s so a lagging tab does not jump ahead).
 - All agent messages are shown as plain sentences. Structured payloads remain internal and are kept in exports and `results/logs/*.json`.
 - Ambient pedestrians in the 3D city are decorative and do not affect the simulation; all agents, fires, resources, decisions and metrics come from the engine.
+- The living-city layer is not attached by EMBER and not used by `npm run experiments`. It is tested headlessly in `tests/city.test.mjs`, and its city messages are stored in `sim.city.messages` and logged as `city` / `alert` events, never through the emergency broker. So `controlMessages` and `messagesTotal` do not change when the layer is on.
 - EMBER's history is stored per browser in `localStorage`: `emberHistoryV2` for finished runs and `emberExperimentsV2` for experiment trials. Clearing site data removes it.
